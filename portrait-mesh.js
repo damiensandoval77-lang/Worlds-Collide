@@ -3,6 +3,25 @@ const WC_NAMES=['Faultline','Daybreak','Stormwright','Nightglass','Silkshift','A
 const WC_PALETTES=[[0x9b6950,0x211b19,0x302a28,0xf27c35],[0xd9a582,0x5b3b23,0xf2eee2,0xd9a842],[0xc6a38c,0xc8d5df,0x344d69,0x69cfff],[0xc59b83,0x17151d,0x242631,0x786ca0],[0x99634c,0x39201e,0x9f2337,0x24202d],[0xb77d58,0x30201b,0x395b86,0xbfcddd]];
 function wcMesh(v,idx,hero){
  const out=Array.from(v), faces=[], female=hero>=3, pal=WC_PALETTES[hero];
+ // Sculpt original body silhouettes without changing bone indices or weights.
+ for(let k=0;k<out.length;k+=16){
+   const y=out[k+1],x=out[k],z=out[k+2], ax=Math.abs(x);
+   if(y>5&&y<53){
+     const torso=Math.max(0,1-Math.abs(y-39)/17), waist=Math.max(0,1-Math.abs(y-29)/9), hip=Math.max(0,1-Math.abs(y-23)/9);
+     const central=ax<13?1:Math.max(0,1-(ax-13)/9);
+     const sx=1+central*(female?-.16*torso-.12*waist+.09*hip:hero===0?.16*torso-.07*waist:.05*torso-.08*waist);
+     const sz=1+central*(female?.09*torso-.1*waist:hero===0?.13*torso:0);
+     out[k]=x*sx;out[k+2]=z*sz;
+     let nx=out[k+3]/sx,ny=out[k+4],nz=out[k+5]/sz,L=Math.hypot(nx,ny,nz)||1;
+     out[k+3]=nx/L;out[k+4]=ny/L;out[k+5]=nz/L;
+     // Keep original material detail on limbs; give torso a distinct costume palette.
+     if(central>.85&&y>25&&y<49&&Math.abs(z)>2){
+       const trim=Math.abs(ax-(4.5+(49-y)*.09))<.65||Math.abs(y-29)<.8;
+       const c=trim?pal[3]:pal[2];
+       out[k+6]=-1-c/16777216;out[k+7]=-1;
+     }
+   }
+ }
  for(let i=0;i<idx.length;i+=3){let a=idx[i],b=idx[i+1],c=idx[i+2];if([a,b,c].every(k=>v[k*16+1]>53&&Math.abs(v[k*16])<9))continue;faces.push(a,b,c)}
  function ell(x,y,z,rx,ry,rz,color,tilt=0){
  const start=out.length/16, rings=12, sides=20, co=Math.cos(tilt),si=Math.sin(tilt);
