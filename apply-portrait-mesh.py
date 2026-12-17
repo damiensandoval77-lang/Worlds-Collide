@@ -26,3 +26,14 @@ sub("if(attacking||keys[' '])attack();","if(p.attack<=0&&(attacking||keys[' ']||
 sub('cam.x+=(p.x-cam.x)*Math.min(1,dt*8);cam.y+=(p.y-cam.y)*Math.min(1,dt*8);','let follow=1-Math.exp(-dt*9);cam.x+=(p.x+(p.moveX||0)*12-cam.x)*follow;cam.y+=(p.y+(p.moveY||0)*12-cam.y)*follow;')
 sub("p.dash=.24;p.inv=.35;","p.dash=.24;p.inv=.35;p.attack=0;p.attackBufferedUntil=0;p.moveX=p.dx;p.moveY=p.dy;")
 p.write_text(s)
+
+# Prevent stale installed builds and silent renderer fallback.
+s=p.read_text()
+sub('ORIGINAL SUPERHERO PROTOTYPE · V0.11','ORIGINAL SUPERHERO PROTOTYPE · V0.12')
+sub("hub();menu();initRigs();requestAnimationFrame(loop);","hub();menu();initRigs().then(()=>{document.documentElement.dataset.heroRenderer=rigAssets?'portrait-v12':'failed';if(!rigAssets)say('Character graphics failed to load. Reload online.',8);});requestAnimationFrame(loop);")
+sub("console.warn('Rigged mesh initialization failed; retained legacy character renderer:',e)","console.error('Portrait character renderer failed:',e)")
+sub("G.generateMipmap(G.TEXTURE_2D);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR);resolve(t)","if((img.width&(img.width-1))===0&&(img.height&(img.height-1))===0){G.generateMipmap(G.TEXTURE_2D);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR);}else G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR);resolve(t)")
+# Match varying precision on mobile WebGL and expose renderer state without altering save data.
+sub('varying vec3 vP,vN;varying vec2 vUV;void main(){mat4 s=', 'varying highp vec3 vP,vN;varying highp vec2 vUV;void main(){mat4 s=')
+sub('varying vec3 vP,vN;varying vec2 vUV;void main(){vec3 n=', 'varying highp vec3 vP,vN;varying highp vec2 vUV;void main(){vec3 n=')
+p.write_text(s)
