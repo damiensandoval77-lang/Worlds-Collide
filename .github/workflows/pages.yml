@@ -86,3 +86,17 @@ jobs:
           done
           echo "Public URL failed or served different bytes"
           exit 1
+      - name: Install browser test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Play deployed game and verify all six replacement meshes
+        env:
+          GAME_URL: ${{ steps.deployment.outputs.page_url }}?v=15
+        run: node gameplay-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-screenshots-${{ github.run_id }}
+          path: gameplay-*.png
+          if-no-files-found: ignore
