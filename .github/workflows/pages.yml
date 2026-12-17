@@ -32,3 +32,18 @@ jobs:
           path: _site
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Verify public game URL
+        env:
+          GAME_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -eu
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --location --max-time 20 "${GAME_URL}?build=${GITHUB_SHA}" -o /tmp/live-game.html && cmp -s _site/index.html /tmp/live-game.html; then
+              echo "LIVE VERIFIED: $GAME_URL"
+              sha256sum _site/index.html /tmp/live-game.html
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Public URL failed or served different bytes"
+          exit 1
