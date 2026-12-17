@@ -58,6 +58,7 @@ jobs:
           p.write_bytes(s.encode())
           print('Verified exact graphics-upgrade build SHA-256')
           PY
+          python apply-portrait-mesh.py
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
         with:
