@@ -60,6 +60,12 @@ jobs:
           PY
           python apply-portrait-mesh.py
           touch _site/.nojekyll
+      - name: Install browser test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Play candidate before publishing
+        run: node gameplay-smoke.cjs
       - uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -67,6 +73,8 @@ jobs:
         with:
           path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Allow uploaded artifact metadata to propagate
+        run: sleep 15
       - uses: actions/deploy-pages@v4
         id: deployment
         with:
@@ -86,17 +94,13 @@ jobs:
           done
           echo "Public URL failed or served different bytes"
           exit 1
-      - name: Install browser test
-        run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
       - name: Play deployed game and verify all six replacement meshes
         env:
-          GAME_URL: ${{ steps.deployment.outputs.page_url }}?v=15
+          GAME_URL: ${{ steps.deployment.outputs.page_url }}?v=16
         run: node gameplay-smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: gameplay-screenshots-${{ github.run_id }}
-          path: gameplay-*.png
+          path: '*gameplay-*.png'
           if-no-files-found: ignore
