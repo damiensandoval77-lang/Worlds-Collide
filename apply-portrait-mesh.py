@@ -41,3 +41,17 @@ s=s[:a]+"""function rigTexture(b64){const t=G.createTexture();return new Promise
 sub('varying vec3 vP,vN;varying vec2 vUV;void main(){mat4 s=', 'varying highp vec3 vP,vN;varying highp vec2 vUV;void main(){mat4 s=')
 sub('varying vec3 vP,vN;varying vec2 vUV;void main(){vec3 n=', 'varying highp vec3 vP,vN;varying highp vec2 vUV;void main(){vec3 n=')
 p.write_text(s)
+
+# Runtime proof: never silently display the legacy player after loading.
+s=p.read_text()
+sub("if(!isEnemy&&rigAssets){shadow(o.x,o.y,h.name==='Faultline'?18:13);return;}","if(!isEnemy){shadow(o.x,o.y,h.name==='Faultline'?18:13);return;}")
+sub("rigAssets={parents:a.parents,models};pausedRender=false;", "rigAssets={parents:a.parents,models};document.documentElement.dataset.meshCounts=models.map(m=>m.count).join(',');pausedRender=false;")
+sub("G.useProgram(pr);rigDraws++","G.useProgram(pr);rigDraws++;document.documentElement.dataset.drawnHero=hero().name;document.documentElement.dataset.rigDraws=String(rigDraws);")
+sub("ORIGINAL SUPERHERO PROTOTYPE · V0.13","ORIGINAL SUPERHERO PROTOTYPE · V0.14")
+sub("portrait-v13","portrait-v14")
+# A legacy offline cache can intercept even query-string URLs. Retire only this game's registration.
+a=s.index("if('serviceWorker'in navigator&&window.isSecureContext")
+b=s.index("})();</script>",a)
+s=s[:a]+"""if('serviceWorker'in navigator&&window.isSecureContext){navigator.serviceWorker.getRegistrations().then(async rs=>{for(const r of rs)if(r.scope===new URL('./',location.href).href)await r.unregister();if('caches'in window)for(const k of await caches.keys())if(k.startsWith('worlds-collide-'))await caches.delete(k);if(navigator.serviceWorker.controller&&!sessionStorage.getItem('wc-v14-refresh')){sessionStorage.setItem('wc-v14-refresh','1');location.reload();}}).catch(console.warn);}
+"""+s[b:]
+p.write_text(s)
