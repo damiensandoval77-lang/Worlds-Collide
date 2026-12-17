@@ -55,3 +55,12 @@ b=s.index("})();</script>",a)
 s=s[:a]+"""if('serviceWorker'in navigator&&window.isSecureContext){navigator.serviceWorker.getRegistrations().then(async rs=>{for(const r of rs)if(r.scope===new URL('./',location.href).href)await r.unregister();if('caches'in window)for(const k of await caches.keys())if(k.startsWith('worlds-collide-'))await caches.delete(k);if(navigator.serviceWorker.controller&&!sessionStorage.getItem('wc-v14-refresh')){sessionStorage.setItem('wc-v14-refresh','1');location.reload();}}).catch(console.warn);}
 """+s[b:]
 p.write_text(s)
+
+# Remove texture decoding dependency for the fully procedural mesh and use direct RGB UV encoding.
+s=p.read_text()
+sub("let [albedo,mr]=await Promise.all([rigTexture(m.albedo),rigTexture(m.mr)]);","let albedo=wcSolidTexture([160,160,160,255]),mr=wcSolidTexture([0,145,35,255]);")
+sub("async function initRigs(){","function wcSolidTexture(rgba){let t=G.createTexture();G.bindTexture(G.TEXTURE_2D,t);G.texImage2D(G.TEXTURE_2D,0,G.RGBA,1,1,0,G.RGBA,G.UNSIGNED_BYTE,new Uint8Array(rgba));G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.NEAREST);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MAG_FILTER,G.NEAREST);return t;}async function initRigs(){")
+sub("G.drawElements(G.TRIANGLES,m.count,G.UNSIGNED_SHORT,0);","G.drawElements(G.TRIANGLES,m.count,G.UNSIGNED_SHORT,0);let glError=G.getError();if(glError!==G.NO_ERROR){document.documentElement.dataset.rigGlError=String(glError);}")
+sub("ORIGINAL SUPERHERO PROTOTYPE · V0.14","ORIGINAL SUPERHERO PROTOTYPE · V0.15")
+sub("portrait-v14","portrait-v15")
+p.write_text(s)
