@@ -7,7 +7,7 @@ def sub(a,b):
  assert s.count(a)==1,a
  s=s.replace(a,b)
 sub('function rigDecode(s,Type)',code+'\nfunction rigDecode(s,Type)')
-sub('let v=rigDecode(m.v,Float32Array),i=rigDecode(m.i,Uint16Array),vb=', 'let [v,i]=wcMesh(rigDecode(m.v,Float32Array),rigDecode(m.i,Uint16Array),models.length),vb=')
+sub('let v=rigDecode(m.v,Float32Array),i=rigDecode(m.i,Uint16Array),vb=', 'let [v,i]=wcMesh(rigDecode(m.v,Float32Array),rigDecode(m.i,Uint16Array),models.length,m.pos),vb=')
 sub('count:m.count,local:m.local','count:i.length,local:m.local')
 sub('vec3 tex=texture2D(uAlbedo,vUV).rgb;', 'vec3 tex=texture2D(uAlbedo,vUV).rgb;if(vUV.y<-.5){float c=floor((-vUV.x-1.)*16777216.+.5);tex=vec3(floor(c/65536.),mod(floor(c/256.),256.),mod(c,256.))/255.;}')
 sub('const RIG_FS=`precision mediump float;', 'const RIG_FS=`precision highp float;')
@@ -29,10 +29,14 @@ p.write_text(s)
 
 # Prevent stale installed builds and silent renderer fallback.
 s=p.read_text()
-sub('ORIGINAL SUPERHERO PROTOTYPE · V0.11','ORIGINAL SUPERHERO PROTOTYPE · V0.12')
-sub("hub();menu();initRigs();requestAnimationFrame(loop);","hub();menu();initRigs().then(()=>{document.documentElement.dataset.heroRenderer=rigAssets?'portrait-v12':'failed';if(!rigAssets)say('Character graphics failed to load. Reload online.',8);});requestAnimationFrame(loop);")
+sub('ORIGINAL SUPERHERO PROTOTYPE · V0.11','ORIGINAL SUPERHERO PROTOTYPE · V0.13')
+sub("hub();menu();initRigs();requestAnimationFrame(loop);","hub();menu();initRigs().then(()=>{document.documentElement.dataset.heroRenderer=rigAssets?'portrait-v13':'failed';if(!rigAssets)say('Character graphics failed to load. Reload online.',8);});requestAnimationFrame(loop);")
 sub("console.warn('Rigged mesh initialization failed; retained legacy character renderer:',e)","console.error('Portrait character renderer failed:',e)")
-sub("G.generateMipmap(G.TEXTURE_2D);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR);resolve(t)","if((img.width&(img.width-1))===0&&(img.height&(img.height-1))===0){G.generateMipmap(G.TEXTURE_2D);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR);}else G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR);resolve(t)")
+# Existing source may already contain improved texture filtering; replace the entire function instead.
+a=s.index('function rigTexture(b64)')
+b=s.index('async function initRigs()',a)
+s=s[:a]+"""function rigTexture(b64){const t=G.createTexture();return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{G.bindTexture(G.TEXTURE_2D,t);G.pixelStorei(G.UNPACK_FLIP_Y_WEBGL,false);G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,img);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MAG_FILTER,G.LINEAR);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR);resolve(t)}catch(e){reject(e)}};img.onerror=reject;img.src='data:image/png;base64,'+b64})}
+"""+s[b:]
 # Match varying precision on mobile WebGL and expose renderer state without altering save data.
 sub('varying vec3 vP,vN;varying vec2 vUV;void main(){mat4 s=', 'varying highp vec3 vP,vN;varying highp vec2 vUV;void main(){mat4 s=')
 sub('varying vec3 vP,vN;varying vec2 vUV;void main(){vec3 n=', 'varying highp vec3 vP,vN;varying highp vec2 vUV;void main(){vec3 n=')
