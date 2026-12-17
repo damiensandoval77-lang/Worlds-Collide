@@ -64,3 +64,51 @@ sub("G.drawElements(G.TRIANGLES,m.count,G.UNSIGNED_SHORT,0);","G.drawElements(G.
 sub("ORIGINAL SUPERHERO PROTOTYPE · V0.14","ORIGINAL SUPERHERO PROTOTYPE · V0.15")
 sub("portrait-v14","portrait-v15")
 p.write_text(s)
+
+# v0.16: CPU skin the new indexed meshes through the already-working world renderer.
+# Do not compile a second shader or load old character textures or vertices.
+s=p.read_text()
+a=s.index('async function initRigs(){')
+b=s.index('function rigTR(',a)
+s=s[:a]+"""async function initRigs(){
+try{
+ const data=JSON.parse(document.getElementById('rigdata').textContent),models=[];
+ for(let h=0;h<data.models.length;h++){
+   const m=data.models[h],[v,i]=wcMesh(null,null,h,m.pos);
+   if(v.length%16||v.length/16>65535||!i.length||v.some(x=>!Number.isFinite(x))||i.some(x=>x>=v.length/16))throw Error('Invalid replacement geometry: '+WC_NAMES[h]);
+   const clips={};for(const [k,c] of Object.entries(m.anim))clips[k]={duration:c[0],frames:c[1],q:rigDecode(c[2],Float32Array),tr:rigDecode(c[3],Float32Array)};
+   const ib=G.createBuffer(),vb=G.createBuffer();G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,ib);G.bufferData(G.ELEMENT_ARRAY_BUFFER,i,G.STATIC_DRAW);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,null);
+   const frame=new Float32Array(v.length/16*10);
+   for(let n=0,j=0;n<v.length;n+=16,j+=10){const rgb=Math.round((-v[n+6]-1)*16777216);frame[j+6]=(rgb>>16&255)/255;frame[j+7]=(rgb>>8&255)/255;frame[j+8]=(rgb&255)/255;frame[j+9]=0;}
+   models.push({name:WC_NAMES[h],v,i,ib,vb,frame,count:i.length,local:m.local,pos:m.pos,clips});
+ }
+ if(models.length!==6)throw Error('Expected six replacement meshes');
+ rigAssets={parents:data.parents,models};document.documentElement.dataset.meshCounts=models.map(m=>m.count).join(',');pausedRender=false;
+ console.info('Original replacement meshes initialized',models.map(m=>m.name+':'+m.count).join(', '));
+}catch(e){rigError=String(e);console.error('Replacement mesh initialization failed',e);document.documentElement.dataset.heroError=String(e);}
+}
+"""+s[b:]
+a=s.index('function rigDrawHero(')
+b=s.index('function draw(){',a)
+s=s[:a]+"""function rigDrawHero(){
+ if(!rigAssets)return;
+ const m=rigAssets.models[save.hero],a=rigAnimation(),bones=rigPose(m,rigAssets.parents,...a),f=Math.atan2(p.dx,p.dy),cs=Math.cos(f),sn=Math.sin(f),scale=hero().name==='Faultline'?1.28:1;
+ const v=m.v,o=m.frame,lift=p.jumpHeight||0;
+ for(let k=0,j=0;k<v.length;k+=16,j+=10){
+   const b=v[k+8]*16,x=v[k],y=v[k+1],z=v[k+2],nx=v[k+3],ny=v[k+4],nz=v[k+5];
+   const X=bones[b]*x+bones[b+4]*y+bones[b+8]*z+bones[b+12],Y=bones[b+1]*x+bones[b+5]*y+bones[b+9]*z+bones[b+13],Z=bones[b+2]*x+bones[b+6]*y+bones[b+10]*z+bones[b+14];
+   const NX=bones[b]*nx+bones[b+4]*ny+bones[b+8]*nz,NY=bones[b+1]*nx+bones[b+5]*ny+bones[b+9]*nz,NZ=bones[b+2]*nx+bones[b+6]*ny+bones[b+10]*nz;
+   o[j]=p.x+scale*(cs*X+sn*Z);o[j+1]=lift+scale*Y;o[j+2]=p.y+scale*(-sn*X+cs*Z);o[j+3]=cs*NX+sn*NZ;o[j+4]=NY;o[j+5]=-sn*NX+cs*NZ;
+ }
+ G.useProgram(pr);G.bindBuffer(G.ARRAY_BUFFER,m.vb);G.bufferData(G.ARRAY_BUFFER,o,G.DYNAMIC_DRAW);
+ for(const [id,n,offset] of [[loc.p,3,0],[loc.n,3,12],[loc.c,3,24],[loc.g,1,36]]){G.enableVertexAttribArray(id);G.vertexAttribPointer(id,n,G.FLOAT,false,40,offset);}
+ G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,m.ib);G.drawElements(G.TRIANGLES,m.count,G.UNSIGNED_SHORT,0);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,null);
+ const err=G.getError();if(err!==G.NO_ERROR){document.documentElement.dataset.rigGlError=String(err);return;}
+ rigDraws++;document.documentElement.dataset.drawnHero=m.name;document.documentElement.dataset.rigDraws=String(rigDraws);
+}
+"""+s[b:]
+sub("ORIGINAL SUPERHERO PROTOTYPE · V0.15","ORIGINAL SUPERHERO PROTOTYPE · V0.16")
+sub("portrait-v15","portrait-v16")
+# Do not let users enter with an invisible character. Initialization failure is explicit.
+sub("$('play').onclick=()=>{if(H>W)return;","$('play').onclick=()=>{if(H>W)return;if(!rigAssets){$('offline').textContent=rigError?'New character graphics failed: '+rigError:'Loading new character models…';return;}")
+p.write_text(s)
