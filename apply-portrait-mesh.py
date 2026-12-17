@@ -112,3 +112,18 @@ sub("portrait-v15","portrait-v16")
 # Do not let users enter with an invisible character. Initialization failure is explicit.
 sub("$('play').onclick=()=>{if(H>W)return;","$('play').onclick=()=>{if(H>W)return;if(!rigAssets){$('offline').textContent=rigError?'New character graphics failed: '+rigError:'Loading new character models…';return;}")
 p.write_text(s)
+
+# Verify the actual rendered pixels, not merely the presence of a model or a draw call.
+s=p.read_text()
+sub('function rigDrawHero(){\n if(!rigAssets)return;', 'let wcHideHero=false;function rigDrawHero(){\n if(!rigAssets||wcHideHero)return;')
+sub('hub();menu();initRigs().then(', """if(new URLSearchParams(location.search).has('verify'))window.__wcVerifyPixels=()=>{
+ const wasPaused=paused,wasRendered=pausedRender;paused=true;pausedRender=true;
+ try{
+   const w=G.drawingBufferWidth,h=G.drawingBufferHeight,a=new Uint8Array(w*h*4),b=new Uint8Array(w*h*4);
+   wcHideHero=false;draw();G.readPixels(0,0,w,h,G.RGBA,G.UNSIGNED_BYTE,a);
+   wcHideHero=true;draw();G.readPixels(0,0,w,h,G.RGBA,G.UNSIGNED_BYTE,b);
+   let pixels=0,minX=w,minY=h,maxX=0,maxY=0;for(let i=0;i<a.length;i+=4){if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>12){pixels++;const x=(i/4)%w,y=Math.floor(i/4/w);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}}
+   return {hero:hero().name,pixels,bounds:[minX,minY,maxX,maxY],triangles:rigAssets.models[save.hero].count/3,glError:G.getError()};
+ }finally{wcHideHero=false;draw();paused=wasPaused;pausedRender=wasRendered;}
+};hub();menu();initRigs().then(""")
+p.write_text(s)
