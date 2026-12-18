@@ -70,21 +70,21 @@ module.exports = async function verifyCombatFeel({page, pass = name => console.l
   assert.equal(ultimate.after.pending, null);
   pass('Ultimate input survives recovery and consumes charge when it executes');
 
-  for (const hero of [3, 4]) {
-    const result = await page.evaluate(hero => {
+  for (const [hero, stickX] of [[3, 1], [4, 1], [3, .05], [4, .05]]) {
+    const result = await page.evaluate(({hero, stickX}) => {
       __wcRPG.setup(hero);
-      __wcRPG.configure({input:[1,0], enemyPositions:[{x:-80,y:60},{x:-130,y:60},{x:-170,y:60},{x:-210,y:60}]});
+      __wcRPG.configure({input:[stickX,0], enemyPositions:[{x:-80,y:60},{x:-130,y:60},{x:-170,y:60},{x:-210,y:60}]});
       const dodge = __wcRPG.action('dash').snapshot;
       const queued = __wcRPG.action('skill', 0).snapshot;
       const after = __wcRPG.advance(.12);
       return {dodge, queued, after};
-    }, hero);
+    }, {hero, stickX});
     assert(result.dodge.player.x > 100, 'Rightward input must not grapple toward enemies on the left');
     assert(result.dodge.player.dx > 0);
     assert.equal(result.queued.pending?.kind, 'skill');
     assert(result.after.statuses[0].remaining > 0, 'Skill requested during a dodge executes afterward');
   }
-  pass('Nightglass and Silkshift dodge in the requested direction and retain post-dodge skill input');
+  pass('Nightglass and Silkshift respect full/light analog dodge direction and retain post-dodge skill input');
 
   const aim = await page.evaluate(() => {
     __wcRPG.setup(3);

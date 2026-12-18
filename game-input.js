@@ -131,6 +131,13 @@ for(const id of ['special','skill2','skill3','ultimate','dash','jump','interact'
  button.onpointerdown=event=>{if(event.button>0)return;event.preventDefault();if(!paused)C.focus({preventScroll:true});wcPerformAction(id);};
  button.onclick=event=>{if(event.detail===0)wcPerformAction(id);};
 }
+// A second thumb produces pointer events without a compatibility click.
+// Field menus must respond while the movement thumb remains on the stick.
+for(const [id,show] of [['heroes',()=>heroMenu()],['missions',()=>missionMenu()],['pause',()=>pauseMenu()]]){
+ const button=$(id);
+ button.onpointerdown=event=>{if(event.button>0||paused||H>W)return;event.preventDefault();show();};
+ button.onclick=event=>{if(event.detail===0&&!paused&&H<=W)show();};
+}
 attackBtn.onclick=event=>{if(event.detail===0&&!paused&&H<=W){attack();WC.updateHUD(true);}};
 attackBtn.onkeydown=event=>{if((event.key===' '||event.key==='Enter')&&!paused){event.preventDefault();if(!event.repeat){attacking=true;attack();}}};
 attackBtn.onkeyup=event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();attacking=false;}};
