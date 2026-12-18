@@ -102,7 +102,9 @@ if (new URLSearchParams(location.search).has('verify')) {
       p.x = 0; p.y = 60; p.dx = 1; p.dy = 0; p.hp = hero().hp; p.energy = 100;
       p.attack = p.dash = p.inv = 0; p.flight = 0; p.jumpHeight = 0;
       p.moveX = p.moveY = 0; keys = {}; joy.x = joy.y = 0; attacking = guarding = false;
-      if (options.mission) { stage = 0; phase = 'verification'; }
+      // Boss appearance and HUD read their chapter metadata. A boss fixture must
+      // use a real chapter even when its targets are disposable training actors.
+      if (options.mission || options.boss) { stage = 0; phase = 'verification'; }
       enemies = [45, 85, 130, 190].map((d, n) => ({
         x:d, y:60+(n%2)*12, hp:options.hp || 10000, max:options.hp || 10000,
         boss:!!options.boss, color:'#a0b6c7', face:-1, stun:0, hit:0, cool:100,

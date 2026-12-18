@@ -71,7 +71,10 @@ module.exports = async function verifyIdentityCombat({page, pass = name => conso
 
   const silk = await page.evaluate(() => {
     const before=__wcRPG.setup(4),after=__wcRPG.action('skill',0).snapshot;
-    const bossBefore=__wcRPG.setup(4,{boss:true}),bossAfter=__wcRPG.action('skill',0).snapshot;
+    const bossBefore=__wcRPG.setup(4,{boss:true});__wcRPG.action('skill',0);
+    // Render while this fixture is still active so invalid boss chapter state
+    // fails here, instead of silently killing a later animation-frame check.
+    const bossAfter=__wcRPG.render();
     return {before,after,bossBefore,bossAfter};
   });
   const d=(e,p)=>Math.hypot(e.x-p.x,e.y-p.y);
