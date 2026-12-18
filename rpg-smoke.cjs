@@ -10,7 +10,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
  const prefix=process.env.GAME_URL?'live':'local';
  try{
   let url=process.env.GAME_URL;
-  if(!url){server=http.createServer((req,res)=>{if(req.url==='/'||req.url.startsWith('/?')||req.url.startsWith('/index.html')){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync('_site/index.html'));}else{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';}
+  if(!url){server=require('./qa-server.cjs')();await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';}
   url+=(url.includes('?')?'&':'?')+'verify=1';
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const context=await browser.newContext({viewport:{width:1100,height:650},serviceWorkers:'block'});
@@ -20,7 +20,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   await page.addInitScript(()=>{if(!localStorage.getItem('wc-qa-seeded')){localStorage.setItem('worlds-collide-v1',JSON.stringify({unlocked:4,completed:[0,1,2],hero:0,fragments:71}));localStorage.setItem('wc-qa-seeded','yes');}});
   await page.goto(url,{waitUntil:'load',timeout:60000});
   await page.waitForFunction(()=>document.documentElement.dataset.heroRenderer==='portrait-v16'&&window.__wcRPG,{},{timeout:45000});
-  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.20-rpg');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.21-skill-art');
   await page.locator('#play').click();
   const kits=await page.evaluate(()=>__wcRPG.kits());
   assert.equal(kits.length,6);assert.equal(new Set(kits.flatMap(k=>k.skills.map(s=>s.id))).size,18);
@@ -86,6 +86,8 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   assert(xp.after.xp>xp.before.xp);assert.equal(xp.practice.xp,xp.after.xp);
   pass('Real enemies award mastery; practice drones do not');
 
+  await require('./skill-art-verify.cjs')({page,context,browser,url,kits,prefix,report,pass});
+
   await page.evaluate(()=>{__wcRPG.setup(0);__wcRPG.resume();});
   await page.locator('#heroes').click();
   await page.locator('[data-hero="2"]').click();
@@ -122,6 +124,10 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
     await mobile.locator('[data-wc-tab]').filter({hasText:text}).tap();
     const bounds=await mobile.locator('#panel').boundingBox();assert(bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=width+1,'Menu stays inside viewport');
     assert(await mobile.locator('#deployHero').isVisible(),'Deploy remains reachable');
+    if(/abilities/.test(text.source)){
+     await mobile.evaluate(()=>__wcRPG.loadArt('daybreak'));
+     const artFile=prefix+'-rpg-abilities-'+width+'.png';await mobile.screenshot({path:artFile});report.screens.push(artFile);
+    }
     if(/skill/.test(text.source)){
      const clip=await mobile.locator('#wcTabContent').boundingBox();
      for(const node of await mobile.locator('[data-node]').all()){const b=await node.boundingBox();assert(b.y>=clip.y-1&&b.y+b.height<=clip.y+clip.height+1,'Every skill node fits above the roster footer');}

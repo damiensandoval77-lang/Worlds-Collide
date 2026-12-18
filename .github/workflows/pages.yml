@@ -84,7 +84,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Play deployed game and verify all six heroes and RPG systems
         env:
-          GAME_URL: ${{ steps.deployment.outputs.page_url }}?v=20
+          GAME_URL: ${{ steps.deployment.outputs.page_url }}?v=21
         run: |
           node gameplay-smoke.cjs
           node rpg-smoke.cjs
