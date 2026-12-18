@@ -27,8 +27,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Play candidate before publishing
         run: |
-          node gameplay-smoke.cjs
           node rpg-smoke.cjs
+          node gameplay-smoke.cjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
@@ -90,8 +90,8 @@ jobs:
         env:
           GAME_URL: ${{ steps.deployment.outputs.page_url }}?v=22
         run: |
-          node gameplay-smoke.cjs
           node rpg-smoke.cjs
+          node gameplay-smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

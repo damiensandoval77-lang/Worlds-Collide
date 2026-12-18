@@ -28,25 +28,38 @@ module.exports=async function verifyControlsFeel({browser,url,prefix,report,pass
   await page.evaluate(()=>{__wcRPG.setup(0);__wcRPG.resume();});
   await checkLayout(667,375);
 
-  // CDP emits actual pointer events and capture. A move with fewer active points releases only that finger.
+  // Chromium's default CreateWebTouchEvents backend treats this list as changed
+  // points: touchEnd([finger]) releases that ID; omission from touchMove does not.
+  // See content/browser/devtools/protocol/input_handler.cc in Chromium's source.
   cdp=await context.newCDPSession(page);
+  await page.evaluate(()=>{
+   window.__wcFeelTrace=[];
+   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','gotpointercapture','lostpointercapture','click'])document.addEventListener(type,event=>{
+    const control=event.target.closest?.('#stick,#actions button,#pause,#heroes,#missions');if(!control)return;
+    __wcFeelTrace.push({type,id:event.pointerId,target:control.id,primary:event.isPrimary,trusted:event.isTrusted,buttons:event.buttons});if(__wcFeelTrace.length>80)__wcFeelTrace.shift();
+   },true);
+  });
   const stick=await center('#stick'),attack=await center('#attack'),skill=await center('#skill2');
   const start=await read(),left=finger(11,{x:stick.x+2,y:stick.y+2});
   await touch('touchStart',[left]);
   let state=await read();assert.equal(state.input.joy.x,0);assert.equal(state.input.joy.y,0,'A relaxed center touch stays neutral');
   left.x=stick.x+29;left.y=stick.y;
   await touch('touchMove',[left]);
-  const right=finger(22,attack);await touch('touchStart',[left,right]);
+  const right=finger(22,attack);await touch('touchStart',[right]);
   await page.waitForFunction(x=>__wcRPG.snapshot().player.x>x+4,start.game.player.x,{timeout:5000});
   state=await read();assert(state.input.joy.x>.5&&state.input.attacking,'Movement and held attack coexist');assert(state.game.enemies.some((enemy,i)=>enemy.hp<start.game.enemies[i].hp),'The held attack deals damage while moving');
-  await touch('touchMove',[left]);
-  state=await read();assert(state.input.joy.x>.5&&!state.input.attacking,'Lifting the right thumb preserves movement');
-  await touch('touchStart',[left,finger(23,skill)]);await touch('touchMove',[left]);
+  const leftOwner=state.input.joyId,rightOwner=state.input.attackPointer;
+  assert.notEqual(leftOwner,rightOwner,'The two contacts have independent pointer owners');
+  await touch('touchEnd',[right]);
+  await page.waitForFunction(id=>__wcFeelTrace.some(event=>event.type==='pointerup'&&event.id===id&&event.target==='attack'&&event.trusted),rightOwner,{timeout:3000});
+  state=await read();assert.equal(state.input.joyId,leftOwner,'Releasing Attack retains the left pointer owner');assert(state.input.joy.x>.5,'Releasing Attack preserves movement');assert.equal(state.input.attackPointer,null,'Releasing Attack clears only its own pointer');assert.equal(state.input.attacking,false,'The real right-pointer release stops the held attack');
+  assert.equal(await page.evaluate(id=>__wcFeelTrace.some(event=>(event.type==='pointerup'||event.type==='pointercancel')&&event.id===id),leftOwner),false,'The left contact was never released or cancelled');
+  const skillFinger=finger(23,skill);await touch('touchStart',[skillFinger]);await touch('touchEnd',[skillFinger]);
   await page.waitForFunction(()=>__wcRPG.snapshot().statuses[1].remaining>0,{},{timeout:5000});
   state=await read();assert(state.input.joy.x>.5,'A quick skill tap preserves the other pointer');assert(state.game.player.energy<100,'The skill tap spends its resource');
   pass('Real simultaneous joystick / held attack / quick skill input without pointer interference');
 
-  const pause=await center('#pause');await touch('touchStart',[left,finger(24,pause)]);await touch('touchMove',[left]);
+  const pauseFinger=finger(24,await center('#pause'));await touch('touchStart',[pauseFinger]);await touch('touchEnd',[pauseFinger]);
   await page.locator('#resume').waitFor({state:'visible'});
   state=await read();assert(state.game.paused);assert.deepEqual(state.input.joy,{x:0,y:0});assert.equal(state.input.joyId,null);assert.equal(state.input.attackPointer,null);assert.equal(state.input.guardPointer,null);assert.equal(state.input.pending,null);assert.equal(state.input.attacking,false);assert.equal(state.input.guarding,false);
   await touch('touchEnd',[]);await page.locator('#resume').tap();
@@ -96,6 +109,10 @@ module.exports=async function verifyControlsFeel({browser,url,prefix,report,pass
   await page.evaluate(()=>__wcRPG.context('none'));
   for(const [width,height] of [[667,375],[844,390]]){if(width!==667){await page.setViewportSize({width,height});await checkLayout(width,height);}const file=prefix+'-controls-feel-'+width+'.png';await page.screenshot({path:file});report.screens.push(file);}
   assert.deepEqual(errors,[],'No phone runtime errors during controls and menu interactions');
- }catch(error){const file=prefix+'-controls-feel-failure.png';await page.screenshot({path:file}).then(()=>report.screens.push(file)).catch(()=>{});throw error;}
+ }catch(error){
+  const diagnostic=await page.evaluate(()=>({input:window.__wcRPG?.input(),paused:window.__wcRPG?.snapshot().paused,focus:document.activeElement?.id,events:(window.__wcFeelTrace||[]).slice(-32)})).catch(()=>null);
+  report.controlsFeelFailure={browser:browser.version(),...diagnostic};console.error('CONTROL INPUT TRACE',JSON.stringify(report.controlsFeelFailure));
+  const file=prefix+'-controls-feel-failure.png';await page.screenshot({path:file}).then(()=>report.screens.push(file)).catch(()=>{});throw error;
+ }
  finally{if(cdp)await touch('touchEnd',[]).catch(()=>{});await context.close();}
 };

@@ -13,6 +13,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   if(!url){server=require('./qa-server.cjs')();await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';}
   url+=(url.includes('?')?'&':'?')+'verify=1';
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  await require('./controls-feel-verify.cjs')({browser,url,prefix,report,pass});
   const context=await browser.newContext({viewport:{width:1100,height:650},serviceWorkers:'block'});
   page=await context.newPage();
   const errors=[];
@@ -159,7 +160,6 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
    pass('Touch layout '+width+'px, four tabs, eight persistent controls, contextual Use and rotate recovery');
    await touch.close();
   }
-  await require('./controls-feel-verify.cjs')({browser,url,prefix,report,pass});
   pass('No JavaScript errors or renderer regressions');
  }catch(error){report.failure=String(error);if(page){console.error('RPG STATE',await page.evaluate(()=>({dataset:{...document.documentElement.dataset},text:document.body.innerText.slice(0,2500)})).catch(()=>null));await page.screenshot({path:prefix+'-rpg-failure.png'}).catch(()=>{});}throw error;}
  finally{fs.writeFileSync('rpg-results.json',JSON.stringify(report,null,2));if(browser)await browser.close();if(server)await new Promise(r=>server.close(r));}
