@@ -155,12 +155,28 @@ if (new URLSearchParams(location.search).has('verify')) {
       return {hero:hero().name,chapter:i+1,start:startPoint,site:{...site},targets:targets.map(t=>t.name),reachable,groundCells:visited.size,save:{...save}};
     },
     progress: i => WC.getProgress(i),
+    performanceScene:()=>({stage,buildingCount:buildings.length,camera:{x:cam.x,y:cam.y},
+      props:props.map((a,index)=>({index,x:a.x,y:a.y,hp:a.hp,type:a.type,color:a.color})),
+      visibleProps:props.map((a,index)=>({a,index})).filter(({a})=>Math.hypot(a.x-cam.x,a.y-cam.y)<670).map(({index})=>index),
+      pickups:collected.length}),
     setup(i, options = {}) {
       hub(); WC.switchHero(i); close();
       // Combat fixtures use the real open practice lane, not the ship's new
       // bulkheads. Performance/boss fixtures keep an actual chapter map.
       if(options.mission||options.boss){stage=0;phase='verification';makeMap(false);}
       else WC.movement.trainingRoute();
+      if(options.performance){
+        if(!options.mission)throw Error('Performance verification requires the actual mission map');
+        // Keep representative mission objects inside a stable camera envelope.
+        // A newly visible distant prop legitimately builds once; that is not a
+        // cache-reuse failure. The moving benchmark must hold visibility fixed.
+        const positions=[];
+        for(const y of [-180,240])for(let x=-250;x<=250;x+=50)positions.push({x,y});
+        positions.push({x:-250,y:60},{x:250,y:60});
+        if(props.length<positions.length)throw Error('Mission lacks the required 24 performance props');
+        props=props.slice(0,positions.length).map((a,index)=>({...a,...positions[index]}));
+        collected=[];
+      }
       WC.reset();
       p.x = 0; p.y = 60; p.dx = 1; p.dy = 0; p.hp = hero().hp; p.energy = 100;
       p.attack = p.dash = p.inv = 0; p.flight = 0; p.jumpHeight = 0;

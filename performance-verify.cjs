@@ -4,7 +4,12 @@ const fs=require('node:fs');
 
 module.exports=async function verifyPerformance({page,pass,prefix='local',report={}}){
   await page.waitForFunction(()=>window.__wcPerf&&window.__wcRPG);
-  await page.evaluate(()=>{__wcRPG.setup(0,{mission:true});__wcRPG.render();__wcRPG.render();__wcPerf.reset();__wcRPG.resume();});
+  const sceneBefore=await page.evaluate(()=>{__wcRPG.setup(0,{mission:true,performance:true});__wcRPG.render();__wcRPG.render();__wcPerf.reset();__wcRPG.resume();return __wcRPG.performanceScene();});
+  assert.equal(sceneBefore.stage,0,'Performance fixture retains the actual mission map');
+  assert(sceneBefore.buildingCount>0,'Performance fixture includes real mission buildings');
+  assert.equal(sceneBefore.props.length,24,'Performance scene retains 24 actual mission props');
+  assert.equal(sceneBefore.visibleProps.length,24,'All benchmark props are initially visible');
+  assert.equal(sceneBefore.pickups,0,'Movement benchmark cannot collect campaign shards');
   const beforeSave=await page.evaluate(()=>localStorage.getItem('worlds-collide-v1'));
   await page.keyboard.down('d');
   await page.evaluate(()=>__wcPerf.reset());
@@ -14,9 +19,13 @@ module.exports=async function verifyPerformance({page,pass,prefix='local',report
   await page.keyboard.up('a');await page.keyboard.down('d');
   await page.waitForFunction(()=>__wcPerf.snapshot().totals.frames>=18,{},{timeout:30000});
   await page.keyboard.up('d');
-  const moving=await page.evaluate(()=>({performance:__wcPerf.snapshot(),game:__wcRPG.snapshot()}));
+  const moving=await page.evaluate(()=>({performance:__wcPerf.snapshot(),game:__wcRPG.snapshot(),scene:__wcRPG.performanceScene()}));
+  const sample={before:sceneBefore,after:moving.scene,performance:moving.performance,player:moving.game.player};
+  report.performanceSample=sample;fs.writeFileSync(prefix+'-performance-report.json',JSON.stringify({sample},null,2));
   assert.equal(moving.game.enemies.filter(e=>e.hp>0).length,4,'Performance scene includes four live enemies');
   assert(Math.abs(moving.game.player.x)>4,'Performance sample includes actual player movement');
+  assert.deepEqual(moving.scene.props,sceneBefore.props,'Performance prop positions, types and health remain unchanged');
+  assert.deepEqual(moving.scene.visibleProps,sceneBefore.visibleProps,'Performance camera retains the same complete visible prop set');
   assert(moving.performance.totals.cacheHits>0,'Stationary objects reuse their geometry while actors move');
   assert.equal(moving.performance.totals.cacheBuilds,0,'Stable battle props are not rebuilt each frame');
   assert.equal(moving.performance.totals.staticUploads,0,'Stable battle props are not reuploaded each frame');
@@ -42,7 +51,7 @@ module.exports=async function verifyPerformance({page,pass,prefix='local',report
   assert.equal(pixels.error,0,'Cached render is valid WebGL');
   assert(pixels.changed<Math.max(16,pixels.total*.001),'Cached and uncached battle preserve the rendered scene');
   assert.equal(await page.evaluate(()=>localStorage.getItem('worlds-collide-v1')),beforeSave,'Rendering does not write campaign saves');
-  const detail={frames:moving.performance.totals.frames,enemies:4,playerDistance:Math.abs(moving.game.player.x),uncachedWorldBytes:workload.uncached.streamBytes,cachedWorldBytes:workload.cached.streamBytes,heroBytes:workload.cached.heroBytes,meanCpuMs:moving.performance.totals.cpuMs/moving.performance.totals.frames,pixelDifference:pixels.changed};
+  const detail={frames:moving.performance.totals.frames,enemies:4,props:sceneBefore.props.length,visibleProps:moving.scene.visibleProps.length,propsUnchanged:true,camera:moving.scene.camera,playerDistance:Math.abs(moving.game.player.x),uncachedWorldBytes:workload.uncached.streamBytes,cachedWorldBytes:workload.cached.streamBytes,heroBytes:workload.cached.heroBytes,meanCpuMs:moving.performance.totals.cpuMs/moving.performance.totals.frames,pixelDifference:pixels.changed};
   report.performance=detail;fs.writeFileSync(prefix+'-performance-report.json',JSON.stringify(detail,null,2));
   pass('Moving four-enemy scene reuses static geometry and pose memory',detail);
   await page.evaluate(()=>{__wcPerf.cache(true);__wcRPG.setup(0);__wcRPG.resume();});
