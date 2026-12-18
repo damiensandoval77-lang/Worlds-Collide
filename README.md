@@ -4,6 +4,16 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.28 — responsive movement and comfortable touch controls
+
+Jump is now a large right-thumb control beside Attack, so the left thumb can keep steering while the right thumb holds and releases a charged jump. Dash and Block sit above the primary buttons, with abilities in the upper arc. Pause → Controls offers button size, joystick response, camera sensitivity, and an editable control layout with Save, Cancel, and Reset. Preferences are stored on this device separately from campaign progress. Layouts adapt to the available screen and keep touch targets at least 44 pixels across.
+
+The joystick uses a continuous radial 7% dead zone and preserves oblique directions without snapping. A steady thumb keeps its world direction when the camera turns. Deliberately steering the thumb captures the current camera direction immediately, without requiring a release; small contact jitter and speed-only changes retain the previous course. Neutral/repress and keyboard chord behavior remain supported. Joystick sensitivity changes the response curve while preserving direction and full speed at full deflection; camera sensitivity scales both orbit axes.
+
+All six heroes accelerate, brake, and reverse more responsively. Their base movement speed increases are Faultline 25%, Daybreak 15%, Stormwright 18%, Nightglass 10%, Silkshift 12%, and Aegis 22%. Daybreak's flight also gains 15%. Faultline can walk at 60% of his new normal pace while holding a leap charge; the jump launches on release. Jump heights, charge durations, dash identities, and campaign saves remain compatible. Locomotion cadence follows the increased travel speed.
+
+Release verification includes measured movement response, real touch steering through camera changes, walking while charging, independent combat/look contacts, control preference persistence, editable layouts, and both 667×375 and 844×390 landscape layouts. These join the existing rendered ship, six-hero, elevator, campaign, and save checks before publication and on the live site. CI jobs have 45 minutes to complete the expanded suite; no gameplay or visual assertion is waived.
+
 ## Version 0.27 — camera control and ship exploration
 
 Drag empty game space with a finger or the left or right mouse button to rotate the camera around the hero and tilt it up or down. The chosen view stays in place after release. The camera button beside Pause, or C, returns to automatic framing. Manual control works on the ship, in missions and on the training course; collision checks keep the lens clear of the ship's hull, walls, ceilings and furnishings. Mission buildings retain their visibility treatment.
@@ -110,10 +120,13 @@ Each hero has six upgrade nodes across three connected branches, with two ranks 
 | Block / Aegis shield advance | Hold Block / Shield | Hold F |
 | Interact / Faultline vehicle carry | Use / Grab / Throw | E |
 | Pause | Pause icon | Escape |
+| Adjust controls | Pause → Controls | Pause → Controls |
 
 ## Saves
 
 Campaign progress remains in `worlds-collide-v1`; checkpoints retain their existing key. Hero mastery, skill ranks and loadouts use a separate versioned key, `worlds-collide-rpg-v1`. The loader validates XP bounds, rank limits, prerequisites, point budgets and loadout membership. The station remembers its last deck separately in `wcZenithDeckV1`. Save data stays in the current browser on the current device.
+
+Control size, sensitivity and custom positions use `worlds-collide-controls-v1`. Reset Defaults restores only the controls; campaign progress, mastery and checkpoints stay intact.
 
 ## Build and verification
 

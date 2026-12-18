@@ -91,6 +91,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     art: () => ({catalog: WC.art.catalog(), status: WC.art.status()}),
     loadArt: hero => WC.art.load(hero),
     input: () => WC.input.snapshot(),
+    controls: () => WC.controls?.snapshot()||null,
     freezeClock: value => WC.input.freezeSimulation(value),
     interaction: () => WC.contextInteraction(),
     shipSnapshot:wcShipSnapshot,shipSetup:wcShipSetup,shipPlace:wcShipPlace,shipReachability:wcShipReachability,

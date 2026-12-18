@@ -13,7 +13,7 @@ def replace_once(old, new):
 start = source.index("const stick=$('stick'),knob=$('knob');")
 end = source.index('// Available only in explicitly requested verification sessions.', start)
 visibility = Path('game-visibility.js').read_text()
-source = source[:start] + Path('game-performance.js').read_text() + '\n' + visibility + '\n' + Path('game-input.js').read_text() + '\n' + source[end:]
+source = source[:start] + Path('game-performance.js').read_text() + '\n' + visibility + '\n' + Path('control-settings.js').read_text() + '\n' + Path('game-input.js').read_text() + '\n' + source[end:]
 
 # The cutaway is active only during the static-world draw, never for characters.
 shader = re.search(r'const FSH=`([\s\S]*?)`;', source)

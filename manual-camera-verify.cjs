@@ -184,7 +184,7 @@ module.exports=async function verifyManualCamera({browser,url,prefix='local',rep
    if(mode==='touch')assert(recenteredWhileHeld.input.joyId!==null,'Touch recenter leaves the movement thumb owned');
    await releaseMovement();await frame(.2);
    assert.deepEqual(await saved(),protectedSave,'Simultaneous look and controls preserve saved progress');
-   pass('Manual '+mode+' orbit preserves held movement and rebases only after release without stealing combat input');
+   pass('Manual '+mode+' orbit preserves an unchanged movement hold and rebases on a fresh press without stealing combat input');
 
    // A gesture started on Attack belongs to Attack even when dragged into the world.
    await setup();const menuBaseline=await read(),attackPoint=await center('#attack'),worldPoint=await emptyPoint();

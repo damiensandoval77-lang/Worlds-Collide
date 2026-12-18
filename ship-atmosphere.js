@@ -22,6 +22,9 @@ const wcCameraControl=(()=>{
     if(inputBasis===null)inputBasis=basis();
     const [s,c]=inputBasis;return {x:c*x+s*y,y:-s*x+c*y};
   }
+  function steerInput(x,y){
+    if(Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x,y)>=.001)inputBasis=basis();
+  }
   function screenInput(x,y){const [s,c]=inputBasis??basis();return {x:c*x-s*y,y:s*x+c*y};}
   function publish(view){lastView=copy(view);if(!manual){yaw=view.yaw??0;pitch=clamp(view.pitch??Math.atan2(24,148),minPitch,maxPitch);}}
   function orbit(deltaYaw,deltaPitch){
@@ -32,7 +35,7 @@ const wcCameraControl=(()=>{
   }
   function recenter(){manual=false;pausedRender=false;}
   function snapshot(){return {manual,yaw,pitch,minPitch,maxPitch,view:copy(lastView)};}
-  return {orbit,recenter,snapshot,publish,mapInput,screenInput,clearInput:()=>{inputBasis=null;}};
+  return {orbit,recenter,snapshot,publish,mapInput,steerInput,screenInput,clearInput:()=>{inputBasis=null;}};
 })();
 WC.cameraControl=Object.freeze({orbit:wcCameraControl.orbit,recenter:wcCameraControl.recenter,snapshot:wcCameraControl.snapshot});
 // The station camera is an actual sphere inside the active deck. It uses the
@@ -171,7 +174,7 @@ function wcMakeInteriorCamera(){
 const wcInteriorCamera=wcMakeInteriorCamera();
 function wcStationCamera(options){return wcInteriorCamera.solve(options);}
 function wcWorldCamera(options){return wcInteriorCamera.world(options);}
-WC.stationCamera=Object.freeze({snapshot:()=>wcInteriorCamera.snapshot(),mapInput:wcCameraControl.mapInput,screenInput:wcCameraControl.screenInput,clearInput:wcCameraControl.clearInput});
+WC.stationCamera=Object.freeze({snapshot:()=>wcInteriorCamera.snapshot(),mapInput:wcCameraControl.mapInput,steerInput:wcCameraControl.steerInput,screenInput:wcCameraControl.screenInput,clearInput:wcCameraControl.clearInput});
 const wcArtDirection=(()=>{
   const ship=G.getUniformLocation(pr,'uShipArt'),heroLight=G.getUniformLocation(pr,'uHeroArt'),vista=G.getUniformLocation(pr,'uShipVista'),opacity=G.getUniformLocation(pr,'uHeroOpacity');
   if(ship===null||heroLight===null||vista===null||opacity===null)throw Error('Art-direction shader integration is incomplete');

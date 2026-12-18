@@ -1,13 +1,15 @@
 /* Six movement identities. All persistent hero/campaign data stays in the existing save. */
 WC.movement = (() => {
   'use strict';
+  // Faster travel keeps each hero's scale of acceleration and stopping distinct.
+  // strideSpeed retains the original stride length so faster travel increases cadence.
   const profiles = [
-    {name:'Faultline',speed:158,acceleration:5.5,braking:13,turn:4.2,visualTurn:14,airControl:4.5,jumpVelocity:205,jumpMaxVelocity:455,jumpChargeSeconds:.65,dashSpeed:390,dashDuration:.20,guardSpeed:.43,jumpLabel:'LEAP',dashLabel:'SURGE',jumpDescription:'Hold Leap to charge; release to launch. A longer hold makes a higher, longer leap and heavier landing.',signature:'Charged leap · heavy lifting'},
-    {name:'Daybreak',speed:192,acceleration:13,braking:20,turn:9,visualTurn:18,airControl:14,jumpVelocity:200,jumpMaxVelocity:200,jumpChargeSeconds:0,dashSpeed:440,dashDuration:.22,guardSpeed:.45,jumpLabel:'FLY',dashLabel:'DASH',jumpDescription:'Tap Jump to hop. Hold to lift off; press again to dive and land.',signature:'Sustained solar flight'},
-    {name:'Stormwright',speed:188,acceleration:12,braking:18,turn:8,visualTurn:18,airControl:8,jumpVelocity:210,jumpMaxVelocity:270,jumpChargeSeconds:.40,dashSpeed:850,dashDuration:.39,guardSpeed:.45,jumpLabel:'JUMP',dashLabel:'BURST',jumpDescription:'Tap for a hop; hold and release for a higher jump. Add Burst for the longest straight-line dash.',signature:'Lightning-line burst'},
-    {name:'Nightglass',speed:258,acceleration:38,braking:52,turn:38,visualTurn:42,airControl:16,jumpVelocity:215,jumpMaxVelocity:250,jumpChargeSeconds:.24,dashSpeed:640,dashDuration:.13,guardSpeed:.43,jumpLabel:'HOP',dashLabel:'DODGE',jumpDescription:'Tap for a quick hop; hold briefly and release for more height. Move freely while charging.',signature:'Fastest ground movement'},
-    {name:'Silkshift',speed:226,acceleration:26,braking:36,turn:26,visualTurn:34,airControl:42,jumpVelocity:295,jumpMaxVelocity:360,jumpChargeSeconds:.50,dashSpeed:540,dashDuration:.18,guardSpeed:.43,jumpLabel:'ZIP',dashLabel:'EVADE',jumpDescription:'Hold and release to jump higher. Toward a marked ledge, press to zip; airborne beside a wall, press to kick away.',signature:'Charged jump · ledge zip'},
-    {name:'Aegis',speed:163,acceleration:15,braking:30,turn:12,visualTurn:20,airControl:7,jumpVelocity:178,jumpMaxVelocity:210,jumpChargeSeconds:.35,dashSpeed:400,dashDuration:.16,guardSpeed:.83,jumpLabel:'HOP',dashLabel:'RUSH',jumpDescription:'Tap for a low hop; hold and release for modest extra height. Hold Block while moving to advance behind the shield.',signature:'Shield advance · short rush'}
+    {name:'Faultline',speed:197.5,strideSpeed:158,acceleration:16,braking:32,turn:20,visualTurn:30,airControl:10,chargeMove:.60,jumpVelocity:205,jumpMaxVelocity:455,jumpChargeSeconds:.65,dashSpeed:390,dashDuration:.20,guardSpeed:.43,jumpLabel:'LEAP',dashLabel:'SURGE',jumpDescription:'Keep moving while holding Leap to charge; release to launch. A longer hold makes a higher, longer leap and heavier landing.',signature:'Charged leap · heavy lifting'},
+    {name:'Daybreak',speed:220.8,strideSpeed:192,acceleration:22,braking:36,turn:26,visualTurn:32,airControl:20,flightSpeed:326.6,indoorFlightSpeed:212.75,flightControl:20,indoorFlightControl:16,jumpVelocity:200,jumpMaxVelocity:200,jumpChargeSeconds:0,dashSpeed:440,dashDuration:.22,guardSpeed:.45,jumpLabel:'FLY',dashLabel:'DASH',jumpDescription:'Tap Jump to hop. Hold to lift off; press again to dive and land.',signature:'Sustained solar flight'},
+    {name:'Stormwright',speed:221.84,strideSpeed:188,acceleration:21,braking:34,turn:24,visualTurn:30,airControl:14,jumpVelocity:210,jumpMaxVelocity:270,jumpChargeSeconds:.40,dashSpeed:850,dashDuration:.39,guardSpeed:.45,jumpLabel:'JUMP',dashLabel:'BURST',jumpDescription:'Tap for a hop; hold and release for a higher jump. Add Burst for the longest straight-line dash.',signature:'Lightning-line burst'},
+    {name:'Nightglass',speed:283.8,strideSpeed:258,acceleration:44,braking:60,turn:48,visualTurn:52,airControl:22,jumpVelocity:215,jumpMaxVelocity:250,jumpChargeSeconds:.24,dashSpeed:640,dashDuration:.13,guardSpeed:.43,jumpLabel:'HOP',dashLabel:'DODGE',jumpDescription:'Tap for a quick hop; hold briefly and release for more height. Move freely while charging.',signature:'Fastest ground movement'},
+    {name:'Silkshift',speed:253.12,strideSpeed:226,acceleration:34,braking:46,turn:38,visualTurn:44,airControl:42,jumpVelocity:295,jumpMaxVelocity:360,jumpChargeSeconds:.50,dashSpeed:540,dashDuration:.18,guardSpeed:.43,jumpLabel:'ZIP',dashLabel:'EVADE',jumpDescription:'Hold and release to jump higher. Toward a marked ledge, press to zip; airborne beside a wall, press to kick away.',signature:'Charged jump · ledge zip'},
+    {name:'Aegis',speed:198.86,strideSpeed:163,acceleration:22,braking:40,turn:28,visualTurn:34,airControl:14,jumpVelocity:178,jumpMaxVelocity:210,jumpChargeSeconds:.35,dashSpeed:400,dashDuration:.16,guardSpeed:.83,jumpLabel:'HOP',dashLabel:'RUSH',jumpDescription:'Tap for a low hop; hold and release for modest extra height. Hold Block while moving to advance behind the shield.',signature:'Shield advance · short rush'}
   ];
   profiles.forEach((q,i)=>{heroes[i].speed=q.speed;q.dashDescription=['Short heavy surge.','Short directional dash, on the ground or in flight.','Long straight-line burst; choose direction before pressing.','Short dodge with immediate direction response.','Quick evade; use Jump near a marked ledge for a filament zip.','Short shield rush that hits nearby enemies.'][i];});
   const route = {
@@ -219,18 +221,19 @@ WC.movement = (() => {
       if(save.hero===4&&input.length>.001){x+=input.x*.45;y+=input.y*.45;const length=Math.hypot(x,y);x/=length;y/=length;}
       p.moveX=x;p.moveY=y;
     }else{
-      if(p.flight)speed=indoor?185:284;
+      if(p.flight)speed=indoor?q.indoorFlightSpeed:q.flightSpeed;
       if(guarding)speed*=q.guardSpeed;
-      // Charging plants his feet; the stick still chooses the launch direction.
-      if(state.held&&state.jumpMode==='charge'&&save.hero===0&&grounded())speed*=.06;
+      // Faultline can position himself during a held charge; his planted launch
+      // and charge-dependent leap still begin only on release.
+      if(state.held&&state.jumpMode==='charge'&&save.hero===0&&grounded())speed*=q.chargeMove;
       const reverse=(p.moveX||0)*x+(p.moveY||0)*y<0;
-      const rate=input.length<.001?q.braking:p.flight?(indoor?4:8):airborne?q.airControl:reverse?q.turn:q.acceleration;
+      const rate=input.length<.001?q.braking:p.flight?(indoor?q.indoorFlightControl:q.flightControl):airborne?q.airControl:reverse?q.turn:q.acceleration;
       const ease=1-Math.exp(-dt*rate);p.moveX=(p.moveX||0)+(x-(p.moveX||0))*ease;p.moveY=(p.moveY||0)+(y-(p.moveY||0))*ease;
       if(input.length<.001&&Math.hypot(p.moveX,p.moveY)<.006)p.moveX=p.moveY=0;
     }
     const moving=Math.hypot(p.moveX,p.moveY);
     if(moving>.01){
-      const nx=p.moveX/moving,ny=p.moveY/moving,rate=p.dash>0?80:p.flight?(indoor?4:9):q.turn;
+      const nx=p.moveX/moving,ny=p.moveY/moving,rate=p.dash>0?80:p.flight?(indoor?q.indoorFlightControl:q.flightControl):q.turn;
       const current=Math.atan2(p.dx,p.dy),target=Math.atan2(nx,ny),angle=Math.atan2(Math.sin(target-current),Math.cos(target-current));
       const yaw=current+angle*(1-Math.exp(-dt*rate));p.dx=Math.sin(yaw);p.dy=Math.cos(yaw);p.face=p.dx<0?-1:1;p.step+=dt*12;
     }

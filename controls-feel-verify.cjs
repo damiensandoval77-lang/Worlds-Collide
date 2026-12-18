@@ -15,9 +15,11 @@ module.exports=async function verifyControlsFeel({browser,url,prefix,report,pass
   const ids=['attack','special','skill2','skill3','ultimate','dash','guard','jump'],boxes={};
   for(const id of ids){const b=await page.locator('#'+id).boundingBox();assert(b,'Persistent '+id+' is visible');assert(b.width>=44&&b.height>=44,id+' has a full touch target');assert(b.x>=0&&b.y>=0&&b.x+b.width<=width+1&&b.y+b.height<=height+1,id+' is inside the screen');boxes[id]=b;}
   const attack=boxes.attack,ax=attack.x+attack.width/2,ay=attack.y+attack.height/2;
-  for(const id of ['dash','special','skill2','skill3']){const b=boxes[id],distance=Math.hypot(b.x+b.width/2-ax,b.y+b.height/2-ay);assert(distance<=137,id+' is within a short thumb movement of Attack');}
+  for(const id of ['jump','dash','guard']){const b=boxes[id],distance=Math.hypot(b.x+b.width/2-ax,b.y+b.height/2-ay);assert(distance<=140,id+' is within a short thumb movement of Attack');}
+  for(const id of ['special','skill2','skill3']){const b=boxes[id],distance=Math.hypot(b.x+b.width/2-ax,b.y+b.height/2-ay);assert(distance<=195,id+' stays in the compact upper ability arc');}
   const list=Object.entries(boxes);for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)assert(!overlap(list[i][1],list[j][1]),'Separate hit targets for '+list[i][0]+' and '+list[j][0]);
-  const stick=await page.locator('#stick').boundingBox();assert(!overlap(stick,boxes.jump),'Jump does not intercept movement touches');assert(boxes.jump.x<width*.35,'Traversal is beside the left thumb');
+  const stick=await page.locator('#stick').boundingBox();assert(!overlap(stick,boxes.jump),'Jump does not intercept movement touches');assert(boxes.jump.x>width*.5,'Traversal is under the right thumb beside Attack');
+  assert(Math.hypot(boxes.jump.x+boxes.jump.width/2-ax,boxes.jump.y+boxes.jump.height/2-ay)<=140,'Jump is a short right-thumb movement from Attack');
   pass('Compact, separate eight-control touch layout at '+width+'px');
  }
  try{
@@ -40,7 +42,7 @@ module.exports=async function verifyControlsFeel({browser,url,prefix,report,pass
    },true);
   });
   const stick=await center('#stick'),attack=await center('#attack'),skill=await center('#skill2');
-  const start=await read(),left=finger(11,{x:stick.x+2,y:stick.y+2});
+  const start=await read(),left=finger(11,{x:stick.x+1,y:stick.y+1});
   await touch('touchStart',[left]);
   let state=await read();assert.equal(state.input.joy.x,0);assert.equal(state.input.joy.y,0,'A relaxed center touch stays neutral');
   left.x=stick.x+29;left.y=stick.y;

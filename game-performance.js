@@ -133,7 +133,7 @@ const wcPerformance = (() => {
     motion.ratio+=(ratio-motion.ratio)*(1-Math.exp(-dt*18));
     if(ratio<.025)motion.ratio=0;
     if(motion.running){if(motion.ratio<.58)motion.running=false;}else if(motion.ratio>.72)motion.running=true;
-    if(locomotion&&distance>0){const stride=speed*(motion.running?.62:.8*.55);motion.phase=(motion.phase+distance/stride)%1;}
+    if(locomotion&&distance>0){const strideSpeed=typeof WC!=='undefined'&&WC.movement?.profile?WC.movement.profile().strideSpeed||speed:speed,stride=strideSpeed*(motion.running?.62:.8*.55);motion.phase=(motion.phase+distance/stride)%1;}
     motion.x=p.x;motion.y=p.y;motion.time=time;
   }
   rigAnimation=function(){

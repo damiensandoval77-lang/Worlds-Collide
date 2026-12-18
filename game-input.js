@@ -1,6 +1,6 @@
 /* Responsive input, bounded frame pacing and a small, change-driven status HUD. */
 const stick=$('stick'),knob=$('knob'),guardBtn=$('guard'),attackBtn=$('attack');
-let joyId=null,stickBounds=null,attackPointer=null,guardPointer=null,jumpPointer=null,interactPointer=null,cameraPointer=null,cameraGesture=null;
+let joyId=null,stickBounds=null,stickSteering=null,attackPointer=null,guardPointer=null,jumpPointer=null,interactPointer=null,cameraPointer=null,cameraGesture=null;
 let lastDraw=0,frameInterval=1000/60,frameDebt=0,wasPortrait=false;
 const wcInputState={lastAction:'',accepted:false,frames:0,simulationSteps:0};
 const wcNodeCache=new Map();
@@ -112,7 +112,7 @@ function wcResetCamera(){
 }
 function wcClearControls(){
  const oldJoy=joyId,oldAttack=attackPointer,oldGuard=guardPointer,oldJump=jumpPointer,oldInteract=interactPointer;
- joyId=attackPointer=guardPointer=jumpPointer=interactPointer=null;stickBounds=null;keys={};joy.x=joy.y=0;attacking=false;guarding=false;
+ joyId=attackPointer=guardPointer=jumpPointer=interactPointer=null;stickBounds=null;stickSteering=null;keys={};joy.x=joy.y=0;attacking=false;guarding=false;
  WC.guardChanged?.(false);WC.movement?.clearHeld();WC.stationCamera?.clearInput();
  p.moveX=p.moveY=0;knob.style.transform='';guardBtn.classList.remove('active');
  wcReleaseCapture(stick,oldJoy);wcReleaseCapture(attackBtn,oldAttack);wcReleaseCapture(guardBtn,oldGuard);wcReleaseCapture($('jump'),oldJump);
@@ -124,26 +124,49 @@ function wcClearControls(){
 // A release/repress can occur between simulation frames. End the retained
 // camera basis on the actual neutral event, while preserving any other held
 // directional key or thumb so chords and mixed input do not turn unexpectedly.
+function wcMovementKeysHeld(){return ['w','a','s','d','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].some(key=>keys[key]);}
 function wcReleaseMovementBasis(){
- if(Math.hypot(joy.x,joy.y)<.001&&!['w','a','s','d','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].some(key=>keys[key]))WC.stationCamera?.clearInput();
+ if(Math.hypot(joy.x,joy.y)<.001&&!wcMovementKeysHeld())WC.stationCamera?.clearInput();
+}
+function wcControlSetting(name,fallback,min,max){
+ const value=Number(WC.controls?.get?.()[name]);return Number.isFinite(value)?Math.max(min,Math.min(max,value)):fallback;
+}
+function wcSteerJoystick(event,x,y){
+ const length=Math.hypot(x,y);
+ if(length<.001){stickSteering=null;return;}
+ const next={x:x/length,y:y/length,clientX:event.clientX,clientY:event.clientY};
+ if(!stickSteering){stickSteering=next;return;}
+ const angle=Math.abs(Math.atan2(stickSteering.x*next.y-stickSteering.y*next.x,stickSteering.x*next.x+stickSteering.y*next.y));
+ const travel=Math.hypot(next.clientX-stickSteering.clientX,next.clientY-stickSteering.clientY);
+ // A steady thumb keeps its course when the camera turns. A deliberate new
+ // direction should follow the view the player sees now, without lifting the
+ // thumb first. Small contact jitter and speed-only changes do not rebase it.
+ if(angle>=Math.PI/18&&travel>=3){
+  if(!wcMovementKeysHeld())WC.stationCamera?.steerInput(x,y);
+  stickSteering=next;
+ }
 }
 function joystick(event){
  const bounds=stickBounds;if(!bounds)return;
  let x=(event.clientX-bounds.left-bounds.width/2)/(bounds.width*.33),y=(event.clientY-bounds.top-bounds.height/2)/(bounds.height*.33);
- const raw=Math.hypot(x,y),deadzone=.12;
+ const raw=Math.hypot(x,y),deadzone=wcControlSetting('deadzone',.07,.03,.15);
  if(raw<=deadzone)x=y=0;
- else {const amount=Math.min(1,(raw-deadzone)/(1-deadzone));x=x/raw*amount;y=y/raw*amount;}
+ else {
+  const sensitivity=wcControlSetting('joystickSensitivity',1,.75,1.4);
+  const amount=Math.pow(Math.min(1,(raw-deadzone)/(1-deadzone)),1/sensitivity);x=x/raw*amount;y=y/raw*amount;
+ }
  joy.x=x;joy.y=y;
+ wcSteerJoystick(event,x,y);
  wcReleaseMovementBasis();
  knob.style.transform=`translate(${x*bounds.width*.28}px,${y*bounds.height*.28}px)`;
 }
 stick.onpointerdown=event=>{
  if(paused||H>W||joyId!==null||event.button>0)return;
  event.preventDefault();C.focus({preventScroll:true});joyId=event.pointerId;
- stickBounds=stick.getBoundingClientRect();stick.setPointerCapture(event.pointerId);joystick(event);
+ stickBounds=stick.getBoundingClientRect();stickSteering=null;stick.setPointerCapture(event.pointerId);joystick(event);
 };
 stick.onpointermove=event=>{if(event.pointerId===joyId){event.preventDefault();joystick(event);}};
-function unstick(event){if(event.pointerId!==joyId)return;joyId=null;stickBounds=null;joy.x=joy.y=0;knob.style.transform='';wcReleaseMovementBasis();}
+function unstick(event){if(event.pointerId!==joyId)return;joyId=null;stickBounds=null;stickSteering=null;joy.x=joy.y=0;knob.style.transform='';wcReleaseMovementBasis();}
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=unstick;
 
 // Look owns only a contact that starts on the game world. Buttons and the
@@ -171,7 +194,8 @@ C.addEventListener('pointermove',event=>{
  }
  const dx=event.clientX-cameraGesture.x,dy=event.clientY-cameraGesture.y;
  cameraGesture.x=event.clientX;cameraGesture.y=event.clientY;
- WC.cameraControl.orbit(-dx*.006,dy*.005);wcCameraButtonState();pausedRender=false;
+ const sensitivity=wcControlSetting('cameraSensitivity',1,.5,1.8);
+ WC.cameraControl.orbit(-dx*.006*sensitivity,dy*.005*sensitivity);wcCameraButtonState();pausedRender=false;
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])C.addEventListener(type,event=>{
  if(event.pointerId!==cameraPointer)return;
