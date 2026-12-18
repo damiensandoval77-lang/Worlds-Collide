@@ -149,7 +149,11 @@ WC.spaceship=(()=>{
   stationPlan.bounds=area;stationPlan.spawn={...d.spawn};stationPlan.gates=currentId==='engineering'?chapterGates.map(a=>a.slice()):[];
   portals=stationPlan.gates.map(([x,y],i)=>({x,y,i}));
   cameraData={revision:currentId+':'+(++revision),floorY:0,ceilingY:CEILING,playerFootCeiling:210,ceilingBodyClearance:110,hull:hull.map(a=>a.slice()),regions:plan.rects.map(a=>({...a})),solids:[],contains};
-  for(const e of plan.edges){const horizontal=e.axis==='x';addSolid(e.id,horizontal?e.start:e.line-WALL/2,horizontal?e.line-WALL/2:e.start,horizontal?e.end-e.start:WALL,horizontal?WALL:e.end-e.start,CEILING,e.window?'window':'bulkhead');}
+  for(const e of plan.edges){
+   const horizontal=e.axis==='x',low=e.line-WALL/2-(e.normal<0?2.8:0),high=e.line+WALL/2+(e.normal>0?2.8:0);
+   // Include the visible inner cladding face, not just the structural slab.
+   addSolid(e.id,horizontal?e.start:low,horizontal?low:e.start,horizontal?e.end-e.start:high-low,horizontal?high-low:e.end-e.start,CEILING,e.window?'window':'bulkhead');
+  }
   for(const c of plan.cells)addSolid('ceiling-'+c.i+'-'+c.j,c.x,c.y,c.w,c.d,12,'ceiling',CEILING,false);
   for(const [i,r]of plan.ribs.entries())addSolid('ceiling-rib-'+i,r.x,r.y,r.w,r.d,r.h+1,'ceiling',r.base-1,false);
   for(const d of doors){
@@ -260,7 +264,13 @@ WC.spaceship=(()=>{
  }
  function drawWall(e){
   const horizontal=e.axis==='x',length=e.end-e.start,x=horizontal?(e.start+e.end)/2:e.line,z=horizontal?e.line:(e.start+e.end)/2;
-  const dims=h=>[horizontal?length:WALL,h,horizontal?WALL:length],panel=(at,y,w,h,col,glow=0)=>box(horizontal?at:x+e.normal*7.3,y,horizontal?z+e.normal*7.3:at,horizontal?w:1.2,h,horizontal?1.2:w,col,glow);
+  const dims=h=>[horizontal?length:WALL,h,horizontal?WALL:length];
+  const panel=(at,y,w,h,col,glow=0,detail=false)=>{
+   // Slab face=8.0, cladding face=9.4, mounted detail face=10.6.
+   // Each visible surface has real separation; nested panels are never coplanar.
+   const offset=detail?10.2:8.8,depth=detail?.8:1.2;
+   box(horizontal?at:x+e.normal*offset,y,horizontal?z+e.normal*offset:at,horizontal?w:depth,h,horizontal?depth:w,col,glow);
+  };
   if(e.window){
    box(x,0,z,...dims(42),'#344853');box(x,274,z,...dims(46),'#82918f');
    const count=Math.max(2,Math.ceil(length/130));
@@ -273,10 +283,10 @@ WC.spaceship=(()=>{
   for(let n=0;n<count;n++){
    const q=e.start+(n+.5)*span;
    panel(q,15,span-7,69,'#40535a');panel(q,96,span-9,155,spec().wall);
-   panel(q,105,span*.68,6,'#778b8e');panel(q,151,Math.min(35,span*.45),55,'#5d737a');
-   panel(q,224,span*.75,4,'#e0d3b2',.2);panel(q,260,span-5,20,'#344c57');
+   panel(q,105,span*.68,6,'#778b8e',0,true);panel(q,151,Math.min(35,span*.45),55,'#5d737a',0,true);
+   panel(q,224,span*.75,4,'#e0d3b2',.2,true);panel(q,260,span-5,20,'#344c57');
    panel(q,284,span-4,16,'#6d8386');
-   if(n%3===1){panel(q,131,Math.min(13,span*.3),10,spec().accent,.4);panel(q,122,Math.min(13,span*.3),3,'#293f4a');}
+   if(n%3===1){panel(q,131,Math.min(13,span*.3),10,spec().accent,.4,true);panel(q,122,Math.min(13,span*.3),3,'#293f4a',0,true);}
   }
   panel((e.start+e.end)/2,7,length,4,'#8b9690');panel((e.start+e.end)/2,87,length,3,spec().accent,.22);
   panel((e.start+e.end)/2,304,length,6,'#c9cebd',.12);

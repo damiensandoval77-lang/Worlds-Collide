@@ -30,6 +30,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     if(!deckID||WC.spaceship.deck().id===deckID)return;
     WC.spaceship.setDeckForVerification(deckID);
     if(WC.spaceship.deck().id!==deckID)throw Error('Unknown spaceship verification deck '+deckID);
+    say(WC.spaceship.deck().label+' · '+WC.spaceship.roomAt().name,2.2);
   }
   function wcShipPlace(point) {
     if(!WC.spaceship?.active())throw Error('Ship placement requires the active spaceship hub');

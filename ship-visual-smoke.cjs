@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {assertInteriorCamera,readInteriorCamera}=require('./camera-verify.cjs');
 const output=path.join('_qa','ship-visual-preview');
-const report={screens:[],motions:[],errors:[],startedAt:new Date().toISOString()};
+const report={screens:[],motions:[],errors:[],framingViolations:[],startedAt:new Date().toISOString()};
 fs.mkdirSync(output,{recursive:true});
 const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
 
@@ -22,7 +22,9 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
   browser=await chromium.launch({headless:true,
    ...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),
    args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  for(const mode of ['keyboard','touch']){
+  // Collect every static view on both layouts before motion acceptance begins.
+  // Framing violations remain failing results, but do not hide later evidence.
+  for(const phase of ['static','motion'])for(const mode of ['keyboard','touch']){
    const context=await browser.newContext({viewport:mode==='touch'?{width:844,height:390}:{width:1100,height:650},
     deviceScaleFactor:1,isMobile:mode==='touch',hasTouch:mode==='touch',serviceWorkers:'block'});
    try{
@@ -65,6 +67,7 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
      await release();await page.evaluate(({hero,scene})=>{__wcRPG.shipSetup(hero,{deck:scene.deck,caseId:scene.id});__wcRPG.advance(.1);__wcRPG.render();},{hero,scene});
     }
     async function capture(label,scene,{ordinary=false,motion=false}={}){
+     report.currentCase={phase,mode,label,scene:scene.id};
      const observation=await page.evaluate(()=>{
       __wcRPG.render();
       const s=__wcRPG.shipSnapshot(),canvas=document.getElementById('world'),gl=canvas.getContext('webgl');
@@ -81,15 +84,19 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
      const camera=assertInteriorCamera(await page.evaluate(readInteriorCamera),mode+' '+label);
      const pixels=await page.evaluate(()=>__wcVerifyPixels());
      assert.equal(pixels.glError,0,'Hero pixel measurement has no WebGL error');
+     const framing=[];
      if(ordinary){
-      assert.equal(camera.heroOpacity,1,'Ordinary room/corridor views keep the hero opaque');assert(pixels.pixels>1500,'Hero stays clearly visible in an ordinary enclosed view');
-      assert(pixels.bounds[0]>1&&pixels.bounds[1]>1&&pixels.bounds[2]<observation.canvas.width-2&&pixels.bounds[3]<observation.canvas.height-2,'Ordinary interior framing keeps the complete hero inside the screen');
-     }
-     else if(camera.heroOpacity===1)assert(pixels.pixels>1000,'An opaque hero remains visible in the complete station scene');
+      if(camera.heroOpacity!==1)framing.push('Ordinary room/corridor view fades the hero');
+      if(pixels.pixels<=1500)framing.push('Ordinary enclosed view has at most1500 visible hero pixels');
+      if(!(pixels.bounds[0]>1&&pixels.bounds[1]>1&&pixels.bounds[2]<observation.canvas.width-2&&pixels.bounds[3]<observation.canvas.height-2))framing.push('Ordinary interior framing clips the hero at the screen edge');
+     }else if(camera.heroOpacity===1&&pixels.pixels<=1000)framing.push('Opaque hero has at most1000 visible pixels');
      assert.deepEqual(report.errors,[]);
      const file='preview-ship-'+mode+'-'+label+'.png';await page.screenshot({path:path.join(output,file)});
-     report.screens.push({file,mode,scene:scene.id,kind:scene.kind,tags:scene.tags,motion,...observation,camera,heroPixels:pixels.pixels,heroBounds:pixels.bounds});
+     report.screens.push({file,mode,scene:scene.id,kind:scene.kind,tags:scene.tags,motion,...observation,camera,heroPixels:pixels.pixels,heroBounds:pixels.bounds,framingPassed:framing.length===0,framingViolations:framing});
+     if(framing.length)report.framingViolations.push({file,mode,scene:scene.id,label,motion,violations:framing,heroPixels:pixels.pixels,heroBounds:pixels.bounds,canvas:observation.canvas,camera});
      console.log('SHIP PREVIEW:',mode,label,JSON.stringify({deck:observation.deck,...observation.position,boom:camera.boomDistance}));
+     if(framing.length)console.error('SHIP FRAMING:',mode,label,JSON.stringify(framing));
+     if(motion)assert.equal(framing.length,0,'Motion capture framing violations: '+framing.join('; '));
      return {observation,camera,pixels};
     }
     async function motion(seconds,label){
@@ -124,10 +131,11 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
     }
     assert(cases.some(c=>c.deck==='engineering'&&tagged(c,'outer-engineering')),'Catalog covers the exact outer Engineering hull problem');
     if(!report.catalog)report.catalog={decks:catalog.decks,cases};
-    for(const scene of cases){
+    if(phase==='static')for(const scene of cases){
      await page.evaluate(scene=>{__wcRPG.shipPlace(scene);__wcRPG.advance(.1);__wcRPG.render();},scene);
      await capture(scene.id,scene,{ordinary:tagged(scene,'room')||tagged(scene,'corridor')||tagged(scene,'doorway')});
     }
+    if(phase==='static')continue;
 
     // Trusted hardware events drive each motion sequence. No renderer flags,
     // geometry removal or camera overrides are used for these screenshots.
@@ -164,11 +172,22 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
     await capture('daybreak-command-flight',flightRoom,{motion:true});
     await move(flightRoom.dx||0,flightRoom.dy||-1);await motion(.35,'daybreak-command-glide');
     await capture('daybreak-command-glide',flightRoom,{motion:true});await release();
+   }catch(error){
+    report.failureCase={...report.currentCase,phase,mode,error:String(error)};
+    if(currentPage){
+     const file='preview-ship-'+mode+'-'+phase+'-failure.png';
+     await currentPage.screenshot({path:path.join(output,file)}).then(()=>{report.failureCase.file=file;}).catch(()=>{});
+     report.failureCase.state=await currentPage.evaluate(()=>({ship:__wcRPG.shipSnapshot(),input:__wcRPG.input(),camera:__wcRPG.shipCamera()})).catch(()=>null);
+    }
+    throw error;
    }finally{currentPage=null;await context.close();}
   }
-  assert.deepEqual(report.errors,[]);report.passed=true;
+  assert.deepEqual(report.errors,[]);
+  assert.equal(report.framingViolations.length,0,'Preview framing failed in '+report.framingViolations.length+' captured views; inspect recorded metrics and screenshots');
+  report.passed=true;
   console.log('SHIP VISUAL PREVIEW COMPLETE:',report.screens.length,'screenshots',report.motions.length,'real-input sequences');
  }catch(error){
+  report.passed=false;
   report.failure=error.stack||String(error);
   if(currentPage)await currentPage.screenshot({path:path.join(output,'preview-ship-failure.png')}).catch(()=>{});
   throw error;

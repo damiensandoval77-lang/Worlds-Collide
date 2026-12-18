@@ -310,8 +310,8 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
    });
    assert(capped.hitCeiling&&Math.abs(capped.maxHeight-roof.geometry.playerFootCeiling)<.1,'Actual charged launch contacts the ceiling and cancels upward speed');
    assert(capped.maxHeight+roof.geometry.ceilingBodyClearance<=roof.geometry.ceilingY+.1,'Whole hero stays below the visible roof');
-   assert(Math.abs(capped.game.player.jumpHeight-roof.game.movement.floor)<.1,'Hero lands back on the real reactor top');
-   evidence.bulkheads.push({mode,ceilingY:roof.geometry.ceilingY,footCeiling:roof.geometry.playerFootCeiling,maxHeight:capped.maxHeight,landing:capped.game.player.jumpHeight});
+   assert(capped.game.movement.grounded&&Math.abs(capped.game.player.jumpHeight-capped.game.movement.floor)<.1,'After ceiling contact the carried leap lands on the actual collision floor');
+   evidence.bulkheads.push({mode,ceilingY:roof.geometry.ceilingY,footCeiling:roof.geometry.playerFootCeiling,maxHeight:capped.maxHeight,launchFloor:roof.game.movement.floor,landing:capped.game.player.jumpHeight,landingFloor:capped.game.movement.floor,grounded:capped.game.movement.grounded});
    pass('Full-height walls and roofs contain charged leaps, sustained flight and bursts on every deck with '+mode+' controls',evidence.boundaries.filter(b=>b.mode===mode));
 
    await setup(0,{deck:'operations',scene:'spawn'});await liftLeg('engineering');const beforeReload=await ship();

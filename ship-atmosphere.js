@@ -61,10 +61,14 @@ function wcMakeInteriorCamera(){
       recoveryFrom=collision.blockedBy||state.recoveryFrom;
     }
     const ratio=collision.length?clamp(boom/collision.length,0,1):0,eye=point(anchor,requestedEye,ratio);
-    const target=[p.x+(cam.x-p.x)*ratio,anchor[1]+(clamp(foot+54,floorY+radius+1,ceilingY-radius-1)-anchor[1])*ratio,p.y+(cam.y-p.y)*ratio-Math.max(2,48*ratio*ratio)];
+    // A shortened boom must frame the body center, not keep looking over the
+    // hero's head. Otherwise a normal lounge wall crops the feet before the
+    // close-wall fade starts. Ease toward eye level only at first-person range.
+    const bodyAim=40+14*clamp((boom-80)/40,0,1),aimWeight=clamp((boom-12)/44,0,1);
+    const target=[p.x+(cam.x-p.x)*ratio,anchor[1]+(clamp(foot+bodyAim,floorY+radius+1,ceilingY-radius-1)-anchor[1])*aimWeight,p.y+(cam.y-p.y)*ratio-Math.max(2,48*ratio*ratio)];
     const recovering=!!recoveryFrom&&boom<collision.distance-.5;
     if(!recovering&&!collision.blockedBy)recoveryFrom=null;
-    const heroOpacity=clamp((boom-26)/30,0,1),fov=68+14*(1-clamp(boom/112,0,1));
+    const heroOpacity=clamp((boom-26)/30,0,1),fov=68+14*(1-clamp((boom-56)/70,0,1));
     const insideHull=geometry.contains(eye[0],eye[2],radius),solidClear=geometry.solids.every(s=>!validSolid(s)||!insideSolid(eye,s));
     const segment=sweep(geometry,anchor,eye),segmentClear=segment.blockedBy===null;
     state={revision:geometry.revision,time,playerX:p.x,playerZ:p.y,boom,recoveryFrom};
