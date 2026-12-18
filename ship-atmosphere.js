@@ -48,6 +48,19 @@ function wcMakeInteriorCamera(){
     }
     return {distance:blockedBy?Math.max(0,length*limit-clearance):length,blockedBy,length};
   }
+  function viewBreadth(geometry,eye,anchor){
+    // A clear ray to the hero can still put the lens in a narrow wall slot.
+    // Check the nearby view on both sides as well as its centre, so the camera
+    // favours an open doorway/cabin over a long but unusably thin sight line.
+    const dx=anchor[0]-eye[0],dz=anchor[2]-eye[2],length=Math.hypot(dx,dz)||1;
+    const forward=[dx/length,dz/length],right=[-forward[1],forward[0]],depth=210;
+    return [-.65,-.32,0,.32,.65].reduce((total,side)=>{
+      const q=[eye[0]+(forward[0]+right[0]*side)*depth,eye[1],eye[2]+(forward[1]+right[1]*side)*depth];
+      let limit=1;
+      for(const solid of geometry.solids){if(!validSolid(solid))continue;const hit=solidEntry(eye,q,solid);if(hit!==null)limit=Math.min(limit,hit);}
+      return total+depth*limit;
+    },0)/5;
+  }
   function solve(options={}){
     if(!wcShipInterior()){state=null;lastSnapshot={active:false};return null;}
     const geometry=WC.spaceship.cameraGeometry();
@@ -63,12 +76,14 @@ function wcMakeInteriorCamera(){
       const requestedEye=[cam.x+s*nominalBack*zoom+c*(8+Math.sin(time*47)*wob),clamp(foot+84,floorY+radius+1,ceilingY-radius-1),cam.y+c*nominalBack*zoom-s*(8+Math.sin(time*47)*wob)];
       const collision=sweep(geometry,anchor,requestedEye);
       const ahead=sweep(geometry,anchor,[p.x-s*180,anchor[1],p.y-c*180]).distance;
+      const viewEye=point(anchor,requestedEye,collision.length?collision.distance/collision.length:0);
+      const breadth=viewBreadth(geometry,viewEye,anchor);
       const axisBonus=(lateral&&quarter%2===1)||(longitudinal&&quarter%2===0)?40:0;
-      const score=collision.distance+ahead*.55+axisBonus+(quarter===0?12:0)+(quarter===previous?24:0);
-      return {quarter,s,c,requestedEye,collision,ahead,score};
+      const score=collision.distance+ahead*.55+breadth+axisBonus+(quarter===0?12:0)+(quarter===previous?24:0);
+      return {quarter,s,c,requestedEye,collision,ahead,breadth,score};
     });
     let selected=choices[previous],best=choices.reduce((a,b)=>b.score>a.score?b:a);
-    if(best.quarter!==previous&&(selected.collision.distance<115||selected.ahead<90||lateral&&previous%2===0||longitudinal&&previous%2===1)&&best.score>selected.score+8)selected=best;
+    if(best.quarter!==previous&&(selected.collision.distance<115||selected.ahead<90||selected.breadth<110||lateral&&previous%2===0||longitudinal&&previous%2===1)&&best.score>selected.score+8)selected=best;
     const {quarter,s,c,requestedEye,collision}=selected,turned=!reset&&quarter!==state.quarter;
     let boom=collision.distance,recoveryFrom=collision.blockedBy;
     if(!reset&&!turned){
@@ -88,7 +103,7 @@ function wcMakeInteriorCamera(){
     const insideHull=geometry.contains(eye[0],eye[2],radius),solidClear=geometry.solids.every(s=>!validSolid(s)||!insideSolid(eye,s));
     const segment=sweep(geometry,anchor,eye),segmentClear=segment.blockedBy===null;
     state={revision:geometry.revision,time,playerX:p.x,playerZ:p.y,boom,recoveryFrom,quarter};
-    lastSnapshot={active:true,revision:geometry.revision,quarter,eye,target,anchor,requestedEye,boomDistance:boom,safeDistance:collision.distance,blockedBy:collision.blockedBy,
+    lastSnapshot={active:true,revision:geometry.revision,quarter,eye,target,anchor,requestedEye,viewBreadth:selected.breadth,boomDistance:boom,safeDistance:collision.distance,blockedBy:collision.blockedBy,
       recovering,recoveryFrom,heroOpacity,opacityReason:heroOpacity<1?(collision.blockedBy?'wall-proximity':recovering?'wall-release':'unforced-proximity'):null,
       insideHull,solidClear,segmentClear,floorY,ceilingY,radius,fov,near:1.2,far:6000};
     return {eye,target,fov,near:1.2,far:6000};

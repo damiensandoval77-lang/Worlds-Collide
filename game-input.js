@@ -11,7 +11,7 @@ function wcHTML(id,value){const node=wcNode(id);if(node&&node.wcLastHTML!==value
 
 WC.contextInteraction=function(){
  const none={available:false,label:'USE',prompt:'',kind:'none',targetName:''};
- if(p.carry)return {available:true,label:'THROW',prompt:'THROW · VEHICLE',kind:'throw',targetName:'Carried vehicle'};
+ if(p.carry)return {available:true,label:'THROW',prompt:p.carry.shipCargo?'THROW · CARGO':'THROW · VEHICLE',kind:'throw',targetName:p.carry.shipCargo?'Carried cargo':'Carried vehicle'};
  if(WC.movement?.isTraining()){
   const heavy=props.find(a=>a.hp>0&&a.type==='car'&&distance(p,a)<90);
   return heavy&&save.hero===0?{available:true,label:'LIFT',prompt:'LIFT · HEAVY CARGO',kind:'vehicle',targetName:'Heavy cargo'}:none;
@@ -33,7 +33,10 @@ WC.contextInteraction=function(){
   if(gate){const unlocked=gate.i<save.unlocked;return {available:unlocked,label:'ENTER',prompt:unlocked?'ENTER · '+missions[gate.i].title:'LOCKED · Complete the previous chapter',kind:'gate',targetName:missions[gate.i].title};}
  }
  if(stage>=0&&phase==='relay'&&distance(p,{x:0,y:-180})<95)return {available:true,label:'USE',prompt:'USE · ACTIVATE RELAY',kind:'relay',targetName:'Rift relay'};
- if(hero().name==='Faultline'&&props.some(a=>a.hp>0&&a.type==='car'&&distance(p,a)<90))return {available:true,label:'GRAB',prompt:'GRAB · VEHICLE',kind:'vehicle',targetName:'Nearby vehicle'};
+ if(hero().name==='Faultline'){
+  const heavy=props.filter(a=>a.hp>0&&a.type==='car'&&distance(p,a)<90).sort((a,b)=>distance(p,a)-distance(p,b))[0];
+  if(heavy)return {available:true,label:'GRAB',prompt:heavy.shipCargo?'GRAB · CARGO':'GRAB · VEHICLE',kind:'vehicle',targetName:heavy.shipCargo?'Nearby cargo':'Nearby vehicle'};
+ }
  return none;
 };
 
@@ -107,6 +110,12 @@ function wcClearControls(){
  if(typeof WC.clearInput==='function')WC.clearInput();
  frameDebt=0;last=performance.now();
 }
+// A release/repress can occur between simulation frames. End the retained
+// camera basis on the actual neutral event, while preserving any other held
+// directional key or thumb so chords and mixed input do not turn unexpectedly.
+function wcReleaseMovementBasis(){
+ if(Math.hypot(joy.x,joy.y)<.001&&!['w','a','s','d','ArrowUp','ArrowLeft','ArrowDown','ArrowRight'].some(key=>keys[key]))WC.stationCamera?.clearInput();
+}
 function joystick(event){
  const bounds=stickBounds;if(!bounds)return;
  let x=(event.clientX-bounds.left-bounds.width/2)/(bounds.width*.33),y=(event.clientY-bounds.top-bounds.height/2)/(bounds.height*.33);
@@ -114,6 +123,7 @@ function joystick(event){
  if(raw<=deadzone)x=y=0;
  else {const amount=Math.min(1,(raw-deadzone)/(1-deadzone));x=x/raw*amount;y=y/raw*amount;}
  joy.x=x;joy.y=y;
+ wcReleaseMovementBasis();
  knob.style.transform=`translate(${x*bounds.width*.28}px,${y*bounds.height*.28}px)`;
 }
 stick.onpointerdown=event=>{
@@ -122,7 +132,7 @@ stick.onpointerdown=event=>{
  stickBounds=stick.getBoundingClientRect();stick.setPointerCapture(event.pointerId);joystick(event);
 };
 stick.onpointermove=event=>{if(event.pointerId===joyId){event.preventDefault();joystick(event);}};
-function unstick(event){if(event.pointerId!==joyId)return;joyId=null;stickBounds=null;joy.x=joy.y=0;knob.style.transform='';}
+function unstick(event){if(event.pointerId!==joyId)return;joyId=null;stickBounds=null;joy.x=joy.y=0;knob.style.transform='';wcReleaseMovementBasis();}
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=unstick;
 
 attackBtn.onpointerdown=event=>{
@@ -216,7 +226,7 @@ addEventListener('keydown',event=>{
  else if(key==='j')wcJumpPress();
  else if(key==='e')wcPerformAction('interact');
 });
-addEventListener('keyup',event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;keys[key]=false;if(key==='f')setGuard(false);if(key==='j')wcJumpRelease(false);});
+addEventListener('keyup',event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;keys[key]=false;wcReleaseMovementBasis();if(key==='f')setGuard(false);if(key==='j')wcJumpRelease(false);});
 addEventListener('blur',wcClearControls);
 addEventListener('resize',()=>{wcClearControls();pausedRender=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){wcClearControls();if(!paused)pauseMenu();}});

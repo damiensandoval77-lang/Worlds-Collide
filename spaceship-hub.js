@@ -427,7 +427,19 @@ WC.spaceship=(()=>{
  const priorGate=gateMesh;
  gateMesh=function(g){if(!active())return priorGate(g);const open=g.i<save.unlocked,c=open?missions[g.i].color:'#526979';box(g.x,58,g.y+13.1,61,4,1,c,open?.65:.08);for(const s of[-1,1])box(g.x+s*39,15,g.y+13.2,2,29,1,c,open?.45:.04);if(open)strip([g.x-25,g.y+25],[g.x+25,g.y+25],1.2,c,2,.45);};
  const priorProp=propMesh;
- propMesh=function(a){if(!active()||!a.shipCargo)return priorProp(a);if(a.hp<=0)return;bevelBox(a.x,0,a.y,46,24,30,'#617b84',6);for(const s of[-1,1])box(a.x+s*15,1,a.y,3,25,31,'#c6a775');};
+ function cargoMesh(x,y,z,angle=0){
+  const start=verts.length,cs=Math.cos(angle),sn=Math.sin(angle);
+  bevelBox(0,0,0,46,24,30,'#617b84',6);
+  for(const s of[-1,1])box(s*15,1,0,3,25,31,'#c6a775');
+  // Use the same crate geometry on the floor, in Faultline's hands and in
+  // flight; rotate both vertices and normals with the existing throw motion.
+  for(let i=start;i<verts.length;i+=10){
+   const vx=verts[i],vz=verts[i+2],nx=verts[i+3],nz=verts[i+5];
+   verts[i]=x+vx*cs+vz*sn;verts[i+1]+=y;verts[i+2]=z-vx*sn+vz*cs;
+   verts[i+3]=nx*cs+nz*sn;verts[i+5]=-nx*sn+nz*cs;
+  }
+ }
+ propMesh=function(a){if(!active()||!a.shipCargo)return priorProp(a);if(a.hp>0)cargoMesh(a.x,0,a.y);};
  function liftPrompt(){
   if(!active()||transit||p.carry||(p.jumpHeight||0)>3)return null;
   const l=lifts().find(l=>distance(p,l)<l.useRadius);
@@ -513,7 +525,7 @@ WC.spaceship=(()=>{
    routeWaypoints:[...spec().zones.flatMap(a=>a.waypoints.map(p=>p.slice())),...lifts().flatMap(l=>[[l.approach.x,l.approach.y],[l.x,l.y]])],
    transit:transit?{...transit}:null,playerFootCeiling:210,ceilingBodyClearance:110,ceilingY:CEILING,saveKey:deckKey};
  }
- const api={active,contains,roomAt,deck,decks,lifts,liftPrompt,useLift,stationActive,visibleStations,drawLabels,foregroundCutaway,cameraGeometry:()=>cameraData,cameraPoints:()=>JSON.parse(JSON.stringify(cameraViews)),visualCases,snapshot};
+ const api={active,contains,roomAt,deck,decks,lifts,liftPrompt,useLift,stationActive,visibleStations,drawLabels,cargoMesh,foregroundCutaway,cameraGeometry:()=>cameraData,cameraPoints:()=>JSON.parse(JSON.stringify(cameraViews)),visualCases,snapshot};
  if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify'))api.setDeckForVerification=function(id){
   if(!deckSpecs.some(d=>d.id===id))throw Error('Unknown station deck '+id);currentId=id;transit=null;stationLayout();WC.input?.clear();WC.movement.clearHeld();p.x=stationPlan.spawn.x;p.y=stationPlan.spawn.y;p.jumpHeight=p.vJump=p.flight=p.attack=p.dash=p.moveX=p.moveY=0;cam.x=p.x;cam.y=p.y;pausedRender=false;return snapshot();
  };

@@ -14,6 +14,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   url+=(url.includes('?')?'&':'?')+'verify=1';
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   await require('./jump-charge-verify.cjs')({browser,url,prefix,report,pass});
+  await require('./ship-input-verify.cjs')({browser,url,prefix,report,pass});
   await require('./spaceship-verify.cjs')({browser,url,prefix,report,pass});
   await require('./controls-feel-verify.cjs')({browser,url,prefix,report,pass});
   await require('./hero-route-verify.cjs')({browser,url,prefix,report,pass});
@@ -28,6 +29,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.shipArtwork),'ready','The original space vista decodes before entering the game');
   await page.locator('#play').click();
   await require('./camera-verify.cjs')({page,prefix,report,pass});
+  await require('./cargo-prompt-verify.cjs')({page,pass});
   const kits=await page.evaluate(()=>__wcRPG.kits());
   assert.equal(kits.length,6);assert.equal(new Set(kits.flatMap(k=>k.skills.map(s=>s.id))).size,18);
   for(const [i,kit] of kits.entries()){

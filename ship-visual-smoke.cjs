@@ -92,6 +92,11 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
       if(pixels.pixels<=1500)framing.push('Ordinary enclosed view has at most1500 visible hero pixels');
       if(!(pixels.bounds[0]>1&&pixels.bounds[1]>1&&pixels.bounds[2]<observation.canvas.width-2&&pixels.bounds[3]<observation.canvas.height-2))framing.push('Ordinary interior framing clips the hero at the screen edge');
      }else if(camera.heroOpacity===1&&pixels.pixels<=1000)framing.push('Opaque hero has at most1000 visible pixels');
+     if(scene.id==='command-lift-bank'){
+      const heroWidth=pixels.bounds[2]-pixels.bounds[0],heroHeight=pixels.bounds[3]-pixels.bounds[1];
+      if(heroWidth<heroHeight*.4)framing.push('Command lift approach frames the hero edge-on in a narrow wall slot');
+      if(camera.boomDistance<100)framing.push('Command lift approach has no useful third-person camera distance');
+     }
      assert.deepEqual(report.errors,[]);
      const file='preview-ship-'+mode+'-'+label+'.png';await page.screenshot({path:path.join(output,file)});
      report.screens.push({file,mode,scene:scene.id,kind:scene.kind,tags:scene.tags,motion,...observation,camera,heroPixels:pixels.pixels,heroBounds:pixels.bounds,framingPassed:framing.length===0,framingViolations:framing});

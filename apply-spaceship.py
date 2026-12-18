@@ -12,6 +12,18 @@ def once(old,new):
 # only with the stations on the currently occupied deck.
 once('let a=hubSites.find(a=>distance(p,a)<85);',
      'let a=hubSites.find(a=>(!WC.spaceship?.active()||WC.spaceship.stationActive(a))&&distance(p,a)<85);')
+# Cargo uses the existing heavy-object mechanics, but should not be described
+# as a vehicle inside the ship. Preserve the original mission vehicle wording.
+once("say('Vehicle grabbed · USE to throw',3)",
+     "say(a.shipCargo?'Cargo grabbed · USE to throw':'Vehicle grabbed · USE to throw',3)")
+once("say('Vehicle throw',1.2)",
+     "say(a.shipCargo?'Cargo throw':'Vehicle throw',1.2)")
+once('p.throwFx={x:p.x+p.dx*35,y:p.y+p.dy*35,z:65,t:0,dx:p.dx,dy:p.dy};',
+     'p.throwFx={x:p.x+p.dx*35,y:p.y+p.dy*35,z:65,t:0,dx:p.dx,dy:p.dy,shipCargo:!!a.shipCargo};')
+once("box(xx,55+(p.jumpHeight||0),zz,42,13,22,a.color>.5?'#a55042':'#527d9b',0,Math.atan2(p.dx,p.dy));",
+     "if(a.shipCargo)WC.spaceship.cargoMesh(xx,55+(p.jumpHeight||0),zz,Math.atan2(p.dx,p.dy));else box(xx,55+(p.jumpHeight||0),zz,42,13,22,a.color>.5?'#a55042':'#527d9b',0,Math.atan2(p.dx,p.dy));")
+once("box(a.x,Math.max(4,a.z),a.y,42,13,22,'#a55042',0,a.t*4)",
+     "if(a.shipCargo)WC.spaceship.cargoMesh(a.x,Math.max(4,a.z),a.y,a.t*4);else box(a.x,Math.max(4,a.z),a.y,42,13,22,'#a55042',0,a.t*4)")
 once('let i=WC.movement.drawLabels(0);',
      'let i=WC.spaceship?.active()?WC.spaceship.drawLabels(0):WC.movement.drawLabels(0);')
 radar="if(stage<0)for(let a of hubSites)dot(a,hubClaims.includes(a.id)?'#83a5a8':'#f9db7b',5);"

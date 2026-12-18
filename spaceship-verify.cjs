@@ -65,21 +65,35 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
   }
   async function walkAxis(target,axis){
    const before=await state(),sign=Math.sign(target-before.player[axis]);
-   if(Math.abs(target-before.player[axis])<8)return;
+   if(Math.abs(target-before.player[axis])<2)return;
    await move(axis==='x'?sign:0,axis==='y'?sign:0);
    const result=await page.evaluate(({target,axis,sign})=>{
     let s=__wcRPG.snapshot(),frames=0,inside=true;
     const q=s.movement.profile,velocity=axis==='x'?'moveX':'moveY';
-    // Release the real key/stick just before the target and let normal braking stop it.
-    while((target-s.player[axis])*sign>Math.abs(s.player[velocity])*q.speed/q.braking+2.5&&frames<720){
+    // Predict the discrete 60 Hz braking steps, rather than the continuous
+    // integral, so fast heroes do not stop several units before a tight corner.
+    const brakingStep=Math.exp(-q.braking/60);
+    const brakingDistance=()=>Math.abs(s.player[velocity])*q.speed/60*brakingStep/(1-brakingStep);
+    while((target-s.player[axis])*sign>brakingDistance()+q.speed/120&&frames<720){
      s=__wcRPG.advance(1/60);inside=inside&&__wcRPG.shipContains(s.player.x,s.player.y,17);frames++;
     }
     return {game:s,frames,inside};
    },{target,axis,sign});
    assert(result.frames<720,'The real '+mode+' input reaches the next room waypoint: '+JSON.stringify({target,axis,player:result.game.player}));
    assert(result.inside,'The doorway walk stays inside the hull');
-   await move(0,0);const stopped=await step(.4);
+   await move(0,0);let stopped=await step(.4);
    assert(Math.abs(stopped.player[axis]-target)<13,'Normal braking stops near the room waypoint');
+   // BFS certifies exact grid segments. Finish a corner with bounded hardware
+   // taps instead of carrying a tolerated offset into the next narrow segment.
+   // This never stages coordinates or changes collision/acceleration rules.
+   for(let correction=0;Math.abs(stopped.player[axis]-target)>=2&&correction<12;correction++){
+    const direction=Math.sign(target-stopped.player[axis]);
+    await move(axis==='x'?direction:0,axis==='y'?direction:0);
+    await step(1/60);await move(0,0);stopped=await step(.4);
+    assert(await page.evaluate(()=>{const s=__wcRPG.snapshot();return __wcRPG.shipContains(s.player.x,s.player.y,17);}),
+     'Real input correction stays inside the hull');
+   }
+   assert(Math.abs(stopped.player[axis]-target)<2,'Real hardware input settles at the room waypoint before turning');
   }
   async function home(){await release();await run();await page.locator('#pause').click();await page.locator('#home').click();return ship();}
   const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
@@ -106,6 +120,11 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
    await walkAxis(lift.x,'x');await walkAxis(lift.y-lift.useRadius*.5,'y');
    const offered=await page.evaluate(()=>__wcRPG.interaction());
    assert(offered.available&&offered.kind==='lift'&&offered.to===to,'Real '+mode+' movement reaches the correct lift');
+   // Simulation stepping is faster than the wall-clock HUD throttle. Allow a
+   // normal rendered refresh before inspecting or tapping its visible control.
+   await page.waitForFunction(direction=>{__wcRPG.render();const use=document.getElementById('interact');
+    return !use.hidden&&use.querySelector('.wc-action-label')?.textContent===direction;
+   },lift.direction,{polling:100,timeout:5000});
    assert.match(await page.locator('#interact').textContent(),/UP|DOWN/i,'The existing Use control describes the lift direction');
    await page.evaluate(()=>{__wcRPG.configure({energy:73});__wcRPG.hit(7);});
    const before=await ship(),progress=await page.evaluate(()=>__wcRPG.progress(0));
