@@ -20,12 +20,20 @@ if (new URLSearchParams(location.search).has('verify')) {
   function wcShipSnapshot() {
     if(!WC.spaceship)throw Error('Spaceship module is unavailable');
     return {...WC.spaceship.snapshot(),cameraPoints:WC.spaceship.cameraPoints(),
+      visualCases:WC.spaceship.visualCases?.()||[],camera:WC.stationCamera?.snapshot()||null,
       game:wcTestSnapshot(),claims:[...hubClaims],insideHull:WC.spaceship.contains(p.x,p.y,17),
+      deckStorage:localStorage.getItem('wcZenithDeckV1'),
       storage:{campaign:localStorage.getItem('worlds-collide-v1'),mastery:localStorage.getItem(WC.storageKey),
         claims:localStorage.getItem(hubClaimsKey),checkpoint:localStorage.getItem(checkpointKey)}};
   }
+  function wcShipSelectDeck(deckID) {
+    if(!deckID||WC.spaceship.deck().id===deckID)return;
+    WC.spaceship.setDeckForVerification(deckID);
+    if(WC.spaceship.deck().id!==deckID)throw Error('Unknown spaceship verification deck '+deckID);
+  }
   function wcShipPlace(point) {
     if(!WC.spaceship?.active())throw Error('Ship placement requires the active spaceship hub');
+    if(point?.deck)wcShipSelectDeck(point.deck);
     if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)||!WC.spaceship.contains(point.x,point.y,17))throw Error('Invalid ship verification position');
     WC.input.clear();WC.movement.placeForVerification(point);
     p.hp=hero().hp;p.energy=100;p.inv=0;p.rigAction=null;p.rigUntil=0;
@@ -35,15 +43,20 @@ if (new URLSearchParams(location.search).has('verify')) {
   }
   function wcShipSetup(heroIndex,scene='spawn') {
     hub();WC.switchHero(heroIndex);close();WC.input.clear();
-    const ship=WC.spaceship.snapshot(),points=WC.spaceship.cameraPoints();
-    const point=typeof scene==='object'?scene:scene==='spawn'?ship.spawn:points[scene];
+    const points=WC.spaceship.cameraPoints();
+    if(typeof scene==='string'&&scene!=='spawn'&&!points[scene])throw Error('Unknown spaceship verification scene '+scene);
+    let point=typeof scene==='object'?scene:scene==='spawn'?null:points[scene];
+    if(point?.caseId){point=WC.spaceship.visualCases().find(item=>item.id===point.caseId&&(!point.deck||item.deck===point.deck));if(!point)throw Error('Unknown spaceship visual case '+scene.caseId);}
+    wcShipSelectDeck(point?.deck||'operations');
+    if(!point||point.scene==='spawn'||(!Number.isFinite(point.x)&&point.deck&&!point.caseId))point=WC.spaceship.snapshot().spawn;
     if(!point)throw Error('Unknown spaceship verification scene '+scene);
     return wcShipPlace(point);
   }
-  function wcShipReachability(heroIndex) {
-    const ship=wcShipSetup(heroIndex),start=ship.spawn,grid=20;
+  function wcShipReachability(heroIndex,deckID='operations') {
+    const ship=wcShipSetup(heroIndex,{deck:deckID,scene:'spawn'}),start=ship.spawn,grid=20;
     const targets=[...ship.stations.map(a=>({id:'station:'+a.id,name:a.name,x:a.x,y:a.y,radius:64})),
       ...ship.portals.map(a=>({id:'portal:'+a.i,name:missions[a.i].title,x:a.x,y:a.y,radius:60})),
+      ...(ship.lifts||[]).map(a=>({id:'lift:'+a.id,name:a.name||a.label||a.id,x:a.approach?.x??a.x,y:a.approach?.y??a.y,radius:24})),
       ...ship.rooms.map(a=>{const point=a.waypoints[a.waypoints.length-1];return {id:'room:'+a.id,name:a.name,x:point[0],y:point[1],radius:38};})];
     const nodes=[{x:start.x,y:start.y,parent:-1}],seen=new Set([start.x+','+start.y]),found=new Map();
     const clear=(x,y)=>WC.spaceship.contains(x,y,17)&&!collide(x,y,17)&&WC.movement.clearPathAt(x,y,0,17);
@@ -67,7 +80,7 @@ if (new URLSearchParams(location.search).has('verify')) {
       return {...target,points,distance:(raw.length-1)*grid,approach:raw[raw.length-1]};
     });
     paused=true;pausedRender=false;
-    return {hero:hero().name,targets:targets.map(t=>t.id),reachable:[...found.keys()],paths,groundCells:seen.size,ship:wcShipSnapshot()};
+    return {hero:hero().name,deck:ship.deck,targets:targets.map(t=>t.id),reachable:[...found.keys()],paths,groundCells:seen.size,ship:wcShipSnapshot()};
   }
   window.__wcRPG = {
     snapshot: wcTestSnapshot,
@@ -79,6 +92,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     interaction: () => WC.contextInteraction(),
     shipSnapshot:wcShipSnapshot,shipSetup:wcShipSetup,shipPlace:wcShipPlace,shipReachability:wcShipReachability,
     shipContains:(x,y,r=17)=>WC.spaceship.contains(x,y,r),
+    shipCamera:()=>({camera:WC.stationCamera?.snapshot()||null,geometry:JSON.parse(JSON.stringify(WC.spaceship.cameraGeometry()))}),
     configure(options={}) {
       if(options.input){keys={};joy.x=Number(options.input[0])||0;joy.y=Number(options.input[1])||0;}
       if(options.enemyPositions)options.enemyPositions.forEach((point,index)=>{if(enemies[index]){enemies[index].x=point.x;enemies[index].y=point.y;}});
@@ -91,7 +105,8 @@ if (new URLSearchParams(location.search).has('verify')) {
     },
     placeInteraction(near=true) {
       hub();close();WC.input.clear();
-      const station=hubSites.find(item=>!item.requires)||hubSites[0];
+      const station=hubSites.find(item=>item.action==='roster');
+      wcShipSelectDeck(station.deck);
       const spawn=WC.spaceship.snapshot().spawn;
       p.x=near?station.x+45:spawn.x;p.y=near?station.y+40:spawn.y;
       cam.x=p.x;cam.y=p.y;paused=true;pausedRender=false;WC.updateHUD(true);draw();
@@ -100,6 +115,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     context(kind) {
       hub();close();WC.input.clear();p.carry=null;
       const station=hubSites.find(item=>item.action==='roster');
+      wcShipSelectDeck(station.deck);
       const spawn=WC.spaceship.snapshot().spawn;
       p.x=kind==='station'?station.x+45:spawn.x;p.y=kind==='station'?station.y+40:spawn.y;
       cam.x=p.x;cam.y=p.y;paused=false;pausedRender=false;WC.updateHUD(true);draw();
@@ -114,9 +130,9 @@ if (new URLSearchParams(location.search).has('verify')) {
         if(!building)throw Error('No real mission building has a walkable camera-occlusion fixture');
         p.x=building.x+building.w/2;p.y=building.y-26;
       }else if(kind==='briefing'){
-        reference=WC.spaceship.cameraPoints().briefing;p.x=reference.x;p.y=reference.y;
+        reference=WC.spaceship.cameraPoints().briefing;wcShipSelectDeck(reference.deck);p.x=reference.x;p.y=reference.y;
       }else if(kind==='hubSouth'){
-        reference=WC.spaceship.cameraPoints().boundary;p.x=reference.x;p.y=reference.y;
+        reference=WC.spaceship.cameraPoints().boundary;wcShipSelectDeck(reference.deck);p.x=reference.x;p.y=reference.y;
         building=buildings.filter(item=>item.stationWall&&p.x>=item.x-18&&p.x<=item.x+item.w+18&&item.y>p.y).sort((a,b)=>a.y-b.y)[0]||null;
       }else throw Error('Unknown camera scene');
       enemies=[];p.jumpHeight=Number(options.lift)||0;p.flight=save.hero===1&&p.jumpHeight>0?1:0;p.vJump=0;p.rigJumpStart=time;

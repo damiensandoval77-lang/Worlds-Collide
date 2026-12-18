@@ -20,7 +20,7 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Capture corridor and engineering views
+      - name: Capture all three enclosed decks
         run: node ship-visual-smoke.cjs
       - uses: actions/upload-artifact@v4
         if: always()

@@ -17,7 +17,7 @@ WC.contextInteraction=function(){
   return heavy&&save.hero===0?{available:true,label:'LIFT',prompt:'LIFT · HEAVY CARGO',kind:'vehicle',targetName:'Heavy cargo'}:none;
  }
  if(stage<0){
-  const station=hubSites.find(a=>distance(p,a)<85);
+  const station=hubSites.find(a=>(!WC.spaceship?.active()||WC.spaceship.stationActive(a))&&distance(p,a)<85);
   if(station){const locked=station.requires&&!save.completed.includes(0);return {available:!locked,label:'USE',prompt:locked?'Complete the first chapter to unlock '+station.name:'USE · '+station.name,kind:'station',targetName:station.name};}
  }
  if(stage>=0&&phase==='task'){
@@ -42,12 +42,12 @@ function wcDrawStatus(){
  // Quantized bars stay responsive without writing an identical style on every frame.
  wcStyle('hp','width',(Math.round(clamp(p.hp/hero().hp*100,0,100)*2)/2)+'%');
  wcStyle('energy','width',(Math.round(p.energy*2)/2)+'%');
- const key=save.hero+'|'+stage+'|'+phase+'|'+guarding;
+ const key=save.hero+'|'+stage+'|'+phase+'|'+guarding+'|'+(WC.spaceship?.active()?WC.spaceship.deck().id:'');
  if(key===wcStatusKey&&time-wcStatusTime<.08)return;
  wcStatusKey=key;wcStatusTime=time;
  guardBtn.classList.toggle('active',guarding);
  wcText('hero',hero().name.toUpperCase());updatePortrait();
- wcHTML('zone',WC.movement?.isTraining()?'<b>TRAINING DECK</b>HERO COURSE':stage<0?'<b>ZENITH</b>COMMAND SHIP':`<b>${missions[stage].place}</b>CHAPTER ${stage+1}`);
+ wcHTML('zone',WC.movement?.isTraining()?'<b>TRAINING DECK</b>HERO COURSE':stage<0?'<b>ZENITH</b>'+String(WC.spaceship?.deck()?.label||'COMMAND STATION').toUpperCase():`<b>${missions[stage].place}</b>CHAPTER ${stage+1}`);
  let objective;
  if(WC.movement?.isTraining())objective=WC.movement.profile().signature;
  else if(stage<0)objective=districtAt(p.x,p.y)+' · '+hubClaims.length+'/'+hubSites.length+' stations discovered';

@@ -3,18 +3,16 @@ varying vec3 vPos,vNormal,vColor;
 varying float vGlow;
 uniform vec3 uEye,uFog,uSun;
 uniform vec4 uHeroCutaway;
-uniform vec4 uShipSectionCutaway;
-uniform float uShipArt,uHeroArt;
+uniform float uShipArt,uHeroArt,uHeroOpacity;
 uniform sampler2D uShipVista;
 void main(){
   bool shipBulkhead=vGlow< -1.5;
   float glow=shipBulkhead?-vGlow-2.:vGlow;
-  // Lower one actual foreground wall section to its capped base. This keeps
-  // nearby floor visible without punching a circular hole through ship panels.
-  if(shipBulkhead&&uShipArt>.5&&uHeroCutaway.w>.5&&uShipSectionCutaway.z>uShipSectionCutaway.x&&vPos.y>12.
-     &&vPos.x>uShipSectionCutaway.x&&vPos.x<uShipSectionCutaway.z
-     &&vPos.z>uShipSectionCutaway.y&&vPos.z<uShipSectionCutaway.w)discard;
-  /* WC_CAMERA_CUTAWAY */
+  // The station camera stays inside its architecture. Keep the existing
+  // outdoor mission cutaway, but never punch a hole through an interior wall.
+  if(uShipArt<.5){
+    /* WC_CAMERA_CUTAWAY */
+  }
   if(glow>1.5){
     vec2 uv=clamp((vPos.xy-vec2(-1800.,-1000.))/vec2(3600.,1800.),0.,1.);
     gl_FragColor=vec4(texture2D(uShipVista,uv).rgb,1.);
@@ -65,5 +63,5 @@ void main(){
   }
   c=mix(c,vColor*1.2,clamp(glow,0.,1.));
   c=mix(c,uFog,fog);
-  gl_FragColor=vec4(pow(max(c,vec3(0.)),vec3(uShipArt>.5||uHeroArt>.5?.90:.87)),1.);
+  gl_FragColor=vec4(pow(max(c,vec3(0.)),vec3(uShipArt>.5||uHeroArt>.5?.90:.87)),uHeroArt>.5?uHeroOpacity:1.);
 }

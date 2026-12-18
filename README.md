@@ -4,6 +4,16 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.26 — an enclosed three-deck station
+
+Zenith now has three distinct decks connected by physical lift cabins. Command contains the bridge, observation lounge and crew quarters; Operations contains the armory, medical bay, tactical room and holodeck; Engineering contains maintenance, the reactor room and the eight campaign deployment gates. Sixteen named rooms connect through longer enclosed corridors, side passages and elbow junctions. Repeated wall bays, ceiling lights, equipment and staffed work areas give the routes scale. Space is visible through intentional bridge and lounge windows.
+
+The camera sits inside the station at a lower height. A swept collision check pulls it forward before walls, doorframes or furniture obstruct it, and it extends smoothly when space clears. Close-wall hero fading preserves the nearby view without cutting holes in the walls or ceiling. Full-height walls and a solid ceiling contain jumps and flight; jumping from high furniture also respects the roof. The campaign camera retains its existing behavior.
+
+Lift travel uses the existing Use button or E. Destination signs and minimap markers identify the next deck, and the HUD names the current floor. Deck changes preserve the selected hero, health, energy, skill ranks, loadouts and campaign progress. The last visited floor uses a separate `wcZenithDeckV1` key; existing saves and the five station-discovery IDs remain compatible. Every hero has a ground route to every room, lift and campaign gate.
+
+The focused preview records actual rendered views on keyboard and landscape touch layouts, including lateral passages, hallway turns, lift landings and the outer Engineering boundary. Full deployment gates also exercise real lift inputs and roundtrips, save preservation, ceiling contact, all-six-hero reachability on all three decks, and independent camera clearance against the rendered architecture.
+
 ## Version 0.25.1 — clear foreground architecture
 
 The ship camera now lowers an obstructing structural section as a whole, including corridor frames as well as bulkheads. A focused rendered route preview covers the concourse at multiple positions on keyboard and landscape touch sizes, alongside the normal full deployment checks. Collision, controls, save keys and progression remain compatible.
@@ -91,7 +101,7 @@ Each hero has six upgrade nodes across three connected branches, with two ranks 
 
 ## Saves
 
-Campaign progress remains in `worlds-collide-v1`; checkpoints retain their existing key. Hero mastery, skill ranks and loadouts use a separate versioned key, `worlds-collide-rpg-v1`. The loader validates XP bounds, rank limits, prerequisites, point budgets and loadout membership. Save data stays in the current browser on the current device.
+Campaign progress remains in `worlds-collide-v1`; checkpoints retain their existing key. Hero mastery, skill ranks and loadouts use a separate versioned key, `worlds-collide-rpg-v1`. The loader validates XP bounds, rank limits, prerequisites, point budgets and loadout membership. The station remembers its last deck separately in `wcZenithDeckV1`. Save data stays in the current browser on the current device.
 
 ## Build and verification
 

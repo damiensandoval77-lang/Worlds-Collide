@@ -2,11 +2,87 @@
 const wcShipSkyURL='data:image/webp;base64,@@SHIP_VISTA@@';
 function wcShipInterior(){return !!(WC.spaceship&&WC.spaceship.active());}
 function wcDrawShipSky(){
-  quad([-1800,-1000,-1450],[1800,-1000,-1450],[1800,800,-1450],[-1800,800,-1450],'#ffffff',2);
+  const outline=WC.spaceship?.cameraGeometry?.().hull;
+  const z=outline?.length?Math.min(...outline.map(point=>point[1]))-900:-2000;
+  quad([-1800,-1000,z],[1800,-1000,z],[1800,800,z],[-1800,800,z],'#ffffff',2);
 }
+// The station camera is an actual sphere inside the active deck. It uses the
+// same rendered wall, doorway, furnishing and ceiling bounds as the layout.
+// No roof slice or circular wall aperture is needed to see the player.
+function wcMakeInteriorCamera(){
+  const radius=8,clearance=.9,nominalBack=148;
+  let state=null,lastSnapshot={active:false};
+  const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const point=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+  function validSolid(s){return s&&['xmin','ymin','zmin','xmax','ymax','zmax'].every(k=>Number.isFinite(s[k]))&&s.xmax>s.xmin&&s.ymax>s.ymin&&s.zmax>s.zmin;}
+  function insideSolid(q,s,pad=radius){return q[0]>s.xmin-pad&&q[0]<s.xmax+pad&&q[1]>s.ymin-pad&&q[1]<s.ymax+pad&&q[2]>s.zmin-pad&&q[2]<s.zmax+pad;}
+  function solidEntry(a,b,s){
+    let enter=0,exit=1;
+    for(const [axis,low,high]of [[0,s.xmin-radius,s.xmax+radius],[1,s.ymin-radius,s.ymax+radius],[2,s.zmin-radius,s.zmax+radius]]){
+      const delta=b[axis]-a[axis];
+      if(Math.abs(delta)<1e-8){if(a[axis]<=low||a[axis]>=high)return null;}
+      else{let near=(low-a[axis])/delta,far=(high-a[axis])/delta;if(near>far){const swap=near;near=far;far=swap;}enter=Math.max(enter,near);exit=Math.min(exit,far);if(exit<enter)return null;}
+    }
+    return exit>0&&enter<1?Math.max(0,enter):null;
+  }
+  function sweep(geometry,a,b){
+    const length=distance(a,b);let limit=1,blockedBy=null;
+    for(const solid of geometry.solids){if(!validSolid(solid))continue;const hit=solidEntry(a,b,solid);if(hit!==null&&hit<limit){limit=hit;blockedBy=solid.id||'deck-solid';}}
+    if(!geometry.contains(a[0],a[2],radius)){limit=0;blockedBy='player-anchor-outside-deck';}
+    else{
+      // Sampling finds the first exit from a non-convex room/corridor union;
+      // bisection resolves it to less than a twentieth of a world unit.
+      const steps=Math.max(1,Math.ceil(length*limit/4));let prior=0;
+      for(let i=1;i<=steps;i++){
+        const t=limit*i/steps,q=point(a,b,t);
+        if(!geometry.contains(q[0],q[2],radius)){
+          let low=prior,high=t;for(let j=0;j<10;j++){const mid=(low+high)/2,test=point(a,b,mid);if(geometry.contains(test[0],test[2],radius))low=mid;else high=mid;}
+          limit=low;blockedBy='deck-boundary';break;
+        }
+        prior=t;
+      }
+    }
+    return {distance:blockedBy?Math.max(0,length*limit-clearance):length,blockedBy,length};
+  }
+  function solve(options={}){
+    if(!wcShipInterior()){state=null;lastSnapshot={active:false};return null;}
+    const geometry=WC.spaceship.cameraGeometry();
+    if(!geometry||!Array.isArray(geometry.solids)||typeof geometry.contains!=='function')throw Error('The station camera needs the active deck collision geometry.');
+    const floorY=Number.isFinite(geometry.floorY)?geometry.floorY:0,ceilingY=Number.isFinite(geometry.ceilingY)?geometry.ceilingY:320;
+    const foot=Number.isFinite(p.jumpHeight)?p.jumpHeight:0,zoom=clamp(Number(options.zoom)||1,1,1.18),wob=clamp(Number(options.wob)||0,-2,2);
+    const anchor=[p.x,clamp(foot+60,floorY+radius+1,ceilingY-radius-1),p.y];
+    const requestedEye=[cam.x+8+Math.sin(time*47)*wob,clamp(foot+84,floorY+radius+1,ceilingY-radius-1),cam.y+nominalBack*zoom];
+    const collision=sweep(geometry,anchor,requestedEye),elapsed=state?time-state.time:0,moved=state?Math.hypot(p.x-state.playerX,p.y-state.playerZ):Infinity;
+    const reset=!state||state.revision!==geometry.revision||elapsed<0||moved>70||(elapsed<=0&&moved>.5);
+    let boom=collision.distance,recoveryFrom=collision.blockedBy;
+    if(!reset){
+      if(collision.distance>state.boom){const amount=1-Math.exp(-clamp(elapsed,0,.1)*9);boom=state.boom+(collision.distance-state.boom)*amount;}
+      recoveryFrom=collision.blockedBy||state.recoveryFrom;
+    }
+    const ratio=collision.length?clamp(boom/collision.length,0,1):0,eye=point(anchor,requestedEye,ratio);
+    const target=[p.x+(cam.x-p.x)*ratio,anchor[1]+(clamp(foot+54,floorY+radius+1,ceilingY-radius-1)-anchor[1])*ratio,p.y+(cam.y-p.y)*ratio-Math.max(2,48*ratio*ratio)];
+    const recovering=!!recoveryFrom&&boom<collision.distance-.5;
+    if(!recovering&&!collision.blockedBy)recoveryFrom=null;
+    const heroOpacity=clamp((boom-26)/30,0,1),fov=68+14*(1-clamp(boom/112,0,1));
+    const insideHull=geometry.contains(eye[0],eye[2],radius),solidClear=geometry.solids.every(s=>!validSolid(s)||!insideSolid(eye,s));
+    const segment=sweep(geometry,anchor,eye),segmentClear=segment.blockedBy===null;
+    state={revision:geometry.revision,time,playerX:p.x,playerZ:p.y,boom,recoveryFrom};
+    lastSnapshot={active:true,revision:geometry.revision,eye,target,anchor,requestedEye,boomDistance:boom,safeDistance:collision.distance,blockedBy:collision.blockedBy,
+      recovering,recoveryFrom,heroOpacity,opacityReason:heroOpacity<1?(collision.blockedBy?'wall-proximity':recovering?'wall-release':'unforced-proximity'):null,
+      insideHull,solidClear,segmentClear,floorY,ceilingY,radius,fov,near:1.2,far:6000};
+    return {eye,target,fov,near:1.2,far:6000};
+  }
+  function snapshot(){if(!wcShipInterior())return {active:false};return {...lastSnapshot,eye:lastSnapshot.eye?.slice(),target:lastSnapshot.target?.slice(),anchor:lastSnapshot.anchor?.slice(),requestedEye:lastSnapshot.requestedEye?.slice()};}
+  function reset(){if(state||lastSnapshot.active){state=null;lastSnapshot={active:false};}}
+  return {solve,snapshot,reset,opacity:()=>lastSnapshot.active?lastSnapshot.heroOpacity:1};
+}
+const wcInteriorCamera=wcMakeInteriorCamera();
+function wcStationCamera(options){return wcInteriorCamera.solve(options);}
+WC.stationCamera=Object.freeze({snapshot:()=>wcInteriorCamera.snapshot()});
 const wcArtDirection=(()=>{
-  const ship=G.getUniformLocation(pr,'uShipArt'),heroLight=G.getUniformLocation(pr,'uHeroArt'),vista=G.getUniformLocation(pr,'uShipVista'),section=G.getUniformLocation(pr,'uShipSectionCutaway');
-  if(ship===null||heroLight===null||vista===null||section===null)throw Error('Art-direction shader integration is incomplete');
+  const ship=G.getUniformLocation(pr,'uShipArt'),heroLight=G.getUniformLocation(pr,'uHeroArt'),vista=G.getUniformLocation(pr,'uShipVista'),opacity=G.getUniformLocation(pr,'uHeroOpacity');
+  if(ship===null||heroLight===null||vista===null||opacity===null)throw Error('Art-direction shader integration is incomplete');
   const texture=G.createTexture();
   G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,texture);
   G.texImage2D(G.TEXTURE_2D,0,G.RGBA,1,1,0,G.RGBA,G.UNSIGNED_BYTE,new Uint8Array([8,14,31,255]));
@@ -35,22 +111,31 @@ const wcArtDirection=(()=>{
   let lastInterior=null;
   draw=function(){
     const interior=wcShipInterior();
-    G.useProgram(pr);G.uniform1f(ship,interior?1:0);G.uniform1f(heroLight,0);
+    if(!interior)wcInteriorCamera.reset();
+    G.useProgram(pr);G.uniform1f(ship,interior?1:0);G.uniform1f(heroLight,0);G.uniform1f(opacity,1);
     G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,texture);G.uniform1i(vista,0);
     if(interior!==lastInterior){document.documentElement.dataset.shipInterior=interior?'true':'false';lastInterior=interior;}
     return priorDraw();
   };
-  const priorBuffer=drawBuffer;
-  drawBuffer=function(buffer,count,values){
-    if(buffer!==sb)return priorBuffer(buffer,count,values);
-    const rect=wcShipInterior()?WC.spaceship.foregroundCutaway(eye):null;
-    G.uniform4f(section,...(rect||[0,0,0,0]));
-    try{return priorBuffer(buffer,count,values);}finally{G.uniform4f(section,0,0,0,0);}
+  const priorShadow=shadowPass;
+  shadowPass=function(){
+    if(!wcShipInterior())return priorShadow();
+    // Enclosed rooms use compact overhead-light contact shadows. The old
+    // outdoor sun projection made 320-high walls black out whole corridors.
+    verts=[];
+    for(const a of props)if(a.hp>0&&Math.hypot(a.x-cam.x,a.y-cam.y)<400)castShade(a.x,a.y,a.type==='car'?48:18,a.type==='car'?26:18,8,.15);
+    for(const e of enemies)if(e.hp>0&&Math.hypot(e.x-cam.x,e.y-cam.y)<420)castShade(e.x,e.y,e.boss?32:20,e.boss?21:14,8,.17);
+    const size=hero().name==='Faultline'?1.28:1,lift=p.jumpHeight||0;
+    castShade(p.x,p.y,27*size+lift*.035,17*size+lift*.025,6,.2/(1+lift/240));
+    G.enable(G.BLEND);G.blendFunc(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA);G.depthMask(false);
+    try{return drawBuffer(shadowbuf,verts.length/10,verts);}finally{G.depthMask(true);G.disable(G.BLEND);verts=[];}
   };
   const priorHero=rigDrawHero;
   rigDrawHero=function(...args){
-    G.useProgram(pr);G.uniform1f(heroLight,1);
-    try{return priorHero(...args);}finally{G.uniform1f(heroLight,0);}
+    const alpha=wcShipInterior()?wcInteriorCamera.opacity():1,fade=alpha<.999;
+    G.useProgram(pr);G.uniform1f(heroLight,1);G.uniform1f(opacity,alpha);
+    if(fade){G.enable(G.BLEND);G.blendFunc(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA);G.depthMask(false);}
+    try{return priorHero(...args);}finally{if(fade){G.depthMask(true);G.disable(G.BLEND);}G.uniform1f(heroLight,0);G.uniform1f(opacity,1);}
   };
   return {ready};
 })();
