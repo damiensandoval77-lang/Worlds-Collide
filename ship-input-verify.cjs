@@ -35,7 +35,7 @@ module.exports=async function verifyShipInput({browser,url,prefix='local',report
    primaryKey=input.x>0?'d':input.x<0?'a':input.y>0?'s':'w';
    if(mode==='touch'){
     cdp=await context.newCDPSession(page);const box=await page.locator('#stick').boundingBox();assert(box);
-    point={id:51,x:box.x+box.width*(.5+.335*input.x),y:box.y+box.height*(.5+.335*input.y),radiusX:7,radiusY:7,force:1};
+    point={id:1,x:box.x+box.width*(.5+.335*input.x),y:box.y+box.height*(.5+.335*input.y),radiusX:7,radiusY:7,force:1};
    }
    await press();
    const samples=[];for(let i=0;i<10;i++)samples.push(await advance(.1));
@@ -60,7 +60,7 @@ module.exports=async function verifyShipInput({browser,url,prefix='local',report
    const neutral=await read();
    assert.equal(neutral.game.time,turned.game.time,'No neutral simulation frame runs between physical input events');
    assert.deepEqual(neutral.east,eastOnScreen(turned.camera.quarter),'The actual final release adopts the current camera immediately');
-   if(mode==='touch')point={...point,id:52};
+   if(mode==='touch')point={...point,id:2};
    await press();
    assert.equal((await read()).game.time,turned.game.time,'Release and repress are tested within the same simulation frame');
    const fresh=await advance(.2),expected=worldDirection(turned.camera.quarter,input);
