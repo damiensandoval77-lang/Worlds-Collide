@@ -18,18 +18,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Assemble and verify game
+        id: assemble
         run: |
           python assemble-game.py
           node performance-verify.cjs
       - name: Install browser test
+        id: browser
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Play candidate before publishing
-        run: |
-          node ship-visual-smoke.cjs
-          node rpg-smoke.cjs
-          node gameplay-smoke.cjs
+      - name: Check rendered ship and camera
+        run: node ship-visual-smoke.cjs
+      - name: Check all six heroes and RPG systems
+        if: ${{ !cancelled() && steps.assemble.outcome == 'success' && steps.browser.outcome == 'success' }}
+        run: node rpg-smoke.cjs
+      - name: Check campaign gameplay
+        if: ${{ !cancelled() && steps.assemble.outcome == 'success' && steps.browser.outcome == 'success' }}
+        run: node gameplay-smoke.cjs
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:
