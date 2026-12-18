@@ -31,9 +31,12 @@ module.exports=async function verifyJumpCharge({browser,url,prefix,report,pass})
       // The CDP acknowledgement can precede renderer delivery of pointercancel.
       // Wait for the real input owner to release before advancing a frozen clock;
       // otherwise a synchronous simulation loop can run ahead of that event.
-      await page.waitForFunction(()=>{
+      const released=()=>{
         const input=__wcRPG.input();return input.jumpPointer===null&&!input.movement?.held;
-      },{},{timeout:2000});
+      };
+      // An already-neutral setup needs no animation frame. A software-rendered
+      // frame can exceed the old RAF wait even though no input is held.
+      if(!await page.evaluate(released))await page.waitForFunction(released,{},{polling:50,timeout:5000});
       return step(0);
     }
     async function setup(hero,part='sprint'){
@@ -106,7 +109,7 @@ module.exports=async function verifyJumpCharge({browser,url,prefix,report,pass})
       assert.deepEqual(errors,[],'No charge-control runtime errors');
       pass('Variable jump height follows real '+mode+' hold duration; cancellation, buffering, hero switch, ledge zip and flight remain correct',rows);
     }catch(error){
-      report.jumpChargeFailure={mode,error:String(error),state:await state().catch(()=>null)};
+      report.jumpChargeFailure={mode,error:String(error),state:await state().catch(()=>null),input:await page.evaluate(()=>__wcRPG.input()).catch(()=>null),errors};
       const file=prefix+'-jump-charge-failure-'+mode+'.png';await page.screenshot({path:file}).then(()=>report.screens.push(file)).catch(()=>{});throw error;
     }finally{
       await release(true).catch(()=>{});await context.close();
