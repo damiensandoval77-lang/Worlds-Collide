@@ -12,6 +12,7 @@ module.exports=async function verifyControlsFeel({browser,url,prefix,report,pass
  const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
  const overlap=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
  async function checkLayout(width,height){
+  await page.waitForFunction(({width,height})=>{const v=__wcRPG.controls().viewport;return v.width===width&&v.height===height;},{width,height},{polling:'raf',timeout:5000});
   const ids=['attack','special','skill2','skill3','ultimate','dash','guard','jump'],boxes={};
   for(const id of ids){const b=await page.locator('#'+id).boundingBox();assert(b,'Persistent '+id+' is visible');assert(b.width>=44&&b.height>=44,id+' has a full touch target');assert(b.x>=0&&b.y>=0&&b.x+b.width<=width+1&&b.y+b.height<=height+1,id+' is inside the screen');boxes[id]=b;}
   const attack=boxes.attack,ax=attack.x+attack.width/2,ay=attack.y+attack.height/2;
