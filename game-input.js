@@ -1,6 +1,6 @@
 /* Responsive input, bounded frame pacing and a small, change-driven status HUD. */
 const stick=$('stick'),knob=$('knob'),guardBtn=$('guard'),attackBtn=$('attack');
-let joyId=null,stickBounds=null,attackPointer=null,guardPointer=null;
+let joyId=null,stickBounds=null,attackPointer=null,guardPointer=null,jumpPointer=null;
 let lastDraw=0,frameInterval=1000/60,frameDebt=0,wasPortrait=false;
 const wcInputState={lastAction:'',accepted:false,frames:0,simulationSteps:0};
 const wcNodeCache=new Map();
@@ -12,6 +12,10 @@ function wcHTML(id,value){const node=wcNode(id);if(node&&node.wcLastHTML!==value
 WC.contextInteraction=function(){
  const none={available:false,label:'USE',prompt:'',kind:'none',targetName:''};
  if(p.carry)return {available:true,label:'THROW',prompt:'THROW · VEHICLE',kind:'throw',targetName:'Carried vehicle'};
+ if(WC.movement?.routeSnapshot().active){
+  const heavy=props.find(a=>a.hp>0&&a.type==='car'&&distance(p,a)<90);
+  return heavy&&save.hero===0?{available:true,label:'LIFT',prompt:'LIFT · HEAVY CARGO',kind:'vehicle',targetName:'Heavy cargo'}:none;
+ }
  if(stage<0){
   const station=hubSites.find(a=>distance(p,a)<85);
   if(station){const locked=station.requires&&!save.completed.includes(0);return {available:!locked,label:'USE',prompt:locked?'Complete the first chapter to unlock '+station.name:'USE · '+station.name,kind:'station',targetName:station.name};}
@@ -60,12 +64,19 @@ function wcDrawStatus(){
  wcStyle('prompt','display',context.prompt?'block':'none');wcText('prompt',context.prompt);
 }
 
-// Map labels move in the compositor; their names and colors change only when needed.
+// Show nearby destinations without painting a wall of labels over the play field.
+let wcLabelBoxes=[];
 labelAt=function(i,text,x,y,z,color){
- const projected=project3(x,y,z);let node=labelNodes[i];
- if(!node){node=document.createElement('div');node.style.cssText='position:absolute;left:0;top:0;font:800 10px system-ui;letter-spacing:.7px;padding:4px 7px;background:#14202de8;border:1px solid #8398ad55;border-radius:5px;white-space:nowrap;text-shadow:0 1px 2px #000';labels.append(node);labelNodes[i]=node;}
- if(!projected||projected[0]<0||projected[0]>W||projected[1]<0||projected[1]>H||projected[2]>550){if(!node.hidden)node.hidden=true;return;}
- if(node.hidden)node.hidden=false;
+ if(i===0)wcLabelBoxes=[];
+ const projected=project3(x,y,z),near=Math.hypot(x-p.x,z-p.y);let node=labelNodes[i];
+ if(!node){node=document.createElement('div');node.className='wc-world-label';labels.append(node);labelNodes[i]=node;}
+ const hub=stage<0,range=hub?165:440;
+ const width=Math.min(250,Math.max(65,text.length*5.4+18)),height=25;
+ const screen=projected?{x:projected[0]-width/2,y:projected[1]-height/2,w:width,h:height}:null;
+ const overlaps=screen&&wcLabelBoxes.some(b=>screen.x<b.x+b.w+12&&screen.x+screen.w>b.x-12&&screen.y<b.y+b.h+8&&screen.y+screen.h>b.y-8);
+ const clipped=!screen||screen.x<14||screen.x+screen.w>W-14||screen.y<Math.min(105,H*.25)||screen.y+screen.h>H-100;
+ if(!projected||near>range||projected[2]>550||clipped||overlaps||wcLabelBoxes.length>=2){if(!node.hidden)node.hidden=true;return;}
+ wcLabelBoxes.push(screen);if(node.hidden)node.hidden=false;
  if(node.textContent!==text)node.textContent=text;
  if(node.wcLabelColor!==color){node.style.color=color;node.wcLabelColor=color;}
  const transform=`translate3d(${Math.round(projected[0]*10)/10}px,${Math.round(projected[1]*10)/10}px,0) translate(-50%,-50%)`;
@@ -73,23 +84,25 @@ labelAt=function(i,text,x,y,z,color){
 };
 
 function setGuard(value){
- guarding=!!value&&!paused&&H<=W&&guardBreak<=0&&p.energy>=8;
+ const before=guarding;guarding=!!value&&!paused&&H<=W&&guardBreak<=0&&p.energy>=8;
+ if(before!==guarding)WC.guardChanged?.(guarding);
  guardBtn.classList.toggle('active',guarding);
  if(guarding){attacking=false;if(typeof WC.clearInput==='function')WC.clearInput();}
 }
 function wcReleaseCapture(button,pointer){if(pointer!==null&&button.hasPointerCapture?.(pointer)){try{button.releasePointerCapture(pointer);}catch(_){}}}
 function wcClearControls(){
- const oldJoy=joyId,oldAttack=attackPointer,oldGuard=guardPointer;
- joyId=attackPointer=guardPointer=null;stickBounds=null;keys={};joy.x=joy.y=0;attacking=false;guarding=false;
+ const oldJoy=joyId,oldAttack=attackPointer,oldGuard=guardPointer,oldJump=jumpPointer;
+ joyId=attackPointer=guardPointer=jumpPointer=null;stickBounds=null;keys={};joy.x=joy.y=0;attacking=false;guarding=false;
+ WC.guardChanged?.(false);WC.movement?.clearHeld();
  p.moveX=p.moveY=0;knob.style.transform='';guardBtn.classList.remove('active');
- wcReleaseCapture(stick,oldJoy);wcReleaseCapture(attackBtn,oldAttack);wcReleaseCapture(guardBtn,oldGuard);
+ wcReleaseCapture(stick,oldJoy);wcReleaseCapture(attackBtn,oldAttack);wcReleaseCapture(guardBtn,oldGuard);wcReleaseCapture($('jump'),oldJump);
  if(typeof WC.clearInput==='function')WC.clearInput();
  frameDebt=0;last=performance.now();
 }
 function joystick(event){
  const bounds=stickBounds;if(!bounds)return;
  let x=(event.clientX-bounds.left-bounds.width/2)/(bounds.width*.33),y=(event.clientY-bounds.top-bounds.height/2)/(bounds.height*.33);
- const raw=Math.hypot(x,y),deadzone=.16;
+ const raw=Math.hypot(x,y),deadzone=.12;
  if(raw<=deadzone)x=y=0;
  else {const amount=Math.min(1,(raw-deadzone)/(1-deadzone));x=x/raw*amount;y=y/raw*amount;}
  joy.x=x;joy.y=y;
@@ -122,15 +135,28 @@ function wcPerformAction(id){
  if(id==='special'||id==='skill2'||id==='skill3')result=WC.cast(['special','skill2','skill3'].indexOf(id));
  else if(id==='ultimate')result=WC.ultimate();
  else if(id==='dash'){dash();result=p.dash>0;}
- else if(id==='jump'){jump();result=p.jumpHeight>0||!!p.flight;}
+ else if(id==='jump'){if(WC.movement){WC.movement.jumpPress();WC.movement.jumpRelease();}else jump();result=p.jumpHeight>0||p.vJump>0||!!p.flight;}
  else if(id==='interact'){if(WC.contextInteraction().available){interact();result=true;}}
  wcInputState.lastAction=id;wcInputState.accepted=!!result;WC.updateHUD(true);return result;
 }
-for(const id of ['special','skill2','skill3','ultimate','dash','jump','interact']){
+for(const id of ['special','skill2','skill3','ultimate','dash','interact']){
  const button=$(id);
  button.onpointerdown=event=>{if(event.button>0)return;event.preventDefault();if(!paused)C.focus({preventScroll:true});wcPerformAction(id);};
  button.onclick=event=>{if(event.detail===0)wcPerformAction(id);};
 }
+
+// Traversal owns its contact until release: tap, hold and release share one control.
+const jumpBtn=$('jump');
+function wcJumpPress(){if(paused||H>W)return;WC.movement?.jumpPress();wcInputState.lastAction='jump';wcInputState.accepted=true;WC.updateHUD(true);}
+function wcJumpRelease(cancelled=false){WC.movement?.jumpRelease(cancelled);WC.updateHUD(true);}
+jumpBtn.onpointerdown=event=>{if(paused||H>W||jumpPointer!==null||event.button>0)return;event.preventDefault();C.focus({preventScroll:true});jumpPointer=event.pointerId;jumpBtn.setPointerCapture(event.pointerId);wcJumpPress();};
+jumpBtn.onpointerup=event=>{if(event.pointerId!==jumpPointer)return;jumpPointer=null;wcJumpRelease(false);};
+jumpBtn.onpointercancel=jumpBtn.onlostpointercapture=event=>{if(event.pointerId!==jumpPointer)return;jumpPointer=null;wcJumpRelease(true);};
+jumpBtn.onclick=event=>{if(event.detail===0)wcPerformAction('jump');};
+jumpBtn.onkeydown=event=>{if((event.key===' '||event.key==='Enter')&&!event.repeat){event.preventDefault();wcJumpPress();}};
+jumpBtn.onkeyup=event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();wcJumpRelease(false);}};
+jumpBtn.onblur=()=>{if(jumpPointer===null)wcJumpRelease(true);};
+
 // A second thumb produces pointer events without a compatibility click.
 // Field menus must respond while the movement thumb remains on the stick.
 for(const [id,show] of [['heroes',()=>heroMenu()],['missions',()=>missionMenu()],['pause',()=>pauseMenu()]]){
@@ -163,15 +189,15 @@ addEventListener('keydown',event=>{
  else if(key==='3')wcPerformAction('skill3');
  else if(key==='r')wcPerformAction('ultimate');
  else if(key==='Shift')wcPerformAction('dash');
- else if(key==='j')wcPerformAction('jump');
+ else if(key==='j')wcJumpPress();
  else if(key==='e')wcPerformAction('interact');
 });
-addEventListener('keyup',event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;keys[key]=false;if(key==='f')setGuard(false);});
+addEventListener('keyup',event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;keys[key]=false;if(key==='f')setGuard(false);if(key==='j')wcJumpRelease(false);});
 addEventListener('blur',wcClearControls);
 addEventListener('resize',()=>{wcClearControls();pausedRender=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){wcClearControls();if(!paused)pauseMenu();}});
 C.tabIndex=0;C.setAttribute('aria-label','Game world. Move with WASD or arrow keys.');
-WC.input={clear:wcClearControls,snapshot:()=>({joy:{...joy},keys:{...keys},attacking,guarding,joyId,attackPointer,guardPointer,pending:WC.getPending?.()||null,frameTarget:60,...wcInputState})};
+WC.input={clear:wcClearControls,snapshot:()=>({joy:{...joy},keys:{...keys},attacking,guarding,joyId,attackPointer,guardPointer,jumpPointer,movement:WC.movement?.snapshot(),pending:WC.getPending?.()||null,frameTarget:60,...wcInputState})};
 
 // Preserve pacing remainder on high-refresh displays; simulate stalls in small collision-safe steps.
 function loop(timestamp){

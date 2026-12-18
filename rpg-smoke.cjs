@@ -21,13 +21,13 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   await page.addInitScript(()=>{if(!localStorage.getItem('wc-qa-seeded')){localStorage.setItem('worlds-collide-v1',JSON.stringify({unlocked:4,completed:[0,1,2],hero:0,fragments:71}));localStorage.setItem('wc-qa-seeded','yes');}});
   await page.goto(url,{waitUntil:'load',timeout:60000});
   await page.waitForFunction(()=>document.documentElement.dataset.heroRenderer==='portrait-v16'&&window.__wcRPG,{},{timeout:45000});
-  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.22-game-feel');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.23-hero-identity');
   await page.locator('#play').click();
   await require('./camera-verify.cjs')({page,prefix,report,pass});
   const kits=await page.evaluate(()=>__wcRPG.kits());
   assert.equal(kits.length,6);assert.equal(new Set(kits.flatMap(k=>k.skills.map(s=>s.id))).size,18);
   for(const [i,kit] of kits.entries()){
-   const basic=await page.evaluate(i=>{__wcRPG.setup(i);const start=__wcRPG.snapshot();const result=__wcRPG.action('attack');return {start,after:result.snapshot};},i);
+   const basic=await page.evaluate(i=>{__wcRPG.setup(i);const start=__wcRPG.snapshot();__wcRPG.action('attack');return {start,after:__wcRPG.advance(.2)};},i);
    assert(basic.after.enemies.some((e,n)=>e.hp<basic.start.enemies[n].hp),kit.name+' basic attack must hit');
    assert(basic.after.state.charge>0,kit.name+' earns ultimate from combat');
    for(let slot=0;slot<3;slot++){
@@ -48,7 +48,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
     const ready=await page.evaluate(seconds=>__wcRPG.advance(seconds),outcome.after.statuses[slot].remaining+.1);
     assert.equal(ready.statuses[slot].remaining,0,'Cooldown expires with game time');
    }
-   const ultimate=await page.evaluate(()=>{__wcRPG.training();const before=__wcRPG.snapshot();const first=__wcRPG.action('ultimate');const after=__wcRPG.advance(.6);return {before,first,after,second:__wcRPG.action('ultimate')};});
+   const ultimate=await page.evaluate(()=>{__wcRPG.setup(__wcRPG.snapshot().hero);__wcRPG.configure({charge:100});const before=__wcRPG.snapshot();const first=__wcRPG.action('ultimate');const after=__wcRPG.advance(.6);return {before,first,after,second:__wcRPG.action('ultimate')};});
    assert.equal(ultimate.first.result,true,kit.name+' ultimate can activate at full charge');
    assert.equal(ultimate.first.snapshot.state.charge,0,'Ultimate consumes charge');
    assert.equal(ultimate.second.result,false,'Ultimate cannot be reused without charge');
@@ -89,6 +89,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   pass('Real enemies award mastery; practice drones do not');
 
   await require('./combat-feel-verify.cjs')({page,pass});
+  await require('./identity-combat-verify.cjs')({page,pass});
   await require('./performance-verify.cjs')({page,pass,prefix,report});
   await require('./skill-art-verify.cjs')({page,context,browser,url,kits,prefix,report,pass});
 
