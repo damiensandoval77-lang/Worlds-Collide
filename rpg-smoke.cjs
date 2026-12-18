@@ -23,6 +23,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   await page.waitForFunction(()=>document.documentElement.dataset.heroRenderer==='portrait-v16'&&window.__wcRPG,{},{timeout:45000});
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.22-game-feel');
   await page.locator('#play').click();
+  await require('./camera-verify.cjs')({page,prefix,report,pass});
   const kits=await page.evaluate(()=>__wcRPG.kits());
   assert.equal(kits.length,6);assert.equal(new Set(kits.flatMap(k=>k.skills.map(s=>s.id))).size,18);
   for(const [i,kit] of kits.entries()){

@@ -8,6 +8,8 @@ Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
 Fast attack taps, skills and ultimates can queue one follow-up during a short recovery. A queued skill takes priority over a held basic attack; costs and cooldowns start when the action executes. Dodge follows explicit movement input. Short attack-facing latches keep the character oriented through the swing, while faster movement response, a smaller camera lead and capped shake make direction changes easier to read. Barrier absorbs retain shield feedback without showing health damage.
 
+Foreground walls and buildings cut away around the hero when they block the camera. The view follows jumping and flight height; the lower wall base, full collision boundary and underlying world geometry remain intact.
+
 Animation changes blend briefly, walking follows actual displacement, and only real health loss triggers a hurt pose. The mobile frame scheduler targets 60 frames per second instead of the previous 32 ms cap, preserves frame-pacing remainder, and splits delayed updates into small steps. Actual frame rate still depends on the device. Static world geometry and bone-pose storage are reused, the HUD changes only when needed, and unused legacy character data is removed from the page. Mesh detail, edge quality, artwork, ability balance and saved progression are retained.
 
 Phone controls use a compact right-thumb group with traversal beside the movement stick. Use appears only beside a valid interaction. Multiple touch owners are tracked independently, and pause, lost focus and rotation clear held input. Hero menus remember their last preview/tab; selecting nodes, learning ranks and reordering abilities preserve the relevant controls, focus and scroll position.

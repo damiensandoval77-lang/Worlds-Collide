@@ -47,6 +47,22 @@ if (new URLSearchParams(location.search).has('verify')) {
       cam.x=p.x;cam.y=p.y;paused=false;pausedRender=false;WC.updateHUD(true);draw();
       return WC.contextInteraction();
     },
+    cameraScene(kind,options={}) {
+      hub();WC.switchHero(options.hero||0);close();WC.input.clear();
+      let building=null;
+      if(kind==='mission'){
+        stage=0;phase='verification';makeMap(false);
+        building=buildings.find(item=>!item.landmark&&item.h>=120&&item.y-26>-area+30&&!collide(item.x+item.w/2,item.y-26,18));
+        if(!building)throw Error('No real mission building has a walkable camera-occlusion fixture');
+        p.x=building.x+building.w/2;p.y=building.y-26;
+      }else if(kind==='hubSouth'){
+        p.x=0;p.y=600;building=buildings.find(item=>item.stationWall&&item.y===632&&item.w>1000);
+      }else throw Error('Unknown camera scene');
+      enemies=[];p.jumpHeight=Number(options.lift)||0;p.flight=p.jumpHeight>0?1:0;p.vJump=0;
+      p.rigAction=null;p.rigUntil=0;p.dx=0;p.dy=-1;cam.x=p.x;cam.y=p.y;shake=0;
+      paused=true;pausedRender=false;WC.updateHUD(true);draw();
+      return {game:wcTestSnapshot(),building:{...building},walkable:!collide(p.x,p.y,18)};
+    },
     progress: i => WC.getProgress(i),
     setup(i, options = {}) {
       hub(); WC.switchHero(i); close();

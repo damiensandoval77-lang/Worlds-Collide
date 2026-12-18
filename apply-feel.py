@@ -12,7 +12,20 @@ def replace_once(old, new):
 
 start = source.index("const stick=$('stick'),knob=$('knob');")
 end = source.index('// Available only in explicitly requested verification sessions.', start)
-source = source[:start] + Path('game-performance.js').read_text() + '\n' + Path('game-input.js').read_text() + '\n' + source[end:]
+visibility = Path('game-visibility.js').read_text()
+source = source[:start] + Path('game-performance.js').read_text() + '\n' + visibility + '\n' + Path('game-input.js').read_text() + '\n' + source[end:]
+
+# The cutaway is active only during the static-world draw, never for characters.
+shader = re.search(r'const FSH=`([\s\S]*?)`;', source)
+assert shader, 'Missing world fragment shader'
+uniform = visibility.split('WC_VISIBILITY_UNIFORM_BEGIN\n', 1)[1].split('\nWC_VISIBILITY_UNIFORM_END', 1)[0]
+fragment = visibility.split('WC_VISIBILITY_FRAGMENT_BEGIN\n', 1)[1].split('\nWC_VISIBILITY_FRAGMENT_END', 1)[0]
+world_shader = shader.group(1)
+assert world_shader.count('uniform vec3 uEye,uFog,uSun;') == 1
+assert world_shader.count('void main(){') == 1
+world_shader = world_shader.replace('uniform vec3 uEye,uFog,uSun;', 'uniform vec3 uEye,uFog,uSun;' + uniform)
+world_shader = world_shader.replace('void main(){', 'void main(){' + fragment)
+source = source[:shader.start(1)] + world_shader + source[shader.end(1):]
 
 console_loop = "if(stage<0){for(let a of hubSites){let done=hubClaims.includes(a.id),c=done?'#91adac':'#69c8ed';box(a.x,2,a.y,36,5,36,'#657986');box(a.x,7,a.y,24,29,19,'#253a4e');box(a.x,25,a.y+10,18,9,1,c,.8);hoop(a.x,2,a.y,29,1.8,c,.55)}}"
 replace_once(console_loop, 'if(stage<0)wcDrawHubConsoles();')

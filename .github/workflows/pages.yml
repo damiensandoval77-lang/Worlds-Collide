@@ -42,6 +42,8 @@ jobs:
             *gameplay-*.png
             *rpg-*.png
             *controls-feel-*.png
+            *camera-*.png
+            *camera-report.json
             *performance-report.json
             rpg-results.json
           if-no-files-found: ignore
@@ -100,6 +102,8 @@ jobs:
             *gameplay-*.png
             *rpg-*.png
             *controls-feel-*.png
+            *camera-*.png
+            *camera-report.json
             *performance-report.json
             rpg-results.json
           if-no-files-found: ignore
