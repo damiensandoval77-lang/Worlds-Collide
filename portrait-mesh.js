@@ -11,20 +11,22 @@ function wcMesh(v,idx,hero,positions){
  function vertex(point,normal,color,bone){
   const i=out.length/16;out.push(...point,...normal,-1-(color&0xfffffe)/16777216,-1,bone,0,0,0,1,0,0,0);return i;
  }
- function face(a,b,c,color,bone,inside){
+ function face(a,b,c,color,bone,inside,normalFor){
   let u=b.map((x,i)=>x-a[i]),w=c.map((x,i)=>x-a[i]);
   let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],len=Math.hypot(...n);
   if(len<1e-8)return;
   if(inside){const mid=a.map((x,i)=>(x+b[i]+c[i])/3-inside[i]);if(n.reduce((s,x,i)=>s+x*mid[i],0)<0){[b,c]=[c,b];n=n.map(x=>-x);}}
-  n=n.map(x=>x/len);const start=out.length/16;vertex(a,n,color,bone);vertex(b,n,color,bone);vertex(c,n,color,bone);faces.push(start,start+1,start+2);
+  n=n.map(x=>x/len);const start=out.length/16;vertex(a,normalFor?normalFor(a,n):n,color,bone);vertex(b,normalFor?normalFor(b,n):n,color,bone);vertex(c,normalFor?normalFor(c,n):n,color,bone);faces.push(start,start+1,start+2);
  }
  // Eight-sided bevelled rectangle, with a flat front and back instead of a ball joint.
  const outline=[[-1,-.60],[-.60,-1],[.60,-1],[1,-.60],[1,.60],[.60,1],[-.60,1],[-1,.60]];
- function armor(x,y,z,rows,color,bone=2,tilt=0){
+ function armor(x,y,z,rows,color,bone=2,tilt=0,smooth=0){
   const co=Math.cos(tilt),si=Math.sin(tilt),T=(X,Y,Z)=>[x+X*co-Y*si,y+X*si+Y*co,z+Z];
   const rings=rows.map(r=>outline.map(o=>T(o[0]*r[1]+(r[3]||0),r[0],o[1]*r[2]+(r[4]||0))));
   const center=[x,y,z];
-  for(let j=0;j<rings.length-1;j++)for(let k=0;k<8;k++){const l=(k+1)%8;face(rings[j][k],rings[j+1][k],rings[j][l],color,bone,center);face(rings[j][l],rings[j+1][k],rings[j+1][l],color,bone,center);}
+  // Blend only the side faces of flexible suit sections; hard armor plates and caps stay crisp.
+  const normalFor=smooth?(q,n)=>{const X=(q[0]-x)*co+(q[1]-y)*si,Z=q[2]-z;const l=Math.hypot(X,Z)||1;const radial=[X/l*co,X/l*si,Z/l];const v=n.map((v,i)=>v*(1-smooth)+radial[i]*smooth);const m=Math.hypot(...v)||1;return v.map(v=>v/m);}:null;
+  for(let j=0;j<rings.length-1;j++)for(let k=0;k<8;k++){const l=(k+1)%8;face(rings[j][k],rings[j+1][k],rings[j][l],color,bone,center,normalFor);face(rings[j][l],rings[j+1][k],rings[j+1][l],color,bone,center,normalFor);}
   for(const j of [0,rings.length-1]){const r=rows[j],c=T(r[3]||0,r[0],r[4]||0);for(let k=0;k<8;k++)face(c,rings[j][k],rings[j][(k+1)%8],color,bone,center);}
  }
  function ell(x,y,z,rx,ry,rz,color,tilt=0,bone=3,rings=10,sides=16){
@@ -37,7 +39,7 @@ function wcMesh(v,idx,hero,positions){
  }
  function segment(a,b,rx,rz,color,bone,armored=true){
   const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),rows=armored?[[-L*.53,rx*.68,rz*.68],[-L*.42,rx*.93,rz*.9],[L*.15,rx,rz],[L*.48,rx*.74,rz*.72],[L*.54,rx*.64,rz*.64]]:[[-L*.54,rx*.72,rz*.7],[0,rx,rz],[L*.53,rx*.65,rz*.65]];
-  armor((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,rows,color,bone,-Math.atan2(dx,dy));
+  armor((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,rows,color,bone,-Math.atan2(dx,dy),hero===0?.24:hero===5?.40:.68);
  }
  function plate(x,y,z,w,h,depth,color,bone=2,tilt=0){armor(x,y,z,[[-h*.5,w*.72,depth*.55],[-h*.34,w,depth],[h*.31,w,depth],[h*.5,w*.72,depth*.6]],color,bone,tilt);}
  // Flat inlays use only a few triangles. They make large legible costume breaks without
@@ -56,7 +58,7 @@ function wcMesh(v,idx,hero,positions){
  }
  // A long chest plane, a narrow flexible waist and a separate pelvis read as a person in armor.
  armor(0,27.2,0,[[-3.8,6.8*broad,3.5],[-2,7.3*broad,4.1],[1.5,7.1*broad,4.1],[3,6.4*broad,3.4]],dark,0);
- armor(0,34.5,0,[[-4.5,5.7*broad,3.3],[1.8,6.5*broad,3.6],[5.3,7.8*broad,4]],dark,1);
+ armor(0,34.5,0,[[-4.5,5.7*broad,3.3],[1.8,6.5*broad,3.6],[5.3,7.8*broad,4]],dark,1,0,.65);
  armor(0,42,0,[[-4.7,6.7*broad,3.6],[-2.4,8.4*broad,4.3],[3.4,10.2*broad,4.2],[5.8,8.1*broad,3.2]],suit,2);
  // Overlapping breastplate facets and raised collar; accent is a seam, not an inflated shoulder.
  for(const s of [-1,1]){
