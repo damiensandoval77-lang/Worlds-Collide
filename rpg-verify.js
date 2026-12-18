@@ -93,6 +93,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     interaction: () => WC.contextInteraction(),
     shipSnapshot:wcShipSnapshot,shipSetup:wcShipSetup,shipPlace:wcShipPlace,shipReachability:wcShipReachability,
     shipContains:(x,y,r=17)=>WC.spaceship.contains(x,y,r),
+    shipScreenInput:(x,y)=>WC.stationCamera.screenInput(x,y),
     shipCamera:()=>({camera:WC.stationCamera?.snapshot()||null,geometry:JSON.parse(JSON.stringify(WC.spaceship.cameraGeometry()))}),
     configure(options={}) {
       if(options.input){keys={};joy.x=Number(options.input[0])||0;joy.y=Number(options.input[1])||0;}
