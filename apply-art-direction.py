@@ -18,11 +18,12 @@ marker='// Available only in explicitly requested verification sessions.'
 once(marker,runtime+'\n'+marker)
 once('</head>','<style>'+Path('art-direction.css').read_text()+'</style></head>')
 once('eye=[cam.x+Math.sin(time*47)*wob,150*zoom,cam.y+194*zoom];let target=[cam.x,30,cam.y-49];vpMatrix=matmul(perspective(59*Math.PI/180,asp,2,1800),view(eye,target));',
-     'const stationCamera=wcShipInterior()?wcStationCamera({asp,zoom,wob}):null;eye=stationCamera?stationCamera.eye:[cam.x+Math.sin(time*47)*wob,150*zoom,cam.y+194*zoom];let target=stationCamera?stationCamera.target:[cam.x,30,cam.y-49];vpMatrix=matmul(perspective((stationCamera?stationCamera.fov:59)*Math.PI/180,asp,stationCamera?stationCamera.near:2,stationCamera?stationCamera.far:1800),view(eye,target));')
-once("dataset.gameVersion='0.24-zenith-starship'","dataset.gameVersion='0.26-zenith-decks'")
+     'const controlledCamera=wcShipInterior()?wcStationCamera({asp,zoom,wob}):wcWorldCamera({asp,zoom,wob});eye=controlledCamera?controlledCamera.eye:[cam.x+Math.sin(time*47)*wob,150*zoom,cam.y+194*zoom];let target=controlledCamera?controlledCamera.target:[cam.x,30,cam.y-49];vpMatrix=matmul(perspective((controlledCamera?controlledCamera.fov:59)*Math.PI/180,asp,controlledCamera?controlledCamera.near:2,controlledCamera?controlledCamera.far:1800),view(eye,target));')
+once("dataset.gameVersion='0.24-zenith-starship'","dataset.gameVersion='0.27-ship-exploration'")
 path.write_text(source)
 build=json.loads(Path('_site/build.json').read_text())
-build.update(version='0.26-zenith-decks',sha256=hashlib.sha256(source.encode()).hexdigest())
-build['artDirection']={'hull':'enclosed-three-deck-station','heroMaterials':'rear-readable-v25','vistaSHA256':hashlib.sha256(Path('assets/environment/zenith-vista.webp').read_bytes()).hexdigest(),'embeddedVistaBytes':Path('assets/environment/zenith-vista.webp').stat().st_size,'originalArtwork':True,'camera':'interior-collision-follow','preservedGameplay':True}
+build.update(version='0.27-ship-exploration',sha256=hashlib.sha256(source.encode()).hexdigest())
+build['artDirection']={'hull':'enclosed-three-deck-station','heroMaterials':'rear-readable-v25','vistaSHA256':hashlib.sha256(Path('assets/environment/zenith-vista.webp').read_bytes()).hexdigest(),'embeddedVistaBytes':Path('assets/environment/zenith-vista.webp').stat().st_size,'originalArtwork':True,'camera':'manual-orbit-and-interior-collision-follow','preservedGameplay':True}
+build['cameraControl']={'manualOrbit':True,'boundedPitch':True,'recenter':True,'heldMovementBasis':True,'shipAndMissions':True}
 Path('_site/build.json').write_text(json.dumps(build))
 print('Integrated reference-led ship art, original space vista and rear-readable hero materials')

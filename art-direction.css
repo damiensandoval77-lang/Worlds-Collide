@@ -10,4 +10,9 @@
 #actions .wc-action-label{color:#f4f0e6;text-shadow:0 1px 2px #000}
 .wc-world-label{background:#091420e6;border-color:#c8d9e324;box-shadow:0 2px 6px #0003;color:#e7e3d8}
 #radar{background:#09141cc9;border-color:#d9e4ef3d}
+#world{cursor:grab;touch-action:none}#world.wc-looking{cursor:grabbing}
+#topright #cameraReset{width:44px;min-width:44px;min-height:44px;padding:9px}
+#topright #cameraReset .wc-icon{width:21px;height:21px}
+#topright #cameraReset[data-manual="true"]{border-color:#c8dcf5a6;background:#20394bdc;color:#e6f4ff}
+@media(max-height:500px){#zone{top:62px}#radar{top:90px}}
 @media(max-height:500px){#status{background:linear-gradient(90deg,#080f19ed,#080f19b5 74%,#080f1900);padding-right:12px}#zone{opacity:.86}#radar{opacity:.84}}

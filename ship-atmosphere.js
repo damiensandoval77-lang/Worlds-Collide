@@ -6,15 +6,42 @@ function wcDrawShipSky(){
   const z=outline?.length?Math.min(...outline.map(point=>point[1]))-900:-2000;
   quad([-1800,-1000,z],[1800,-1000,z],[1800,800,z],[-1800,800,z],'#ffffff',2);
 }
+// A camera gesture selects a continuous orbit. Automatic room framing resumes
+// only when the player asks to recenter; releasing a thumb does not undo a view.
+const wcCameraControl=(()=>{
+  const minPitch=-.12,maxPitch=1.02,axes=[[0,1],[1,0],[0,-1],[-1,0]];
+  let manual=false,yaw=0,pitch=Math.atan2(24,148),inputBasis=null,lastView=null;
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const copy=view=>view?{...view,eye:view.eye?.slice(),target:view.target?.slice(),anchor:view.anchor?.slice(),requestedEye:view.requestedEye?.slice()}:null;
+  function basis(){
+    if(manual)return [Math.sin(yaw),Math.cos(yaw)];
+    return wcShipInterior()?axes[lastView?.kind==='interior'?(lastView.quarter??0):0]:axes[0];
+  }
+  function mapInput(x,y){
+    if(Math.hypot(x,y)<.001){inputBasis=null;return {x,y};}
+    if(inputBasis===null)inputBasis=basis();
+    const [s,c]=inputBasis;return {x:c*x+s*y,y:-s*x+c*y};
+  }
+  function screenInput(x,y){const [s,c]=inputBasis??basis();return {x:c*x-s*y,y:s*x+c*y};}
+  function publish(view){lastView=copy(view);if(!manual){yaw=view.yaw??0;pitch=clamp(view.pitch??Math.atan2(24,148),minPitch,maxPitch);}}
+  function orbit(deltaYaw,deltaPitch){
+    if(!Number.isFinite(deltaYaw)||!Number.isFinite(deltaPitch))return;
+    if(!manual){yaw=lastView?.yaw??0;pitch=clamp(lastView?.pitch??Math.atan2(24,148),minPitch,maxPitch);manual=true;}
+    yaw=Math.atan2(Math.sin(yaw+deltaYaw),Math.cos(yaw+deltaYaw));pitch=clamp(pitch+deltaPitch,minPitch,maxPitch);
+    pausedRender=false;
+  }
+  function recenter(){manual=false;pausedRender=false;}
+  function snapshot(){return {manual,yaw,pitch,minPitch,maxPitch,view:copy(lastView)};}
+  return {orbit,recenter,snapshot,publish,mapInput,screenInput,clearInput:()=>{inputBasis=null;}};
+})();
+WC.cameraControl=Object.freeze({orbit:wcCameraControl.orbit,recenter:wcCameraControl.recenter,snapshot:wcCameraControl.snapshot});
 // The station camera is an actual sphere inside the active deck. It uses the
 // same rendered wall, doorway, furnishing and ceiling bounds as the layout.
 // No roof slice or circular wall aperture is needed to see the player.
 function wcMakeInteriorCamera(){
   const radius=8,clearance=.9,nominalBack=148;
-  let state=null,lastSnapshot={active:false},inputQuarter=null;
+  let state=null,lastSnapshot={active:false},lastWorldSnapshot={active:false};
   const axes=[[0,1],[1,0],[0,-1],[-1,0]];
-  function mapInput(x,y){if(!wcShipInterior()||Math.hypot(x,y)<.001){inputQuarter=null;return {x,y};}if(inputQuarter===null)inputQuarter=lastSnapshot.quarter??0;const [s,c]=axes[inputQuarter];return {x:c*x+s*y,y:-s*x+c*y};}
-  function screenInput(x,y){const [s,c]=axes[inputQuarter??lastSnapshot.quarter??0];return {x:c*x-s*y,y:s*x+c*y};}
   const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
   const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
   const point=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
@@ -66,27 +93,34 @@ function wcMakeInteriorCamera(){
     const geometry=WC.spaceship.cameraGeometry();
     if(!geometry||!Array.isArray(geometry.solids)||typeof geometry.contains!=='function')throw Error('The station camera needs the active deck collision geometry.');
     const floorY=Number.isFinite(geometry.floorY)?geometry.floorY:0,ceilingY=Number.isFinite(geometry.ceilingY)?geometry.ceilingY:320;
+    const control=wcCameraControl.snapshot(),manual=control.manual;
     const foot=Number.isFinite(p.jumpHeight)?p.jumpHeight:0,zoom=clamp(Number(options.zoom)||1,1,1.18),wob=clamp(Number(options.wob)||0,-2,2);
     const anchor=[p.x,clamp(foot+60,floorY+radius+1,ceilingY-radius-1),p.y];
     const elapsed=state?time-state.time:0,moved=state?Math.hypot(p.x-state.playerX,p.y-state.playerZ):Infinity;
-    const reset=!state||state.revision!==geometry.revision||elapsed<0||moved>70||(elapsed<=0&&moved>.5);
+    const reset=!state||state.manual!==manual||state.revision!==geometry.revision||elapsed<0||moved>70||(elapsed<=0&&moved>.5);
     const previous=reset?0:state.quarter,room=WC.spaceship.roomAt(),lateral=room.kind==='corridor'&&room.w>room.d;
     const longitudinal=room.kind==='corridor'&&!lateral;
-    const choices=axes.map(([s,c],quarter)=>{
-      const requestedEye=[cam.x+s*nominalBack*zoom+c*(8+Math.sin(time*47)*wob),clamp(foot+84,floorY+radius+1,ceilingY-radius-1),cam.y+c*nominalBack*zoom-s*(8+Math.sin(time*47)*wob)];
+    const choice=([s,c],quarter,yaw=quarter*Math.PI/2,pitch=Math.atan2(24,nominalBack))=>{
+      const orbitDistance=Math.hypot(nominalBack,24)*zoom,back=manual?Math.cos(pitch)*orbitDistance:nominalBack*zoom;
+      const height=manual?anchor[1]+Math.sin(pitch)*orbitDistance:foot+84;
+      const requestedEye=[cam.x+s*back+c*(8+Math.sin(time*47)*wob),clamp(height,floorY+radius+1,ceilingY-radius-1),cam.y+c*back-s*(8+Math.sin(time*47)*wob)];
       const collision=sweep(geometry,anchor,requestedEye);
       const ahead=sweep(geometry,anchor,[p.x-s*180,anchor[1],p.y-c*180]).distance;
       const viewEye=point(anchor,requestedEye,collision.length?collision.distance/collision.length:0);
       const breadth=viewBreadth(geometry,viewEye,anchor);
       const axisBonus=(lateral&&quarter%2===1)||(longitudinal&&quarter%2===0)?40:0;
       const score=collision.distance+ahead*.55+breadth*clamp((collision.distance-26)/60,0,1)+axisBonus+(quarter===0?12:0)+(quarter===previous?24:0);
-      return {quarter,s,c,requestedEye,collision,ahead,breadth,score};
-    });
-    const opaqueChoices=choices.filter(choice=>choice.collision.distance>=56);
-    let selected=choices[previous],best=(opaqueChoices.length?opaqueChoices:choices).reduce((a,b)=>b.score>a.score?b:a);
-    const restoreBody=selected.collision.distance<56&&best.collision.distance>=56;
-    if(best.quarter!==previous&&(restoreBody||((selected.collision.distance<115||selected.ahead<90||selected.breadth<110||lateral&&previous%2===0||longitudinal&&previous%2===1)&&best.score>selected.score+8)))selected=best;
-    const {quarter,s,c,requestedEye,collision}=selected,turned=!reset&&quarter!==state.quarter;
+      return {quarter,yaw,pitch,s,c,requestedEye,collision,ahead,breadth,score};
+    };
+    let selected;
+    if(manual){const quarter=(Math.round(control.yaw/(Math.PI/2))+4)%4;selected=choice([Math.sin(control.yaw),Math.cos(control.yaw)],quarter,control.yaw,control.pitch);}
+    else{
+      const choices=axes.map((axis,quarter)=>choice(axis,quarter)),opaqueChoices=choices.filter(item=>item.collision.distance>=56);
+      selected=choices[previous];const best=(opaqueChoices.length?opaqueChoices:choices).reduce((a,b)=>b.score>a.score?b:a);
+      const restoreBody=selected.collision.distance<56&&best.collision.distance>=56;
+      if(best.quarter!==previous&&(restoreBody||((selected.collision.distance<115||selected.ahead<90||selected.breadth<110||lateral&&previous%2===0||longitudinal&&previous%2===1)&&best.score>selected.score+8)))selected=best;
+    }
+    const {quarter,yaw,pitch,s,c,requestedEye,collision}=selected,turned=!reset&&(manual?Math.abs(yaw-state.yaw)>.00001||Math.abs(pitch-state.pitch)>.00001:quarter!==state.quarter);
     let boom=collision.distance,recoveryFrom=collision.blockedBy;
     if(!reset&&!turned){
       if(collision.distance>state.boom){const amount=1-Math.exp(-clamp(elapsed,0,.1)*9);boom=state.boom+(collision.distance-state.boom)*amount;}
@@ -104,19 +138,40 @@ function wcMakeInteriorCamera(){
     const heroOpacity=clamp((boom-26)/30,0,1),fov=68+14*(1-clamp((boom-56)/70,0,1));
     const insideHull=geometry.contains(eye[0],eye[2],radius),solidClear=geometry.solids.every(s=>!validSolid(s)||!insideSolid(eye,s));
     const segment=sweep(geometry,anchor,eye),segmentClear=segment.blockedBy===null;
-    state={revision:geometry.revision,time,playerX:p.x,playerZ:p.y,boom,recoveryFrom,quarter};
-    lastSnapshot={active:true,revision:geometry.revision,quarter,eye,target,anchor,requestedEye,viewBreadth:selected.breadth,boomDistance:boom,safeDistance:collision.distance,blockedBy:collision.blockedBy,
+    state={revision:geometry.revision,time,playerX:p.x,playerZ:p.y,boom,recoveryFrom,quarter,manual,yaw,pitch};
+    lastSnapshot={active:true,revision:geometry.revision,quarter,manual,yaw,pitch,eye,target,anchor,requestedEye,viewBreadth:selected.breadth,boomDistance:boom,safeDistance:collision.distance,blockedBy:collision.blockedBy,
       recovering,recoveryFrom,heroOpacity,opacityReason:heroOpacity<1?(collision.blockedBy?'wall-proximity':recovering?'wall-release':'unforced-proximity'):null,
       insideHull,solidClear,segmentClear,floorY,ceilingY,radius,fov,near:1.2,far:6000};
+    wcCameraControl.publish({kind:'interior',quarter,manual,yaw,pitch,eye,target,fov,near:1.2,far:6000,heroOpacity,boomDistance:boom});
     return {eye,target,fov,near:1.2,far:6000};
   }
+  function world(options={}){
+    const control=wcCameraControl.snapshot(),zoom=clamp(Number(options.zoom)||1,1,1.18),wob=clamp(Number(options.wob)||0,-2,2);
+    if(!control.manual){
+      lastWorldSnapshot={active:false};
+      wcCameraControl.publish({kind:'world',manual:false,yaw:0,pitch:Math.atan2(90,194),eye:[cam.x+Math.sin(time*47)*wob,150*zoom,cam.y+194*zoom],target:[cam.x,30,cam.y-49],fov:59,near:2,far:1800});
+      return null;
+    }
+    const foot=Number.isFinite(p.jumpHeight)?p.jumpHeight:0,anchor=[p.x,Math.max(radius+1,foot+60),p.y];
+    const {yaw,pitch}=control,s=Math.sin(yaw),c=Math.cos(yaw),orbitDistance=Math.hypot(194,90)*zoom,back=Math.cos(pitch)*orbitDistance;
+    const requestedEye=[cam.x+s*back+c*Math.sin(time*47)*wob,Math.max(radius+1,anchor[1]+Math.sin(pitch)*orbitDistance),cam.y+c*back-s*Math.sin(time*47)*wob];
+    const geometry={contains:()=>true,solids:buildings.map((b,i)=>({id:'mission-building-'+i,xmin:b.x,xmax:b.x+b.w,ymin:0,ymax:b.h,zmin:b.y,zmax:b.y+b.d})).filter(validSolid)};
+    const collision=sweep(geometry,anchor,requestedEye),ratio=collision.length?clamp(collision.distance/collision.length,0,1):0,eye=point(anchor,requestedEye,ratio);
+    const lookAhead=Math.max(2,49*ratio*ratio),aimWeight=clamp((collision.distance-12)/44,0,1);
+    const target=[p.x+(cam.x-p.x)*ratio-s*lookAhead,anchor[1]+(foot+30-anchor[1])*aimWeight,p.y+(cam.y-p.y)*ratio-c*lookAhead];
+    const heroOpacity=clamp((collision.distance-26)/30,0,1),fov=59+18*(1-clamp((collision.distance-56)/70,0,1));
+    lastWorldSnapshot={active:true,kind:'world',manual:true,yaw,pitch,eye,target,anchor,requestedEye,heroOpacity,boomDistance:collision.distance,blockedBy:collision.blockedBy,fov,near:1.2,far:1800};
+    wcCameraControl.publish(lastWorldSnapshot);
+    return {eye,target,fov,near:1.2,far:1800};
+  }
   function snapshot(){if(!wcShipInterior())return {active:false};return {...lastSnapshot,eye:lastSnapshot.eye?.slice(),target:lastSnapshot.target?.slice(),anchor:lastSnapshot.anchor?.slice(),requestedEye:lastSnapshot.requestedEye?.slice()};}
-  function reset(){inputQuarter=null;if(state||lastSnapshot.active){state=null;lastSnapshot={active:false};}}
-  return {solve,snapshot,reset,mapInput,screenInput,clearInput:()=>{inputQuarter=null;},opacity:()=>lastSnapshot.active?lastSnapshot.heroOpacity:1};
+  function reset(){if(state||lastSnapshot.active){state=null;lastSnapshot={active:false};}}
+  return {solve,world,snapshot,reset,opacity:()=>wcShipInterior()&&lastSnapshot.active?lastSnapshot.heroOpacity:wcCameraControl.snapshot().manual&&lastWorldSnapshot.active?lastWorldSnapshot.heroOpacity:1};
 }
 const wcInteriorCamera=wcMakeInteriorCamera();
 function wcStationCamera(options){return wcInteriorCamera.solve(options);}
-WC.stationCamera=Object.freeze({snapshot:()=>wcInteriorCamera.snapshot(),mapInput:wcInteriorCamera.mapInput,screenInput:wcInteriorCamera.screenInput,clearInput:wcInteriorCamera.clearInput});
+function wcWorldCamera(options){return wcInteriorCamera.world(options);}
+WC.stationCamera=Object.freeze({snapshot:()=>wcInteriorCamera.snapshot(),mapInput:wcCameraControl.mapInput,screenInput:wcCameraControl.screenInput,clearInput:wcCameraControl.clearInput});
 const wcArtDirection=(()=>{
   const ship=G.getUniformLocation(pr,'uShipArt'),heroLight=G.getUniformLocation(pr,'uHeroArt'),vista=G.getUniformLocation(pr,'uShipVista'),opacity=G.getUniformLocation(pr,'uHeroOpacity');
   if(ship===null||heroLight===null||vista===null||opacity===null)throw Error('Art-direction shader integration is incomplete');
@@ -169,7 +224,7 @@ const wcArtDirection=(()=>{
   };
   const priorHero=rigDrawHero;
   rigDrawHero=function(...args){
-    const alpha=wcShipInterior()?wcInteriorCamera.opacity():1,fade=alpha<.999;
+    const alpha=wcInteriorCamera.opacity(),fade=alpha<.999;
     G.useProgram(pr);G.uniform1f(heroLight,1);G.uniform1f(opacity,alpha);
     if(fade){G.enable(G.BLEND);G.blendFunc(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA);G.depthMask(false);}
     try{return priorHero(...args);}finally{if(fade){G.depthMask(true);G.disable(G.BLEND);}G.uniform1f(heroLight,0);G.uniform1f(opacity,1);}

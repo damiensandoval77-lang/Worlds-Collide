@@ -1,6 +1,6 @@
 /* Responsive input, bounded frame pacing and a small, change-driven status HUD. */
 const stick=$('stick'),knob=$('knob'),guardBtn=$('guard'),attackBtn=$('attack');
-let joyId=null,stickBounds=null,attackPointer=null,guardPointer=null,jumpPointer=null,interactPointer=null;
+let joyId=null,stickBounds=null,attackPointer=null,guardPointer=null,jumpPointer=null,interactPointer=null,cameraPointer=null,cameraGesture=null;
 let lastDraw=0,frameInterval=1000/60,frameDebt=0,wasPortrait=false;
 const wcInputState={lastAction:'',accepted:false,frames:0,simulationSteps:0};
 const wcNodeCache=new Map();
@@ -100,6 +100,16 @@ function setGuard(value){
  if(guarding){attacking=false;if(typeof WC.clearInput==='function')WC.clearInput();}
 }
 function wcReleaseCapture(button,pointer){if(pointer!==null&&button.hasPointerCapture?.(pointer)){try{button.releasePointerCapture(pointer);}catch(_){}}}
+function wcClearCameraPointer(){
+ const old=cameraPointer;cameraPointer=null;cameraGesture=null;C.classList.remove('wc-looking');wcReleaseCapture(C,old);
+}
+function wcCameraButtonState(){
+ const button=$('cameraReset');if(button)button.dataset.manual=String(!!WC.cameraControl?.snapshot().manual);
+}
+function wcResetCamera(){
+ if(paused||H>W)return;
+ wcClearCameraPointer();WC.cameraControl?.recenter();wcCameraButtonState();pausedRender=false;C.focus({preventScroll:true});
+}
 function wcClearControls(){
  const oldJoy=joyId,oldAttack=attackPointer,oldGuard=guardPointer,oldJump=jumpPointer,oldInteract=interactPointer;
  joyId=attackPointer=guardPointer=jumpPointer=interactPointer=null;stickBounds=null;keys={};joy.x=joy.y=0;attacking=false;guarding=false;
@@ -107,6 +117,7 @@ function wcClearControls(){
  p.moveX=p.moveY=0;knob.style.transform='';guardBtn.classList.remove('active');
  wcReleaseCapture(stick,oldJoy);wcReleaseCapture(attackBtn,oldAttack);wcReleaseCapture(guardBtn,oldGuard);wcReleaseCapture($('jump'),oldJump);
  wcReleaseCapture($('interact'),oldInteract);
+ wcClearCameraPointer();
  if(typeof WC.clearInput==='function')WC.clearInput();
  frameDebt=0;last=performance.now();
 }
@@ -134,6 +145,39 @@ stick.onpointerdown=event=>{
 stick.onpointermove=event=>{if(event.pointerId===joyId){event.preventDefault();joystick(event);}};
 function unstick(event){if(event.pointerId!==joyId)return;joyId=null;stickBounds=null;joy.x=joy.y=0;knob.style.transform='';wcReleaseMovementBasis();}
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=unstick;
+
+// Look owns only a contact that starts on the game world. Buttons and the
+// movement stick keep their independent captures, even with three fingers.
+C.addEventListener('pointerdown',event=>{
+ if(event.target!==C||paused||H>W||cameraPointer!==null||!WC.cameraControl)return;
+ if(event.pointerType==='mouse'&&event.button!==0&&event.button!==2)return;
+ for(const id of ['status','radar','zone','bossHUD','prompt','message']){
+  const node=$(id);if(!node||(!node.textContent.trim()&&id!=='radar')||!node.getClientRects().length)continue;
+  const style=getComputedStyle(node);if(style.visibility==='hidden'||Number(style.opacity)<=.01)continue;
+  const rect=node.getBoundingClientRect();
+  if(event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom)return;
+ }
+ event.preventDefault();C.focus({preventScroll:true});cameraPointer=event.pointerId;
+ cameraGesture={startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,dragging:false};
+ C.setPointerCapture(event.pointerId);
+});
+C.addEventListener('pointermove',event=>{
+ if(event.pointerId!==cameraPointer||!cameraGesture)return;
+ if(paused||H>W||(event.pointerType==='mouse'&&!event.buttons)){wcClearCameraPointer();return;}
+ event.preventDefault();
+ if(!cameraGesture.dragging){
+  if(Math.hypot(event.clientX-cameraGesture.startX,event.clientY-cameraGesture.startY)<6)return;
+  cameraGesture.dragging=true;C.classList.add('wc-looking');
+ }
+ const dx=event.clientX-cameraGesture.x,dy=event.clientY-cameraGesture.y;
+ cameraGesture.x=event.clientX;cameraGesture.y=event.clientY;
+ WC.cameraControl.orbit(-dx*.006,dy*.005);wcCameraButtonState();pausedRender=false;
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])C.addEventListener(type,event=>{
+ if(event.pointerId!==cameraPointer)return;
+ if(type==='pointerup')event.preventDefault();wcClearCameraPointer();
+});
+C.addEventListener('contextmenu',event=>event.preventDefault());
 
 attackBtn.onpointerdown=event=>{
  if(paused||H>W||attackPointer!==null||event.button>0)return;
@@ -229,13 +273,14 @@ addEventListener('keydown',event=>{
  else if(key==='Shift')wcPerformAction('dash');
  else if(key==='j')wcJumpPress();
  else if(key==='e')wcPerformAction('interact');
+ else if(key==='c'&&!event.ctrlKey&&!event.metaKey){event.preventDefault();wcResetCamera();}
 });
 addEventListener('keyup',event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;keys[key]=false;wcReleaseMovementBasis();if(key==='f')setGuard(false);if(key==='j')wcJumpRelease(false);});
 addEventListener('blur',wcClearControls);
 addEventListener('resize',()=>{wcClearControls();pausedRender=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){wcClearControls();if(!paused)pauseMenu();}});
-C.tabIndex=0;C.setAttribute('aria-label','Game world. Move with WASD or arrow keys.');
-WC.input={clear:wcClearControls,snapshot:()=>({joy:{...joy},keys:{...keys},attacking,guarding,joyId,attackPointer,guardPointer,jumpPointer,interactPointer,movement:WC.movement?.snapshot(),pending:WC.getPending?.()||null,frameTarget:60,...wcInputState})};
+C.tabIndex=0;C.setAttribute('aria-label','Game world. Move with WASD or arrow keys. Drag empty space to look around. Press C to reset the camera.');
+WC.input={clear:wcClearControls,snapshot:()=>({joy:{...joy},keys:{...keys},attacking,guarding,joyId,attackPointer,guardPointer,jumpPointer,interactPointer,cameraPointer,cameraDragging:!!cameraGesture?.dragging,movement:WC.movement?.snapshot(),pending:WC.getPending?.()||null,frameTarget:60,...wcInputState})};
 
 // Only test profiles can freeze the animation clock while delivering real hardware events.
 // The acceptance route then advances the normal engine in identical 1/60-second steps.

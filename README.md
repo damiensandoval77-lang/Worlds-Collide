@@ -4,6 +4,14 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.27 — camera control and ship exploration
+
+Drag empty game space with a finger or the left or right mouse button to rotate the camera around the hero and tilt it up or down. The chosen view stays in place after release. The camera button beside Pause, or C, returns to automatic framing. Manual control works on the ship, in missions and on the training course; collision checks keep the lens clear of the ship's hull, walls, ceilings and furnishings. Mission buildings retain their visibility treatment.
+
+The movement stick, camera gesture and combat buttons have independent contacts. Looking around does not change the world direction of an uninterrupted movement hold; releasing and pressing movement again uses the new camera angle. Pause, losing focus, cancelled contacts and device rotation clear held controls without discarding the chosen view. The look gesture starts only on the open game view, outside HUD surfaces and buttons.
+
+Zenith has broader central commons, wider passages and doorways, and connected side areas for the crew mess, galley and drone service bay. Expanded rooms form alternate routes while the five stations, eight chapter gates and lift locations remain compatible with existing progress. Furnished pockets include a dispatch map, staffed terminals, seating, plants, food preparation, service machinery and cargo staging. Six additional working crew, an animated repair arm and a moving map indicator give these areas visible activity. Furniture and crew bounds participate in the same movement and camera collision geometry; the main walking routes remain clear.
+
 ## Version 0.26 — an enclosed three-deck station
 
 Visual polish candidate: Command uses ivory and slate, Operations uses teal instrumentation, and Engineering uses muted steel with recessed vent detailing. World-anchored overhead light pools and stronger contact shading separate the floor from the walls. Flexible armor sections use blended vertex normals while hard plates, original geometry counts, bone weights, animation clips and gameplay remain unchanged. These changes require rendered candidate verification; they are not a claim of physical-phone or subjective art acceptance. The deployment workflow collects camera, RPG and campaign test results independently after successful assembly and browser installation, while every check remains mandatory before publication.
@@ -89,9 +97,11 @@ Each hero has six upgrade nodes across three connected branches, with two ranks 
 
 ## Controls
 
-| Action | Touch | Keyboard |
+| Action | Touch | Keyboard / mouse |
 | --- | --- | --- |
 | Move | Left stick | WASD or arrow keys |
+| Look around | Drag empty game space | Drag with the left or right mouse button |
+| Reset camera | Camera icon beside Pause | C |
 | Basic combo | Hold Attack | Hold Space |
 | Active abilities | Three hero-specific icons | Q or 1, then 2 and 3 |
 | Ultimate | Ultimate ring | R |

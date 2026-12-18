@@ -54,13 +54,15 @@ if (new URLSearchParams(location.search).has('verify')) {
     return wcShipPlace(point);
   }
   function wcShipReachability(heroIndex,deckID='operations') {
-    const ship=wcShipSetup(heroIndex,{deck:deckID,scene:'spawn'}),start=ship.spawn,grid=20;
+    const ship=wcShipSetup(heroIndex,{deck:deckID,scene:'spawn'}),start=ship.spawn,grid=20,planningRadius=20;
     const targets=[...ship.stations.map(a=>({id:'station:'+a.id,name:a.name,x:a.x,y:a.y,radius:64})),
       ...ship.portals.map(a=>({id:'portal:'+a.i,name:missions[a.i].title,x:a.x,y:a.y,radius:60})),
       ...(ship.lifts||[]).map(a=>({id:'lift:'+a.id,name:a.name||a.label||a.id,x:a.approach?.x??a.x,y:a.approach?.y??a.y,radius:24})),
       ...ship.rooms.map(a=>{const point=a.waypoints[a.waypoints.length-1];return {id:'room:'+a.id,name:a.name,x:point[0],y:point[1],radius:38};})];
     const nodes=[{x:start.x,y:start.y,parent:-1}],seen=new Set([start.x+','+start.y]),found=new Map();
-    const clear=(x,y)=>WC.spaceship.contains(x,y,17)&&!collide(x,y,17)&&WC.movement.clearPathAt(x,y,0,17);
+    // The real character radius is 17. Reserve the hardware driver's two-unit
+    // stopping tolerance plus one unit so a route cannot merely graze a post.
+    const clear=(x,y)=>WC.spaceship.contains(x,y,planningRadius)&&!collide(x,y,planningRadius)&&WC.movement.clearPathAt(x,y,0,planningRadius);
     if(!clear(start.x,start.y))throw Error('Ship spawn is not walkable');
     for(let n=0;n<nodes.length;n++){
       const at=nodes[n];
@@ -81,7 +83,7 @@ if (new URLSearchParams(location.search).has('verify')) {
       return {...target,points,distance:(raw.length-1)*grid,approach:raw[raw.length-1]};
     });
     paused=true;pausedRender=false;
-    return {hero:hero().name,deck:ship.deck,targets:targets.map(t=>t.id),reachable:[...found.keys()],paths,groundCells:seen.size,ship:wcShipSnapshot()};
+    return {hero:hero().name,deck:ship.deck,planningRadius,targets:targets.map(t=>t.id),reachable:[...found.keys()],paths,groundCells:seen.size,ship:wcShipSnapshot()};
   }
   window.__wcRPG = {
     snapshot: wcTestSnapshot,
@@ -95,6 +97,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     shipContains:(x,y,r=17)=>WC.spaceship.contains(x,y,r),
     shipScreenInput:(x,y)=>WC.stationCamera.screenInput(x,y),
     shipCamera:()=>({camera:WC.stationCamera?.snapshot()||null,geometry:JSON.parse(JSON.stringify(WC.spaceship.cameraGeometry()))}),
+    cameraControl:()=>WC.cameraControl?.snapshot()||null,
     configure(options={}) {
       if(options.input){keys={};joy.x=Number(options.input[0])||0;joy.y=Number(options.input[1])||0;}
       if(options.enemyPositions)options.enemyPositions.forEach((point,index)=>{if(enemies[index]){enemies[index].x=point.x;enemies[index].y=point.y;}});

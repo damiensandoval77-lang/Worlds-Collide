@@ -19,6 +19,7 @@ const wcIconPaths = {
   map: '<path d="m3 5 6-2 6 3 6-2v16l-6 2-6-3-6 2zM9 3v16m6-13v16"/>',
   roster: '<path d="M2 20v-2c0-3 4-5 7-5s7 2 7 5v2M17 12c3 0 5 2 5 5v2"/><circle cx="9" cy="6" r="4"/><path d="M17 3a4 4 0 0 1 0 8"/>',
   pause: '<path d="M8 4v16M16 4v16"/>',
+  camera: '<path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="3.5"/>',
   back: '<path d="m14 5-7 7 7 7M7 12h15"/>',
   close: '<path d="m5 5 14 14M5 19 19 5"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4M12 14v3"/>',
@@ -68,7 +69,7 @@ modal = function(html) { wcMenuPointerStarts.clear();wcClearMenuInput();wcSetScr
 close = function() {
   if(!rigAssets){const message=rigError?'Character graphics failed. Reload the page.':'Loading character models…';if($('offline'))$('offline').textContent=message;if(wcUI.screen==='roster')wcNotice(message);return;}
   wcMenuPointerStarts.clear();wcRememberScroll();wcClearMenuInput();wcBaseClose();wcSetScreen('');$('hud').inert=false;$('overlay').removeAttribute('aria-modal');++wcModalFocusTicket;
-  const world=$('world');world.tabIndex=0;world.setAttribute('aria-label','Game field. Move with WASD, hold Space to attack.');world.focus({preventScroll:true});
+  const world=$('world');world.tabIndex=0;world.setAttribute('aria-label','Game field. Move with WASD, hold Space to attack. Drag empty space to look around. Press C to reset the camera.');world.focus({preventScroll:true});
 };
 function wcModal(html, screen) { modal(html); wcSetScreen(screen); }
 function wcButton(label, id, icon = 'arrow', primary = false) { return `<button id="${id}" class="${primary ? 'wc-primary' : 'wc-secondary'}">${wcIcon(icon)}<span>${label}</span></button>`; }
@@ -158,7 +159,7 @@ function wcRenderHero(mode='state') {
 heroMenu = function() { if(wcRosterActive!==save.hero){wcUI.hero=save.hero;wcUI.node=null;wcUI.ability=0;wcRosterActive=save.hero;}wcUI.notice='';wcRenderHero(); };
 menu = function() {
   const k=WC.kits[save.hero];
-  wcModal(`<div class="wc-title-art"><img src="${heroPortraits[k.name]}" alt="${wcEsc(k.name)}"></div><div class="wc-title-shade"></div><header class="wc-title-header"><span>${wcIcon('diamond')} ZENITH INITIATIVE</span><small>HEROES / MASTERY / CAMPAIGN</small></header><section class="wc-title-copy"><div class="wc-eyebrow">ONE WORLD. A THOUSAND FRACTURES.</div><h1>WORLDS<br><span>COLLIDE</span></h1><p>Choose your hero. Master their power.<br>Fight for the worlds between.</p><div class="wc-title-buttons">${wcButton(save.completed.length?'CONTINUE ADVENTURE':'BOARD ZENITH','play','arrow',true)}${checkpoint?wcButton('RESUME CHECKPOINT','continueCheckpoint','reset'):''}<button id="titleRoster" class="wc-secondary">${wcIcon('roster')}<span>EXPLORE HEROES</span></button></div><div id="offline" class="wc-save-note">Progress saves on this device.</div></section><footer class="wc-title-footer"><span>06 HEROES <i>/</i> 08 CHAPTERS</span><span>LANDSCAPE ACTION RPG <i>·</i> V0.26</span></footer>`,'title');
+  wcModal(`<div class="wc-title-art"><img src="${heroPortraits[k.name]}" alt="${wcEsc(k.name)}"></div><div class="wc-title-shade"></div><header class="wc-title-header"><span>${wcIcon('diamond')} ZENITH INITIATIVE</span><small>HEROES / MASTERY / CAMPAIGN</small></header><section class="wc-title-copy"><div class="wc-eyebrow">ONE WORLD. A THOUSAND FRACTURES.</div><h1>WORLDS<br><span>COLLIDE</span></h1><p>Choose your hero. Master their power.<br>Fight for the worlds between.</p><div class="wc-title-buttons">${wcButton(save.completed.length?'CONTINUE ADVENTURE':'BOARD ZENITH','play','arrow',true)}${checkpoint?wcButton('RESUME CHECKPOINT','continueCheckpoint','reset'):''}<button id="titleRoster" class="wc-secondary">${wcIcon('roster')}<span>EXPLORE HEROES</span></button></div><div id="offline" class="wc-save-note">Drag empty space to look around. Progress saves on this device.</div></section><footer class="wc-title-footer"><span>06 HEROES <i>/</i> 08 CHAPTERS</span><span>LANDSCAPE ACTION RPG <i>·</i> V0.27</span></footer>`,'title');
   $('play').onclick=()=>{if(H>W)return;if(!rigAssets){$('offline').textContent=rigError?'Character graphics failed: '+rigError:'Loading character models…';return;}close();say('Welcome to Zenith. Open HEROES to build your kit, or MAP to choose a chapter.',5);};
   $('titleRoster').onclick=heroMenu;
   if($('continueCheckpoint'))$('continueCheckpoint').onclick=()=>{if(H>W)return;if(!rigAssets){$('offline').textContent='Loading character models…';return;}restoreCheckpoint();};
@@ -169,11 +170,20 @@ missionMenu = function() {
 };
 pauseMenu = function() {
   const k=WC.kits[save.hero];
-  wcModal(`<div class="wc-eyebrow">MISSION PAUSED</div><h1>Take a breath.</h1><div class="wc-pause-hero"><img src="${heroPortraits[k.name]}" alt=""><div><h2>${wcEsc(k.name)}</h2><span>MASTERY ${WC.getProgress(save.hero).level} · ${wcEsc(k.role)}</span></div></div><p>Your campaign progress, hero mastery and loadouts save on this device. Mission checkpoints save after major objectives.</p><div class="wc-pause-buttons">${wcButton('RESUME','resume','arrow',true)}${wcButton('HERO ROSTER','pauseRoster','roster')}${wcButton('RETURN TO ZENITH','home','map')}</div><details class="wc-controls-guide"><summary>Controls</summary><p>Move: left stick / WASD · Attack: hold ATTACK / Space · Abilities: Q or 1, 2, 3 · Ultimate: R · Dodge: Shift · Jump: hold J to charge, release to jump. Daybreak: tap J to hop, hold to fly. · Block: hold F · Interact: E</p></details>`,'pause');
+  wcModal(`<div class="wc-eyebrow">MISSION PAUSED</div><h1>Take a breath.</h1><div class="wc-pause-hero"><img src="${heroPortraits[k.name]}" alt=""><div><h2>${wcEsc(k.name)}</h2><span>MASTERY ${WC.getProgress(save.hero).level} · ${wcEsc(k.role)}</span></div></div><p>Your campaign progress, hero mastery and loadouts save on this device. Mission checkpoints save after major objectives.</p><div class="wc-pause-buttons">${wcButton('RESUME','resume','arrow',true)}${wcButton('HERO ROSTER','pauseRoster','roster')}${wcButton('RETURN TO ZENITH','home','map')}</div><details class="wc-controls-guide"><summary>Controls</summary><p>Look: drag empty space with a finger or mouse. Reset view: camera button / C. · Move: left stick / WASD · Attack: hold ATTACK / Space · Abilities: Q or 1, 2, 3 · Ultimate: R · Dodge: Shift · Jump: hold J to charge, release to jump. Daybreak: tap J to hop, hold to fly. · Block: hold F · Interact: E</p></details>`,'pause');
   $('resume').onclick=close;$('pauseRoster').onclick=heroMenu;$('home').onclick=()=>{hub();close();};
 };
 $('heroes').onclick=heroMenu;$('missions').onclick=missionMenu;$('pause').onclick=pauseMenu;
 $('heroes').innerHTML=wcIcon('roster')+'<span>HEROES</span>';$('missions').innerHTML=wcIcon('map')+'<span>MAP</span>';$('pause').innerHTML=wcIcon('pause');$('pause').setAttribute('aria-label','Pause game');
+const wcCameraResetButton=document.createElement('button');
+wcCameraResetButton.id='cameraReset';wcCameraResetButton.type='button';
+wcCameraResetButton.innerHTML=wcIcon('camera');wcCameraResetButton.dataset.manual='false';
+wcCameraResetButton.setAttribute('aria-label','Reset camera to automatic view');
+wcCameraResetButton.setAttribute('aria-keyshortcuts','C');
+wcCameraResetButton.title='Reset view · C. Drag empty space to look around.';
+$('topright').insertBefore(wcCameraResetButton,$('pause'));
+wcCameraResetButton.onpointerdown=event=>{if(event.button>0||paused||H>W)return;event.preventDefault();wcResetCamera();};
+wcCameraResetButton.onclick=event=>{if(wcKeyboardClick(event))wcResetCamera();};
 for(const [id,label,icon] of [['skill2','Ability slot 2','bolt'],['skill3','Ability slot 3','star'],['ultimate','Ultimate ability','charge']]){const b=document.createElement('button');b.id=id;b.className='wc-action';b.setAttribute('aria-label',label);$('actions').append(b);}
 const wcHudButtons=['special','skill2','skill3'];
 const wcBuffLine=document.createElement('div');wcBuffLine.id='wcBuff';wcBuffLine.setAttribute('role','status');$('status').append(wcBuffLine);

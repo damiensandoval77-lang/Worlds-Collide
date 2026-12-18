@@ -5,42 +5,45 @@ WC.spaceship=(()=>{
  const rectangle=(id,name,cx,cy,w,d,kind='room',accent='#c6ad7f')=>({id,name,cx,cy,w,d,kind,accent,bounds:{x:cx-w/2,y:cy-d/2,w,d},waypoints:[[cx,cy]]});
  const deckSpecs=[
   {id:'command',index:0,level:1,name:'COMMAND',label:'DECK 01 · COMMAND',accent:'#d9bc81',wall:'#b8bdb4',spawn:{x:0,y:60},zones:[
-   rectangle('command-atrium','COMMAND ATRIUM',0,0,320,280),
-   rectangle('bridge-passage','BRIDGE PASSAGE',0,-340,200,420,'corridor'),
-   rectangle('bridge','PANORAMIC BRIDGE',0,-690,660,320),
-   rectangle('port-gallery','CREW GALLERY',-335,0,370,180,'corridor'),
-   rectangle('quarters','CREW QUARTERS',-680,0,340,360,'room','#bd9899'),
-   rectangle('lounge-passage','LOUNGE PASSAGE',315,0,330,180,'corridor'),
-   rectangle('lounge-turn','OBSERVATION GALLERY',390,-190,180,380,'corridor'),
-   rectangle('observation','OBSERVATION LOUNGE',610,-310,280,300,'room','#9dbfc5'),
-   rectangle('aft-passage','COMMAND TRANSFER HALL',0,310,200,360,'corridor'),
-   rectangle('command-lifts','COMMAND LIFT BANK',0,650,520,340)
+   rectangle('command-atrium','COMMAND COMMONS',0,0,600,460),
+   rectangle('bridge-passage','BRIDGE PASSAGE',0,-340,280,420,'corridor'),
+   rectangle('bridge','PANORAMIC BRIDGE',0,-690,760,400),
+   rectangle('port-gallery','CREW GALLERY',-335,0,370,260,'corridor'),
+   rectangle('quarters','CREW QUARTERS',-680,0,420,400,'room','#bd9899'),
+   rectangle('crew-commons','CREW MESS & COMMONS',-350,185,340,220,'room','#bc9a78'),
+   rectangle('lounge-passage','LOUNGE PASSAGE',315,0,330,260,'corridor'),
+   rectangle('lounge-turn','OBSERVATION GALLERY',390,-190,260,380,'corridor'),
+   rectangle('observation','OBSERVATION LOUNGE',610,-310,420,380,'room','#9dbfc5'),
+   rectangle('aft-passage','COMMAND TRANSFER HALL',0,310,280,360,'corridor'),
+   rectangle('command-lifts','COMMAND LIFT BANK',0,650,620,340)
   ]},
   {id:'operations',index:1,level:2,name:'OPERATIONS',label:'DECK 02 · OPERATIONS',accent:'#85c5cc',wall:'#a6b4af',spawn:{x:0,y:60},zones:[
-   rectangle('operations-atrium','OPERATIONS ATRIUM',0,0,340,280,'room','#d6b273'),
-   rectangle('tactical-passage','TACTICAL PASSAGE',0,-340,200,420,'corridor'),
-   rectangle('tactical','TACTICAL CONTROL',0,-690,440,300),
-   rectangle('armory-passage','ARMORY HALL',-355,0,390,180,'corridor','#deb574'),
-   rectangle('armory','PORT ARMORY',-730,0,380,380,'room','#deb574'),
-   rectangle('east-passage','EAST TRANSFER HALL',330,0,340,180,'corridor'),
-   rectangle('east-turn','HOLODECK JUNCTION',410,-180,180,360,'corridor'),
-   rectangle('holo-passage','HOLODECK APPROACH',600,-270,220,180,'corridor'),
-   rectangle('holodeck','STARBOARD HOLODECK',900,-270,400,380,'room','#74c8d8'),
-   rectangle('medical-passage','MEDICAL TRANSFER HALL',0,320,200,380,'corridor'),
-   rectangle('medical-link','MEDICAL APPROACH',-230,320,280,180,'corridor','#9ccdbb'),
-   rectangle('medical','MEDICAL BAY',-620,320,520,360,'room','#9ccdbb'),
-   rectangle('operations-lifts','CENTRAL LIFT BANK',0,650,520,340)
+   rectangle('operations-atrium','OPERATIONS COMMONS',0,0,620,460,'room','#d6b273'),
+   rectangle('tactical-passage','TACTICAL PASSAGE',0,-340,280,420,'corridor'),
+   rectangle('tactical','TACTICAL CONTROL',0,-690,560,340),
+   rectangle('armory-passage','ARMORY HALL',-355,0,390,260,'corridor','#deb574'),
+   rectangle('armory','PORT ARMORY',-730,0,460,440,'room','#deb574'),
+   rectangle('east-passage','EAST TRANSFER HALL',330,0,340,260,'corridor'),
+   rectangle('east-turn','HOLODECK JUNCTION',410,-180,260,360,'corridor'),
+   rectangle('holo-passage','HOLODECK APPROACH',600,-270,220,260,'corridor'),
+   rectangle('holodeck','STARBOARD HOLODECK',900,-270,460,420,'room','#74c8d8'),
+   rectangle('medical-passage','MEDICAL TRANSFER HALL',0,320,280,380,'corridor'),
+   rectangle('medical-link','MEDICAL APPROACH',-230,320,280,260,'corridor','#9ccdbb'),
+   rectangle('medical','MEDICAL BAY',-620,320,560,400,'room','#9ccdbb'),
+   rectangle('operations-mess','CREW GALLEY',230,250,300,280,'room','#d4b07e'),
+   rectangle('operations-lifts','CENTRAL LIFT BANK',0,650,620,340)
   ]},
   {id:'engineering',index:2,level:3,name:'ENGINEERING',label:'DECK 03 · ENGINEERING',accent:'#e1a45c',wall:'#889b9b',spawn:{x:0,y:60},zones:[
-   rectangle('engineering-junction','REACTOR JUNCTION',0,40,380,260,'room','#dda364'),
-   rectangle('maintenance-passage','PORT SERVICE HALL',-350,40,340,180,'corridor','#dda364'),
-   rectangle('maintenance','MAINTENANCE BAY',-710,40,400,380,'room','#b7aa7d'),
-   rectangle('reactor-passage','REACTOR ACCESS',350,40,340,180,'corridor','#dda364'),
-   rectangle('engineering','REACTOR CHAMBER',730,40,440,450,'room','#e4a45b'),
-   rectangle('hangar-passage','DEPLOYMENT TRANSFER HALL',0,-300,200,440,'corridor','#d6b378'),
-   rectangle('hangar','DEPLOYMENT HANGAR',0,-760,1020,500,'room','#dbb16e'),
-   rectangle('engineering-aft','ENGINEERING LIFT HALL',0,320,200,320,'corridor','#dda364'),
-   rectangle('engineering-lifts','ENGINEERING LIFT BANK',0,650,520,340)
+   rectangle('engineering-junction','ENGINEERING COMMONS',0,40,620,420,'room','#dda364'),
+   rectangle('maintenance-passage','PORT SERVICE HALL',-350,40,340,260,'corridor','#dda364'),
+   rectangle('maintenance','MAINTENANCE BAY',-710,40,460,420,'room','#b7aa7d'),
+   rectangle('reactor-passage','REACTOR ACCESS',350,40,340,260,'corridor','#dda364'),
+   rectangle('engineering','REACTOR CHAMBER',730,40,520,470,'room','#e4a45b'),
+   rectangle('hangar-passage','DEPLOYMENT TRANSFER HALL',0,-300,300,440,'corridor','#d6b378'),
+   rectangle('service-alcove','DRONE SERVICE BAY',-240,-230,340,280,'room','#e0ab67'),
+   rectangle('hangar','DEPLOYMENT HANGAR',0,-760,1100,560,'room','#dbb16e'),
+   rectangle('engineering-aft','ENGINEERING LIFT HALL',0,320,280,320,'corridor','#dda364'),
+   rectangle('engineering-lifts','ENGINEERING LIFT BANK',0,650,620,340)
   ]}
  ];
  for(const d of deckSpecs)for(const z of d.zones){
@@ -58,14 +61,47 @@ WC.spaceship=(()=>{
  };
  const chapterGates=[[-285,-650],[-95,-650],[95,-650],[285,-650],[-285,-915],[-95,-915],[95,-915],[285,-915]];
  const liftLinks=[{id:'command-lift',x:-120,y:650,a:'command',b:'operations'},{id:'engineering-lift',x:120,y:650,a:'operations',b:'engineering'}];
+ // Lift lobbies are open transfer spaces. Only room entries have portal frames;
+ // a second frame directly outside the cabin creates a needless camera slot.
  const deckDoors={
-  command:[{id:'bridge',x:0,y:-540,width:174,axis:'x'},{id:'quarters',x:-515,y:0,width:154,axis:'y'},{id:'observation',x:475,y:-270,width:194,axis:'y'},{id:'command-aft',x:0,y:485,width:174,axis:'x'}],
-  operations:[{id:'tactical',x:0,y:-545,width:174,axis:'x'},{id:'armory',x:-545,y:0,width:154,axis:'y'},{id:'holodeck',x:705,y:-270,width:154,axis:'y'},{id:'medical',x:-365,y:320,width:154,axis:'y'},{id:'operations-aft',x:0,y:490,width:174,axis:'x'}],
-  engineering:[{id:'maintenance',x:-515,y:40,width:154,axis:'y'},{id:'reactor',x:515,y:40,width:154,axis:'y'},{id:'hangar',x:0,y:-515,width:174,axis:'x'},{id:'engineering-aft',x:0,y:475,width:174,axis:'x'}]
+  command:[{id:'bridge',x:0,y:-540,width:244,axis:'x'},{id:'quarters',x:-515,y:0,width:214,axis:'y'},{id:'observation',x:475,y:-270,width:234,axis:'y'}],
+  operations:[{id:'tactical',x:0,y:-545,width:244,axis:'x'},{id:'armory',x:-545,y:0,width:214,axis:'y'},{id:'holodeck',x:705,y:-270,width:214,axis:'y'},{id:'medical',x:-365,y:320,width:214,axis:'y'}],
+  engineering:[{id:'maintenance',x:-515,y:40,width:214,axis:'y'},{id:'reactor',x:515,y:40,width:214,axis:'y'},{id:'hangar',x:0,y:-515,width:244,axis:'x'}]
+ };
+ // Furnished pockets leave the cross-deck travel lanes open. Every substantial
+ // object uses the same conservative bounds for movement and camera collision.
+ const commonsFeatures={
+  command:[
+   ['commons-sofa','sofa',-225,-140,108,44,48,'#9c7654'],
+   ['navigation-desk','console',225,-140,82,54,76,'#84b7c5'],
+   ['commons-garden','planter',240,135,52,52,96,'#819b69'],
+   ['mess-counter','counter',-445,245,90,40,64,'#b89d74'],
+   ['mess-table','table',-350,245,66,42,32,'#a78b69'],
+   ['mess-seat','sofa',-265,252,72,40,48,'#a1775f'],
+   ['mess-garden','planter',-484,125,42,42,88,'#739781']
+  ],
+  operations:[
+   ['dispatch-map','dispatch',-216,-130,116,82,88,'#75c6d1'],
+   ['flight-terminal','console',225,-140,82,54,76,'#dea45e'],
+   ['commons-garden','planter',260,82,48,48,92,'#81aa86'],
+   ['galley-counter','galley',334,300,46,136,84,'#b9a27d'],
+   ['galley-table','table',200,310,64,40,32,'#b99a74'],
+   ['galley-seat','sofa',210,355,108,34,46,'#a87b58'],
+   ['medical-supplies','supply',-402,447,52,80,66,'#96b7ad']
+  ],
+  engineering:[
+   ['junction-pump','generator',-224,-104,82,64,104,'#a6b9b3'],
+   ['systems-terminal','console',225,-105,90,62,76,'#d9a35e'],
+   ['service-bench','workbench',-345,-280,62,112,62,'#b8a17a'],
+   ['spare-components','supply',-116,-296,52,64,58,'#a68c63'],
+   ['service-arm','repairarm',-270,-155,66,54,110,'#b6a178'],
+   ['hangar-port-cargo','supply',-500,-800,62,100,82,'#a78c5f'],
+   ['hangar-starboard-cargo','supply',500,-800,62,100,82,'#9caa9d']
+  ]
  };
  const cameraViews={
   spawn:{deck:'operations',x:0,y:60,dx:0,dy:-1},briefing:{deck:'command',x:0,y:-690,dx:0,dy:-1},
-  boundary:{deck:'engineering',x:910,y:90,dx:1,dy:0},armory:{deck:'operations',x:-730,y:40,dx:0,dy:-1},
+  boundary:{deck:'engineering',x:950,y:140,dx:1,dy:0},armory:{deck:'operations',x:-730,y:40,dx:0,dy:-1},
   holodeck:{deck:'operations',x:900,y:-190,dx:0,dy:-1},engineering:{deck:'engineering',x:650,y:95,dx:1,dy:0},
   hangar:{deck:'engineering',x:0,y:-750,dx:0,dy:-1},'ceiling-launch':{deck:'engineering',x:780,y:-20,z:138,dx:0,dy:-1}
  };
@@ -102,7 +138,8 @@ WC.spaceship=(()=>{
   for(const group of groups.values())for(const edge of group.sort((a,b)=>a.start-b.start)){
    const last=edges.at(-1);if(last&&last.axis===edge.axis&&last.line===edge.line&&last.normal===edge.normal&&Math.abs(last.end-edge.start)<.001)last.end=edge.end;else edges.push({...edge});
   }
-  edges.forEach((e,i)=>{e.id=d.id+'-wall-'+i;e.window=d.id==='command'&&((e.axis==='x'&&e.line===-850)||(e.axis==='z'&&e.line===750));e.a=e.axis==='x'?[e.start,e.line]:[e.line,e.start];e.b=e.axis==='x'?[e.end,e.line]:[e.line,e.end];});
+  const bridge=d.zones.find(z=>z.id==='bridge'),lounge=d.zones.find(z=>z.id==='observation');
+  edges.forEach((e,i)=>{e.id=d.id+'-wall-'+i;e.window=d.id==='command'&&((e.axis==='x'&&e.line===bridge.bounds.y)||(e.axis==='z'&&e.line===lounge.bounds.x+lounge.bounds.w));e.a=e.axis==='x'?[e.start,e.line]:[e.line,e.start];e.b=e.axis==='x'?[e.end,e.line]:[e.line,e.end];});
   const bounds={x:xs[0]-WALL,y:zs[0]-WALL,w:xs.at(-1)-xs[0]+WALL*2,d:zs.at(-1)-zs[0]+WALL*2};
   const ribs=[];
   for(const z of d.zones.filter(z=>z.kind==='corridor')){const vertical=z.d>=z.w,span=vertical?z.d:z.w;for(let q=-span/2+80;q<span/2-20;q+=135)ribs.push({x:vertical?z.cx-z.w/2:z.cx+q-6,y:vertical?z.cy+q-6:z.cy-z.d/2,w:vertical?z.w:12,d:vertical?12:z.d,base:306,h:14});}
@@ -167,6 +204,11 @@ WC.spaceship=(()=>{
    for(const side of[-1,1])addSolid(l.id+'-door-pocket-'+side,l.x+side*90-8,530,16,12,286,'lift-wall');
   }
   addFurniture();
+  for(const [id,type,x,z,w,d,h] of commonsFeatures[currentId])addSolid(id,x-w/2,z-d/2,w,d,h,'commons-'+type);
+  for(const side of[-1,1])addSolid('lift-waiting-seat-'+side,side*276-13,475,26,84,36,'waiting-seat');
+  // New working crew occupy side pockets, never the required centreline.
+  const positions=currentId==='command'?[[-415,190],[225,-73]]:currentId==='operations'?[[-216,-52],[288,300]]:[[-286,-285],[220,-32]];
+  for(const [i,[x,z]] of positions.entries())addSolid('working-crew-'+i,x-15,z-15,30,30,70,'crew');
  };
  collide=function(x,y,r=15){if(active()&&!contains(x,y,r))return true;return priorCollide(x,y,r);};
  move=function(o,dx,dy){
@@ -205,7 +247,7 @@ WC.spaceship=(()=>{
  function strip(a,b,width,color,y=1.7,g=.25){const d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1,n=[-d[1]/l*width/2,d[0]/l*width/2];surface(clipped([[a[0]-n[0],a[1]-n[1]],[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0],b[1]-n[1]]]),y,color,g);}
  function screen(x,y,z,w,h,c='#64bed0',ang=0){
   // Recessed screens have dark glass, short status bars and unmistakable warm/cool controls.
-  box(x,y,z,w+5,h+5,4,'#101f2b',0,ang);box(x,y+2,z+Math.cos(ang)*2.3,w,h,1,c,.34,ang);
+  box(x,y,z,w+5,h+5,4,'#101f2b',0,ang);box(x+Math.sin(ang)*2.3,y+2,z+Math.cos(ang)*2.3,w,h,1,c,.34,ang);
   const cs=Math.cos(ang),sn=Math.sin(ang);for(let k=0;k<3;k++){const q=-w*.32+k*w*.29;box(x+q*cs+2.9*sn,y+5,z-q*sn+2.9*cs,w*.18,1.3,1,k===2?'#edbe73':'#b5e1db',.6,ang);}
  }
  function bridgeBank(x,z,side){
@@ -220,13 +262,13 @@ WC.spaceship=(()=>{
   box(x-12*sn,25,z-12*cs,27,25,7,'#3d4850',0,ang);box(x-8*sn,28,z-8*cs,20,18,4,c,0,ang);
   for(const side of[-1,1])box(x+side*17*cs,24,z-side*17*sn,4,8,25,'#909892',0,ang);
  }
- function crew(x,z,coat='#c3b7a3',skin='#b48161',ang=0,seated=false){
-  // Small background crew are static ship scenery, with clear silhouettes rather than floating markers.
+ function crew(x,z,coat='#c3b7a3',skin='#b48161',ang=0,seated=false,work=0){
+  // Existing crew stay static; working crew use a small bounded hand gesture.
   const lift=seated?7:0,cs=Math.cos(ang),sn=Math.sin(ang),P=(a,y,c)=>[x+a*cs+c*sn,y+lift,z-a*sn+c*cs];
   const joint=(a,b,r1,r2,col)=>limb(P(...a),P(...b),r1,r2,col,0,5);
   for(const q of[-1,1]){joint([q*4,2,0],[q*4,20,seated?7:0],3,3.3,'#273746');joint([q*4,20,seated?7:0],[q*4,30,0],3.3,4,'#273746');}
   limb(P(0,29,0),P(0,49,0),8,10,coat,0,7);ellipsoid(P(0,59,0),[6,8,6],skin,0,ang,4,7);ellipsoid(P(0,64,-1),[6.3,3.7,6.3],'#303235',0,ang,3,6);
-  for(const q of[-1,1]){joint([q*9,46,0],[q*12,35,6],3.5,2.8,coat);joint([q*12,35,6],[q*9,32,13],2.8,2,skin);}
+  for(const q of[-1,1]){joint([q*9,46,0],[q*12,35,6],3.5,2.8,coat);joint([q*12,35,6],[q*9,32+work*(q===1?3:1),13+work*2],2.8,2,skin);}
   box(x,39+lift,z+7,3,5,1,'#dca95a',.12,ang);
  }
  function floorGrate(x,z,w,d){
@@ -369,7 +411,6 @@ WC.spaceship=(()=>{
   for(const x of[537,692]){bevelBox(x,1,-408,74,14,45,'#425865',8);bevelBox(x,15,-408,68,10,37,'#b99161',9);bevelBox(x,25,-424,68,19,9,'#c7a176',5);}
   bevelBox(602,0,-390,54,28,40,'#6d878b',7);box(602,29,-390,57,3,43,'#afb9a7');bevelBox(590,32,-392,15,3,20,'#507d91',2);limb([614,32,-390],[614,39,-390],3,3,'#dcc599',0,6);
   crew(675,-225,'#aab7a7','#9e7256',-.6);
-  for(const x of[-118,118]){bevelBox(x,0,52,29,32,82,'#677e86',6);box(x,33,52,31,4,84,'#c0b9a0');}
  }
  function operationsFurnishings(){
   bevelBox(-874,0,-46,42,78,158,'#83958e',7);box(-851.9,15,-46,1.5,53,140,'#253e4c');
@@ -383,7 +424,6 @@ WC.spaceship=(()=>{
   crew(-710,425,'#c3cbb5','#bd9471',Math.PI/2);
   for(const x of[760,1040]){bevelBox(x,0,-387,34,70,65,'#8aa2a2',5);screen(x,42,-354,25,20,'#74c8d4');}
   for(const z of[-410,-140]){floorGrate(900,z,196,24);strip([804,z-18],[996,z-18],2.4,'#6fb8ca',1.8,.2);}
-  for(const side of[-1,1]){bevelBox(side*122,0,-70,32,47,59,'#627c83',6);screen(side*122,35,-39,23,15,'#d8b377');}
  }
  function reactorMesh(x,z){
   disc(x,1.6,z,85,75,'#213844',0,32);hoop(x,2,z,77,1.6,'#d4a56b',.22);
@@ -406,16 +446,111 @@ WC.spaceship=(()=>{
    bevelBox(g.x,62,g.y,96,14,25,'#5b7a84',6);
   }
  }
+ function commonsFurniture(){
+  // Low occupied islands, side seating and work areas give each deck a purpose
+  // without placing a large obstruction on its cross-deck travel lanes.
+  for(const [id,type,x,z,w,d,h,c] of commonsFeatures[currentId]){
+   surface(outline(x,z,w+13,d+13,12),1.38,'#203641');
+   border(outline(x,z,w+13,d+13,12),1.5,.9,currentId==='engineering'?'#b89a65':'#749d9e',.12);
+   if(type==='sofa'){
+    bevelBox(x,0,z,w,15,d,'#324955',7);bevelBox(x,15,z+2,w-8,10,d-8,c,8);
+    bevelBox(x,25,z-d/2+6,w-6,h-25,10,tint(c,1.12),5);
+    for(const side of[-1,1])bevelBox(x+side*(w/2-6),19,z,10,15,d-4,'#6c827f',3);
+    for(let q=-w/2+30;q<w/2-15;q+=30)strip([x+q,z-d/2+14],[x+q,z+d/2-7],.7,'#715c4d',25.2,0);
+   }else if(type==='planter'){
+    bevelBox(x,0,z,w,24,d,'#657f80',9);surface(outline(x,z,w-9,d-9,7),24.2,'#283b32');
+    for(let n=0;n<5;n++){
+     const a=n*2.399,rad=Math.min(w,d)*.12,px=x+Math.cos(a)*rad,pz=z+Math.sin(a)*rad,top=37+n*(h-62)/4;
+     limb([px,24,pz],[px+(n%2?2:-2),top,pz],1.5,1,'#687c4c',0,5);
+     ellipsoid([px,top+8,pz],[w*.20,13,d*.20],n%2?c:tint(c,.83),0,a,4,7);
+     ellipsoid([px+Math.cos(a)*5,top-5,pz+Math.sin(a)*5],[w*.22,6,d*.19],tint(c,1.12),0,a,3,7);
+    }
+   }else if(type==='dispatch'){
+    bevelBox(x,0,z,w-18,20,d-12,'#476877',9);bevelBox(x,20,z,w,13,d,'#9caba4',12);
+    surface(outline(x,z,w-13,d-13,10),33.2,'#193946');border(outline(x,z,w-15,d-15,9),33.5,1.1,c,.55);
+    for(let i=0;i<4;i++)strip([x-w*.32+i*w*.21,z-d*.33],[x-w*.32+i*w*.21,z+d*.33],.8,'#72bcc5',34,.24);
+    for(const [dx,dz]of[[-29,16],[0,-17],[30,9]]){disc(x+dx,35,z+dz,3,3,'#d8bc7b',.65,10);limb([x+dx,36,z+dz],[x+dx,48,z+dz],.7,.7,c,.45,5);}
+    hoop(x,56,z,24,1.2,c,.5);hoop(x,62,z,18,.9,'#b8e0de',.45);
+    limb([x-28,37,z+16],[x,46,z-17],.8,.8,c,.6,5);limb([x,46,z-17],[x+30,40,z+9],.8,.8,c,.6,5);
+   }else if(type==='console'){
+    bevelBox(x,0,z,w,40,d,'#526f79',9);bevelBox(x,40,z-d*.25,w-6,32,d*.34,'#9ea99f',6);
+    screen(x,46,z-d*.06,w-18,21,c);box(x,40,z+d*.28,w-16,2,d*.22,'#263d47');
+    for(let i=0;i<5;i++)box(x-w*.3+i*w*.15,42.2,z+d*.28,5,1.5,4,i===4?'#d7b174':'#8da5a5',.2);
+   }else if(type==='counter'||type==='table'){
+    const top=type==='table'?28:43;bevelBox(x,0,z,w-8,top-3,d-8,'#526669',7);bevelBox(x,top-3,z,w,4,d,c,7);
+    bevelBox(x-w*.2,top+1,z,14,3,18,'#406876',2);
+    limb([x+w*.22,top+1,z+2],[x+w*.22,top+10,z+2],3,3,'#d7c5a2',0,7);
+    if(type==='counter'){bevelBox(x-w*.27,top+1,z-4,24,17,20,'#8c9b91',4);screen(x-w*.27,top+6,z+6,13,7,'#dcaf72');}
+   }else if(type==='galley'){
+    bevelBox(x,0,z,w,47,d,'#597377',6);box(x,47,z,w+1,3,d+1,'#bba785');
+    bevelBox(x+10,53,z,24,29,d-8,'#aab6aa',5);screen(x-w*.38,58,z,d-26,17,'#d8b279',-Math.PI/2);
+    for(const dz of[-42,0,42]){bevelBox(x-10,51,z+dz,14,7,23,'#344f5a',3);limb([x-11,58,z+dz],[x-11,66,z+dz],2.8,2.8,'#d5c7a5',0,6);}
+   }else if(type==='supply'){
+    const levels=h>70?3:2,cw=w*.43,cd=d*.43,ch=(h-5)/levels;
+    for(let layer=0;layer<levels;layer++)for(const side of[-1,1]){
+     const px=x+side*w*.24,pz=z+(layer%2?1:-1)*d*.19;
+     bevelBox(px,layer*ch,pz,cw,ch-3,cd,layer%2?'#526f79':c,5);
+     for(const band of[-1,1])box(px+band*cw*.27,layer*ch+1,pz,2,ch-1,cd+1,'#c4b28a');
+     box(px,layer*ch+ch*.42,pz+cd/2+.3,cw*.48,5,1,'#263f4a');
+    }
+   }else if(type==='generator'){
+    bevelBox(x,0,z,w,21,d,'#354e5b',8);
+    for(const side of[-1,1]){
+     const px=x+side*w*.23;limb([px,21,z],[px,88,z],14,14,c,0,10);
+     for(const y of[24,45,69,86])hoop(px,y,z,15,2,'#536c76');
+     box(px,36,z+14.2,7,33,1,'#bd975a',.28);
+    }
+    bevelBox(x,90,z,w-6,12,d-10,'#93a6a1',6);screen(x,45,z+d/2-3,w*.34,22,'#d4a260');
+   }else if(type==='workbench'){
+    bevelBox(x,0,z,w,42,d,'#697d79',7);box(x,42,z,w+1,5,d+1,c);
+    for(const dz of[-33,0,33]){bevelBox(x,48,z+dz,w*.5,11,23,'#32505f',4);box(x,59,z+dz,w*.35,2,15,'#a6b8b1');}
+   }else if(type==='repairarm'){
+    bevelBox(x,0,z,w,18,d,'#3b5664',8);disc(x,19,z,22,20,c,0,16);hoop(x,20,z,18,1.5,'#cfad70',.25);
+   }
+  }
+  for(const side of[-1,1]){
+   const x=side*276;bevelBox(x,0,517,26,16,84,'#536e79',5);bevelBox(x,16,517,25,10,80,'#b2a37c',6);
+   box(x+side*9,26,517,7,10,80,'#8a9d96');
+  }
+ }
+ function commonsFloor(){
+  const center=currentId==='engineering'?[0,40]:[0,0],c=spec().accent;
+  surface(outline(center[0],center[1],410,278,69),1.24,currentId==='command'?'#45515b':currentId==='operations'?'#35535d':'#4b4b45');
+  border(outline(center[0],center[1],396,264,64),1.35,1.3,c,.1);
+  for(const side of[-1,1]){
+   strip([side*160,center[1]-55],[side*160,center[1]+55],2.2,c,1.5,.12);
+   strip([side*160,center[1]-55],[side*123,center[1]-90],2.2,c,1.5,.12);
+   strip([side*160,center[1]+55],[side*123,center[1]+90],2.2,c,1.5,.12);
+  }
+  const nook=currentId==='command'?[-350,185,300,180,'#625751']:currentId==='operations'?[230,250,260,242,'#5a5750']:[-240,-230,300,242,'#4a4c48'];
+  surface(outline(nook[0],nook[1],nook[2],nook[3],32),1.25,nook[4]);border(outline(nook[0],nook[1],nook[2]-12,nook[3]-12,28),1.4,1.1,c,.12);
+  if(currentId==='engineering')for(let n=0;n<8;n++)strip([-382+n*17,-330],[-370+n*17,-315],4.5,'#c5a467',1.55,.05);
+ }
+ function workingCrew(){
+  const gesture=Math.sin(time*1.9)*.6,soft=Math.sin(time*.8)*.4;
+  if(currentId==='command'){
+   crew(-415,190,'#a4b5ab','#ac8160',Math.PI,false,gesture);crew(225,-73,'#b7bdab','#92684f',Math.PI,false,soft);
+  }else if(currentId==='operations'){
+   crew(-216,-52,'#a3b8b6','#ab7d5b',Math.PI,false,gesture);crew(288,300,'#c5b88e','#815f4e',Math.PI/2,false,soft);
+   const lift=71+Math.sin(time*1.1)*3;disc(-216,lift,-130,5,5,'#c6e5df',.65,12);
+  }else{
+   crew(-286,-285,'#c4a36c','#9f7655',-Math.PI/2,false,gesture);crew(220,-32,'#b49b6b','#805d4c',Math.PI,false,soft);
+   const x=-270,z=-155,a=[x,21,z],b=[x-17,72+Math.sin(time*.9)*4,z-8],end=[x+13+Math.sin(time*.9)*5,52,z+11];
+   limb(a,b,5,4,'#a69b7d',0,7);ellipsoid(b,[7,7,7],'#405e6c',0,0,4,7);limb(b,end,4,3,'#b7bca9',0,7);
+   for(const side of[-1,1])limb([end[0]+side*4,end[1],end[2]],[end[0]+side*3,end[1]-9,end[2]],1.7,1.3,'#718d91',0,5);
+  }
+ }
  function spaceView(){if(typeof wcDrawShipSky==='function')wcDrawShipSky();}
  function shipMesh(){
-  spaceView();deckFloorAndCeiling();for(const e of plan.edges)drawWall(e);for(const d of doors)drawDoor(d);for(const l of lifts())drawLift(l);
+  spaceView();deckFloorAndCeiling();commonsFloor();for(const e of plan.edges)drawWall(e);for(const d of doors)drawDoor(d);for(const l of lifts())drawLift(l);
   for(const a of visibleStations())stationConsole(a);
-  if(currentId==='command')commandFurnishings();else if(currentId==='operations')operationsFurnishings();else engineeringFurnishings();
+  if(currentId==='command')commandFurnishings();else if(currentId==='operations')operationsFurnishings();else engineeringFurnishings();commonsFurniture();
  }
  stationMesh=function(){if(active())shipMesh();else priorStationMesh();};
  const priorConsoles=wcDrawHubConsoles;
  wcDrawHubConsoles=function(){
   if(!active())return priorConsoles();
+  workingCrew();
   for(const a of visibleStations())if(distance(p,a)<150)hoop(a.x,1.9,a.y,43,.7,hubClaims.includes(a.id)?'#759a95':roomAt(a.x,a.y).accent,.18);
   if(transit){
    const l=liftLinks.find(l=>l.id===transit.liftId),closing=transit.elapsed<.35?transit.elapsed/.35:transit.elapsed>.95?Math.max(0,(1.3-transit.elapsed)/.35):1;
@@ -499,6 +634,7 @@ WC.spaceship=(()=>{
   {id:'command-bridge-window',deck:'command',x:0,y:-800,dx:0,dy:-1,kind:'boundary',room:'bridge',tags:['room','boundary']},
   {id:'command-quarters-doorway',deck:'command',x:-555,y:0,dx:-1,dy:0,kind:'doorway',room:'quarters',tags:['room','doorway']},
   {id:'command-observation',deck:'command',x:620,y:-235,kind:'room',room:'observation'},
+  {id:'command-crew-commons',deck:'command',x:-350,y:185,kind:'room',room:'crew-commons'},
   {id:'command-lift-bank',deck:'command',x:-120,y:515,kind:'lift',room:'command-lifts'},
   {id:'command-enclosed-hall',deck:'command',x:0,y:-280,kind:'corridor',tags:['corridor']},
   {id:'command-lateral-gallery',deck:'command',x:-335,y:0,dx:-1,dy:0,kind:'corridor',tags:['corridor','lateral']},
@@ -507,13 +643,15 @@ WC.spaceship=(()=>{
   {id:'operations-armory-boundary',deck:'operations',x:-873,y:80,dx:-1,dy:0,kind:'boundary',room:'armory',tags:['room','boundary']},
   {id:'operations-holodeck-doorway',deck:'operations',x:740,y:-270,dx:1,dy:0,kind:'doorway',room:'holodeck',tags:['room','doorway']},
   {id:'operations-medical',deck:'operations',x:-540,y:370,kind:'room',room:'medical'},
+  {id:'operations-crew-galley',deck:'operations',x:230,y:245,kind:'room',room:'operations-mess'},
   {id:'operations-lift-bank',deck:'operations',x:0,y:495,kind:'lift',room:'operations-lifts'},
   {id:'operations-hallway-corner',deck:'operations',x:410,y:-175,kind:'corner',tags:['corridor','corner']},
   {id:'operations-lateral-armory-hall',deck:'operations',x:-355,y:0,dx:-1,dy:0,kind:'corridor',tags:['corridor','lateral']},
   {id:'engineering-junction',deck:'engineering',x:0,y:60,kind:'room',room:'engineering-junction'},
   {id:'engineering-maintenance',deck:'engineering',x:-710,y:75,kind:'room',room:'maintenance'},
-  {id:'outer-engineering',deck:'engineering',x:910,y:140,dx:1,dy:0,kind:'boundary',room:'engineering',tags:['room','boundary','outer-engineering']},
+  {id:'outer-engineering',deck:'engineering',x:950,y:140,dx:1,dy:0,kind:'boundary',room:'engineering',tags:['room','boundary','outer-engineering']},
   {id:'engineering-hangar-doorway',deck:'engineering',x:0,y:-555,dx:0,dy:-1,kind:'doorway',room:'hangar',tags:['room','doorway']},
+  {id:'engineering-service-bay',deck:'engineering',x:-225,y:-230,kind:'room',room:'service-alcove'},
   {id:'engineering-lift-bank',deck:'engineering',x:0,y:500,kind:'lift',room:'engineering-lifts'},
   {id:'engineering-service-hall',deck:'engineering',x:0,y:-310,kind:'corridor',tags:['corridor']},
   {id:'engineering-lateral-reactor-hall',deck:'engineering',x:350,y:40,dx:1,dy:0,kind:'corridor',tags:['corridor','lateral']}
