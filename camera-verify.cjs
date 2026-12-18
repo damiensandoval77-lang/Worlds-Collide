@@ -8,7 +8,10 @@ module.exports=async function verifyCamera({page,prefix='local',report,pass}){
     for(const kind of ['hubSouth','mission']){
       const scene=await page.evaluate(kind=>__wcRPG.cameraScene(kind,{hero:0,lift:0}),kind);
       assert(scene.walkable,'Camera fixture is a real walkable position');
-      if(kind==='hubSouth'){assert.equal(scene.game.player.x,0);assert.equal(scene.game.player.y,600,'Keep the actual south-boundary position that exposed the bug');}
+      if(kind==='hubSouth'){
+        assert(scene.insideHull,'The camera fixture remains inside the actual ship hull');
+        assert.equal(scene.game.player.x,scene.reference.x);assert.equal(scene.game.player.y,scene.reference.y,'Use the real spaceship stern camera point');
+      }
       else assert(scene.building,'Mission fixture uses an actual foreground building');
       const saved=await page.evaluate(()=>localStorage.getItem('worlds-collide-v1'));
       const off=await page.evaluate(()=>{__wcVisibility.enable(false);return __wcVerifyPixels();});
@@ -17,7 +20,8 @@ module.exports=async function verifyCamera({page,prefix='local',report,pass}){
       const onFile=prefix+'-camera-'+kind+'-cutaway-on.png';await page.screenshot({path:onFile});report.screens.push(onFile);
       assert.equal(off.glError,0);assert.equal(on.glError,0);
       assert(on.pixels>1000,kind+' hero remains clearly rendered in the complete scene');
-      assert(off.pixels<on.pixels*.35,kind+' disabled cutaway reproduces the original foreground occlusion');
+      if(kind==='mission')assert(off.pixels<on.pixels*.35,'Disabled cutaway reproduces actual mission-building occlusion');
+      else assert(on.pixels>=off.pixels*.98,'The open spaceship framing keeps the hero clear with or without a cutaway');
       assert.equal(on.triangles,off.triangles,'Cutaway retains the same hero mesh');
       const after=await page.evaluate(()=>({game:__wcRPG.snapshot(),visibility:__wcVisibility.snapshot(),save:localStorage.getItem('worlds-collide-v1')}));
       assert.equal(after.game.player.x,scene.game.player.x);assert.equal(after.game.player.y,scene.game.player.y,'Visibility does not move the hero');
@@ -31,7 +35,7 @@ module.exports=async function verifyCamera({page,prefix='local',report,pass}){
       assert.equal(result.pixels.glError,0);assert(result.pixels.pixels>1000,'Airborne hero remains visible beside the foreground wall');
       const scale=hero===0?1.28:1;
       assert(Math.abs(result.visibility.focus.y-(lift+32.5*scale))<.001,'Cutaway center follows the actual jump or flight lift');
-      assert.equal(scene.game.player.y,600);
+      assert(scene.insideHull);assert.equal(scene.game.player.y,scene.reference.y);
       const file=prefix+'-camera-hubSouth-'+(hero===0?'jump':'flight')+'.png';await page.screenshot({path:file});report.screens.push(file);
       checks.push({kind:hero===0?'jump':'flight',lift,onPixels:result.pixels.pixels,focus:result.visibility.focus});
     }

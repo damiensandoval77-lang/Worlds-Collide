@@ -34,6 +34,19 @@ module.exports = async function verifyIdentityCombat({page, pass = name => conso
   assert.deepEqual(cancel.after.enemies.map(e=>e.hp),cancel.before.enemies.map(e=>e.hp),'Cancelling before impact causes no phantom strike');
   pass('Attack-to-dodge cancel responds during a heavy windup without a delayed phantom hit');
 
+  const rupture=await page.evaluate(()=>{
+    const before=__wcRPG.setup(0),slot=__wcRPG.progress(0).loadout.indexOf('faultstep');
+    const cast=__wcRPG.action('skill',slot);__wcRPG.render();
+    return {before,cast,labels:[...document.querySelectorAll('#actions .wc-action-label')].map(el=>el.textContent),kit:__wcRPG.kits()[0]};
+  });
+  assert.equal(rupture.cast.result,true,'The saved faultstep slot now activates Fault Rupture');
+  assert.deepEqual([rupture.cast.snapshot.player.x,rupture.cast.snapshot.player.y,rupture.cast.snapshot.player.jumpHeight],[rupture.before.player.x,rupture.before.player.y,rupture.before.player.jumpHeight],'Fault Rupture does not move or launch the hero');
+  assert(rupture.cast.snapshot.enemies.some((e,i)=>e.hp<rupture.before.enemies[i].hp),'Rupture strikes actual targets');
+  assert.equal(rupture.labels.filter(x=>/^leap$/i.test(x)).length,1,'Only the traversal control is labeled Leap');
+  assert(rupture.labels.includes('Rupture'),'The distinct ground attack has its own button label');
+  assert.equal(rupture.kit.skills.find(s=>s.id==='faultstep').name,'Fault Rupture','Existing loadout skill ID remains compatible');
+  pass('One Leap control remains; Fault Rupture is a separate grounded attack with the saved skill ID');
+
   const lightning = await page.evaluate(() => {
     let before=__wcRPG.setup(2);__wcRPG.action('skill',0);
     const grouped=__wcRPG.snapshot();

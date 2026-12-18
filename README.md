@@ -4,6 +4,18 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.24 — one Leap and a traversable command ship
+
+Faultline has one traversal Leap button. The former duplicate leap skill is now **Fault Rupture**, a grounded directional fracture that damages and staggers targets without launching or moving the hero. The saved `faultstep` skill ID, ability-slot order and learned damage ranks remain compatible. Its combat icon uses the existing fractured-stone emblem, distinct from the traversal boot.
+
+Ground heroes charge the existing Jump control while holding it and launch on release. Short, medium and full holds produce different jump heights, capped by each hero's kit. Faultline has the largest leap, Silkshift the next largest, while Stormwright, Nightglass and Aegis retain more modest jumps. Faultline plants to charge; the others can keep moving. Daybreak keeps tap-to-hop and hold-to-fly, and Silkshift's marked-ledge zip or wall kick takes priority over charging. Cancel, blur and hero switching clear a held charge; holding through landing never launches by itself.
+
+The charge ring and **Release** label use the same traversal button. No extra jump control or menu is added. The keyboard control remains J.
+
+Zenith is a connected command ship with a chamfered hull and nine spaces: a panoramic bridge, central concourse, port armory, hero quarters, starboard holodeck, observation lounge, medical bay, engineering and an aft deployment hangar. The armory opens the existing roster, the holodeck enters the shared training course, the medical station restores the hero, and the bridge and observation stations retain their existing discoveries. Eight chapter gates are now deployment gantries in the hangar. Existing station IDs, claims, campaign locks and progression are preserved. Quarters, the engineering core and parked shuttles provide traversable ship scenery; the shuttles are not piloted vehicles.
+
+Open ceiling ribs, arched bulkheads, a forward space view and distinct room materials replace the old square platform. A low command display replaces the briefing orb. Connected ground routes reach every station and chapter gate for every hero, and the hull boundary also contains jumping, flight and long bursts. The holodeck course remains a separate training area and Return to Zenith restores the ship.
+
 ## Version 0.23 — six immediate hero identities
 
 The same controls now produce distinct acceleration, stopping, turning, jump arcs, bursts and attack rhythms before any upgrades are opened.
@@ -54,7 +66,7 @@ Each hero has six upgrade nodes across three connected branches, with two ranks 
 | Active abilities | Three hero-specific icons | Q or 1, then 2 and 3 |
 | Ultimate | Ultimate ring | R |
 | Dodge / signature movement | Dodge / Burst / Rush / Surge | Shift |
-| Jump / traversal | Tap or hold Leap / Fly / Jump / Zip | Tap or hold J |
+| Jump / traversal | Hold and release Leap / Jump / Hop; Fly and Zip retain their hero actions | Hold J, release to jump; Daybreak taps to hop and holds to fly |
 | Block / Aegis shield advance | Hold Block / Shield | Hold F |
 | Interact / Faultline vehicle carry | Use / Grab / Throw | E |
 | Pause | Pause icon | Escape |

@@ -47,7 +47,7 @@ function wcDrawStatus(){
  wcStatusKey=key;wcStatusTime=time;
  guardBtn.classList.toggle('active',guarding);
  wcText('hero',hero().name.toUpperCase());updatePortrait();
- wcHTML('zone',WC.movement?.isTraining()?'<b>TRAINING DECK</b>HERO COURSE':stage<0?'<b>ZENITH STATION</b>FREE ROAM':`<b>${missions[stage].place}</b>CHAPTER ${stage+1}`);
+ wcHTML('zone',WC.movement?.isTraining()?'<b>TRAINING DECK</b>HERO COURSE':stage<0?'<b>ZENITH</b>COMMAND SHIP':`<b>${missions[stage].place}</b>CHAPTER ${stage+1}`);
  let objective;
  if(WC.movement?.isTraining())objective=WC.movement.profile().signature;
  else if(stage<0)objective=districtAt(p.x,p.y)+' · '+hubClaims.length+'/'+hubSites.length+' stations discovered';

@@ -44,6 +44,10 @@ jobs:
             *controls-feel-*.png
             *identity-*.png
             *identity-report.json
+            *jump-charge*.json
+            *jump-charge*.png
+            *spaceship*.json
+            *spaceship*.png
             *camera-*.png
             *camera-report.json
             *performance-report.json
@@ -106,6 +110,10 @@ jobs:
             *controls-feel-*.png
             *identity-*.png
             *identity-report.json
+            *jump-charge*.json
+            *jump-charge*.png
+            *spaceship*.json
+            *spaceship*.png
             *camera-*.png
             *camera-report.json
             *performance-report.json

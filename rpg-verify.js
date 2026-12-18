@@ -17,6 +17,58 @@ if (new URLSearchParams(location.search).has('verify')) {
     paused = false;
     try { return fn(); } finally { paused = true; pausedRender = false; }
   }
+  function wcShipSnapshot() {
+    if(!WC.spaceship)throw Error('Spaceship module is unavailable');
+    return {...WC.spaceship.snapshot(),cameraPoints:WC.spaceship.cameraPoints(),
+      game:wcTestSnapshot(),claims:[...hubClaims],insideHull:WC.spaceship.contains(p.x,p.y,17),
+      storage:{campaign:localStorage.getItem('worlds-collide-v1'),mastery:localStorage.getItem(WC.storageKey),
+        claims:localStorage.getItem(hubClaimsKey),checkpoint:localStorage.getItem(checkpointKey)}};
+  }
+  function wcShipPlace(point) {
+    if(!WC.spaceship?.active())throw Error('Ship placement requires the active spaceship hub');
+    if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)||!WC.spaceship.contains(point.x,point.y,17))throw Error('Invalid ship verification position');
+    WC.input.clear();WC.movement.placeForVerification(point);
+    p.hp=hero().hp;p.energy=100;p.inv=0;p.rigAction=null;p.rigUntil=0;
+    p.dx=Number.isFinite(point.dx)?point.dx:0;p.dy=Number.isFinite(point.dy)?point.dy:-1;
+    cam.x=p.x;cam.y=p.y;shake=0;paused=false;pausedRender=false;last=performance.now();
+    WC.updateHUD(true);draw();return wcShipSnapshot();
+  }
+  function wcShipSetup(heroIndex,scene='spawn') {
+    hub();WC.switchHero(heroIndex);close();WC.input.clear();
+    const ship=WC.spaceship.snapshot(),points=WC.spaceship.cameraPoints();
+    const point=typeof scene==='object'?scene:scene==='spawn'?ship.spawn:points[scene];
+    if(!point)throw Error('Unknown spaceship verification scene '+scene);
+    return wcShipPlace(point);
+  }
+  function wcShipReachability(heroIndex) {
+    const ship=wcShipSetup(heroIndex),start=ship.spawn,grid=20;
+    const targets=[...ship.stations.map(a=>({id:'station:'+a.id,name:a.name,x:a.x,y:a.y,radius:64})),
+      ...ship.portals.map(a=>({id:'portal:'+a.i,name:missions[a.i].title,x:a.x,y:a.y,radius:60})),
+      ...ship.rooms.map(a=>{const point=a.waypoints[a.waypoints.length-1];return {id:'room:'+a.id,name:a.name,x:point[0],y:point[1],radius:38};})];
+    const nodes=[{x:start.x,y:start.y,parent:-1}],seen=new Set([start.x+','+start.y]),found=new Map();
+    const clear=(x,y)=>WC.spaceship.contains(x,y,17)&&!collide(x,y,17)&&WC.movement.clearPathAt(x,y,0,17);
+    if(!clear(start.x,start.y))throw Error('Ship spawn is not walkable');
+    for(let n=0;n<nodes.length;n++){
+      const at=nodes[n];
+      for(const target of targets)if(!found.has(target.id)&&Math.hypot(at.x-target.x,at.y-target.y)<target.radius)found.set(target.id,n);
+      if(found.size===targets.length)break;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const x=at.x+dx*grid,y=at.y+dy*grid,key=x+','+y;if(seen.has(key))continue;
+        let allowed=true;for(let step=1;step<=4;step++)if(!clear(at.x+dx*grid*step/4,at.y+dy*grid*step/4)){allowed=false;break;}
+        if(allowed){seen.add(key);nodes.push({x,y,parent:n});}
+      }
+      if(nodes.length>30000)throw Error('Ship reachability exceeded the bounded hull');
+    }
+    const paths=targets.filter(target=>found.has(target.id)).map(target=>{
+      const raw=[];for(let n=found.get(target.id);n>=0;n=nodes[n].parent)raw.push({x:nodes[n].x,y:nodes[n].y});raw.reverse();
+      const points=[];
+      for(let n=0;n<raw.length;n++)if(n===0||n===raw.length-1||
+        (raw[n].x-raw[n-1].x)!==(raw[n+1].x-raw[n].x)||(raw[n].y-raw[n-1].y)!==(raw[n+1].y-raw[n].y))points.push(raw[n]);
+      return {...target,points,distance:(raw.length-1)*grid,approach:raw[raw.length-1]};
+    });
+    paused=true;pausedRender=false;
+    return {hero:hero().name,targets:targets.map(t=>t.id),reachable:[...found.keys()],paths,groundCells:seen.size,ship:wcShipSnapshot()};
+  }
   window.__wcRPG = {
     snapshot: wcTestSnapshot,
     kits: () => JSON.parse(JSON.stringify(WC.kits)),
@@ -25,6 +77,8 @@ if (new URLSearchParams(location.search).has('verify')) {
     input: () => WC.input.snapshot(),
     freezeClock: value => WC.input.freezeSimulation(value),
     interaction: () => WC.contextInteraction(),
+    shipSnapshot:wcShipSnapshot,shipSetup:wcShipSetup,shipPlace:wcShipPlace,shipReachability:wcShipReachability,
+    shipContains:(x,y,r=17)=>WC.spaceship.contains(x,y,r),
     configure(options={}) {
       if(options.input){keys={};joy.x=Number(options.input[0])||0;joy.y=Number(options.input[1])||0;}
       if(options.enemyPositions)options.enemyPositions.forEach((point,index)=>{if(enemies[index]){enemies[index].x=point.x;enemies[index].y=point.y;}});
@@ -38,34 +92,38 @@ if (new URLSearchParams(location.search).has('verify')) {
     placeInteraction(near=true) {
       hub();close();WC.input.clear();
       const station=hubSites.find(item=>!item.requires)||hubSites[0];
-      p.x=near?station.x+45:0;p.y=near?station.y+40:600;
+      const spawn=WC.spaceship.snapshot().spawn;
+      p.x=near?station.x+45:spawn.x;p.y=near?station.y+40:spawn.y;
       cam.x=p.x;cam.y=p.y;paused=true;pausedRender=false;WC.updateHUD(true);draw();
       return WC.contextInteraction();
     },
     context(kind) {
       hub();close();WC.input.clear();p.carry=null;
       const station=hubSites.find(item=>item.action==='roster');
-      p.x=kind==='station'?station.x+45:0;p.y=kind==='station'?station.y+40:600;
+      const spawn=WC.spaceship.snapshot().spawn;
+      p.x=kind==='station'?station.x+45:spawn.x;p.y=kind==='station'?station.y+40:spawn.y;
       cam.x=p.x;cam.y=p.y;paused=false;pausedRender=false;WC.updateHUD(true);draw();
       return WC.contextInteraction();
     },
     cameraScene(kind,options={}) {
       hub();WC.switchHero(options.hero||0);close();WC.input.clear();
-      let building=null;
+      let building=null,reference=null;
       if(kind==='mission'){
         stage=0;phase='verification';makeMap(false);
         building=buildings.find(item=>!item.landmark&&item.h>=120&&item.y-26>-area+30&&!collide(item.x+item.w/2,item.y-26,18));
         if(!building)throw Error('No real mission building has a walkable camera-occlusion fixture');
         p.x=building.x+building.w/2;p.y=building.y-26;
       }else if(kind==='briefing'){
-        p.x=0;p.y=-45;building={name:'Low command hologram',height:30};
+        reference=WC.spaceship.cameraPoints().briefing;p.x=reference.x;p.y=reference.y;
       }else if(kind==='hubSouth'){
-        p.x=0;p.y=600;building=buildings.find(item=>item.stationWall&&item.y===632&&item.w>1000);
+        reference=WC.spaceship.cameraPoints().boundary;p.x=reference.x;p.y=reference.y;
+        building=buildings.filter(item=>item.stationWall&&p.x>=item.x-18&&p.x<=item.x+item.w+18&&item.y>p.y).sort((a,b)=>a.y-b.y)[0]||null;
       }else throw Error('Unknown camera scene');
       enemies=[];p.jumpHeight=Number(options.lift)||0;p.flight=save.hero===1&&p.jumpHeight>0?1:0;p.vJump=0;p.rigJumpStart=time;
       p.rigAction=null;p.rigUntil=0;p.dx=Number(options.dx)||0;p.dy=Number.isFinite(options.dy)?options.dy:-1;cam.x=p.x;cam.y=p.y;shake=0;
       paused=true;pausedRender=false;WC.updateHUD(true);draw();
-      return {game:wcTestSnapshot(),building:{...building},walkable:!collide(p.x,p.y,18)};
+      return {game:wcTestSnapshot(),building:building?{...building}:null,reference,
+        insideHull:stage<0?WC.spaceship.contains(p.x,p.y,18):null,walkable:!collide(p.x,p.y,18)};
     },
     routeSetup(i,part='sprint') {
       WC.switchHero(i);WC.training();WC.input.clear();
@@ -99,12 +157,16 @@ if (new URLSearchParams(location.search).has('verify')) {
     progress: i => WC.getProgress(i),
     setup(i, options = {}) {
       hub(); WC.switchHero(i); close();
+      // Combat fixtures use the real open practice lane, not the ship's new
+      // bulkheads. Performance/boss fixtures keep an actual chapter map.
+      if(options.mission||options.boss){stage=0;phase='verification';makeMap(false);}
+      else WC.movement.trainingRoute();
+      WC.reset();
       p.x = 0; p.y = 60; p.dx = 1; p.dy = 0; p.hp = hero().hp; p.energy = 100;
       p.attack = p.dash = p.inv = 0; p.flight = 0; p.jumpHeight = 0;
       p.moveX = p.moveY = 0; keys = {}; joy.x = joy.y = 0; attacking = guarding = false;
-      // Boss appearance and HUD read their chapter metadata. A boss fixture must
-      // use a real chapter even when its targets are disposable training actors.
-      if (options.mission || options.boss) { stage = 0; phase = 'verification'; }
+      // Boss appearance and HUD now have valid chapter metadata; boss targets
+      // remain disposable unless the caller explicitly requests mission XP.
       enemies = [45, 85, 130, 190].map((d, n) => ({
         x:d, y:60+(n%2)*12, hp:options.hp || 10000, max:options.hp || 10000,
         boss:!!options.boss, color:'#a0b6c7', face:-1, stun:0, hit:0, cool:100,

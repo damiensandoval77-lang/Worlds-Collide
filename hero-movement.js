@@ -2,12 +2,12 @@
 WC.movement = (() => {
   'use strict';
   const profiles = [
-    {name:'Faultline',speed:158,acceleration:5.5,braking:13,turn:4.2,visualTurn:14,airControl:4.5,jumpVelocity:205,dashSpeed:390,dashDuration:.20,guardSpeed:.43,jumpLabel:'LEAP',dashLabel:'SURGE',jumpDescription:'Hold Jump to charge. Release for a long ground leap and heavy landing.',signature:'Charged leap · heavy lifting'},
-    {name:'Daybreak',speed:192,acceleration:13,braking:20,turn:9,visualTurn:18,airControl:14,jumpVelocity:200,dashSpeed:440,dashDuration:.22,guardSpeed:.45,jumpLabel:'FLY',dashLabel:'DASH',jumpDescription:'Tap Jump to hop. Hold to lift off; press again to dive and land.',signature:'Sustained solar flight'},
-    {name:'Stormwright',speed:188,acceleration:12,braking:18,turn:8,visualTurn:18,airControl:8,jumpVelocity:210,dashSpeed:850,dashDuration:.39,guardSpeed:.45,jumpLabel:'JUMP',dashLabel:'BURST',jumpDescription:'Jump, then use Burst for the longest straight-line dash.',signature:'Lightning-line burst'},
-    {name:'Nightglass',speed:258,acceleration:38,braking:52,turn:38,visualTurn:42,airControl:16,jumpVelocity:215,dashSpeed:640,dashDuration:.13,guardSpeed:.43,jumpLabel:'HOP',dashLabel:'DODGE',jumpDescription:'Quick hop. Her short dodge and fast reversal keep her close to the fight.',signature:'Fastest ground movement'},
-    {name:'Silkshift',speed:226,acceleration:26,braking:36,turn:26,visualTurn:34,airControl:42,jumpVelocity:295,dashSpeed:540,dashDuration:.18,guardSpeed:.43,jumpLabel:'ZIP',dashLabel:'EVADE',jumpDescription:'Jump toward a marked ledge to zip up. In the air beside a wall, press again to kick away.',signature:'Ledge zip · wall kick'},
-    {name:'Aegis',speed:163,acceleration:15,braking:30,turn:12,visualTurn:20,airControl:7,jumpVelocity:178,dashSpeed:400,dashDuration:.16,guardSpeed:.83,jumpLabel:'HOP',dashLabel:'RUSH',jumpDescription:'Low hop. Hold Block while moving to advance behind the shield.',signature:'Shield advance · short rush'}
+    {name:'Faultline',speed:158,acceleration:5.5,braking:13,turn:4.2,visualTurn:14,airControl:4.5,jumpVelocity:205,jumpMaxVelocity:455,jumpChargeSeconds:.65,dashSpeed:390,dashDuration:.20,guardSpeed:.43,jumpLabel:'LEAP',dashLabel:'SURGE',jumpDescription:'Hold Leap to charge; release to launch. A longer hold makes a higher, longer leap and heavier landing.',signature:'Charged leap · heavy lifting'},
+    {name:'Daybreak',speed:192,acceleration:13,braking:20,turn:9,visualTurn:18,airControl:14,jumpVelocity:200,jumpMaxVelocity:200,jumpChargeSeconds:0,dashSpeed:440,dashDuration:.22,guardSpeed:.45,jumpLabel:'FLY',dashLabel:'DASH',jumpDescription:'Tap Jump to hop. Hold to lift off; press again to dive and land.',signature:'Sustained solar flight'},
+    {name:'Stormwright',speed:188,acceleration:12,braking:18,turn:8,visualTurn:18,airControl:8,jumpVelocity:210,jumpMaxVelocity:270,jumpChargeSeconds:.40,dashSpeed:850,dashDuration:.39,guardSpeed:.45,jumpLabel:'JUMP',dashLabel:'BURST',jumpDescription:'Tap for a hop; hold and release for a higher jump. Add Burst for the longest straight-line dash.',signature:'Lightning-line burst'},
+    {name:'Nightglass',speed:258,acceleration:38,braking:52,turn:38,visualTurn:42,airControl:16,jumpVelocity:215,jumpMaxVelocity:250,jumpChargeSeconds:.24,dashSpeed:640,dashDuration:.13,guardSpeed:.43,jumpLabel:'HOP',dashLabel:'DODGE',jumpDescription:'Tap for a quick hop; hold briefly and release for more height. Move freely while charging.',signature:'Fastest ground movement'},
+    {name:'Silkshift',speed:226,acceleration:26,braking:36,turn:26,visualTurn:34,airControl:42,jumpVelocity:295,jumpMaxVelocity:360,jumpChargeSeconds:.50,dashSpeed:540,dashDuration:.18,guardSpeed:.43,jumpLabel:'ZIP',dashLabel:'EVADE',jumpDescription:'Hold and release to jump higher. Toward a marked ledge, press to zip; airborne beside a wall, press to kick away.',signature:'Charged jump · ledge zip'},
+    {name:'Aegis',speed:163,acceleration:15,braking:30,turn:12,visualTurn:20,airControl:7,jumpVelocity:178,jumpMaxVelocity:210,jumpChargeSeconds:.35,dashSpeed:400,dashDuration:.16,guardSpeed:.83,jumpLabel:'HOP',dashLabel:'RUSH',jumpDescription:'Tap for a low hop; hold and release for modest extra height. Hold Block while moving to advance behind the shield.',signature:'Shield advance · short rush'}
   ];
   profiles.forEach((q,i)=>{heroes[i].speed=q.speed;q.dashDescription=['Short heavy surge.','Short directional dash, on the ground or in flight.','Long straight-line burst; choose direction before pressing.','Short dodge with immediate direction response.','Quick evade; use Jump near a marked ledge for a filament zip.','Short shield rush that hits nearby enemies.'][i];});
   const route = {
@@ -17,10 +17,10 @@ WC.movement = (() => {
     zipLedges:[{x:-240,y:-310,w:80,d:80,h:66,marked:true},{x:-100,y:-400,w:80,d:80,h:105,marked:true}],
     encounter:{x:140,y:-270},heavy:{x:280,y:-120},drones:3
   };
-  const state={hero:-1,world:null,held:false,pressedAt:0,charge:0,jumpBufferedUntil:0,lastGrounded:-100,
+  const state={hero:-1,world:null,held:false,pressedAt:0,charge:0,jumpMode:'none',bufferedJump:null,jumpBufferedUntil:0,lastGrounded:-100,
     dashX:0,dashY:-1,dashReady:0,leapUntil:0,leapX:0,leapY:0,leapSpeed:0,landingPower:0,
     zip:null,zipReady:0,wallKicked:false,diving:false,course:false,courseWorld:null,lastSafe:{x:0,y:60},
-    distance:0,lastX:0,lastY:0,lastLanding:null,lastSignature:null,flightHeld:false};
+    distance:0,lastX:0,lastY:0,lastLanding:null,lastJump:null,lastSignature:null,flightHeld:false};
   const profile=(i=save.hero)=>profiles[i]||profiles[0];
   const inside=(x,y,b,margin=0)=>x>b.x-margin&&x<b.x+b.w+margin&&y>b.y-margin&&y<b.y+b.d+margin;
   const activeCourse=()=>state.course&&state.courseWorld===buildings&&stage<0;
@@ -28,12 +28,14 @@ WC.movement = (() => {
     let x=joy.x+(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),y=joy.y+(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);
     const length=Math.hypot(x,y);if(length>1){x/=length;y/=length;}return {x,y,length:Math.min(1,length)};
   };
-  function clearHeld(){state.held=false;state.charge=0;state.jumpBufferedUntil=0;state.flightHeld=false;}
+  function clearHeld(){state.held=false;state.charge=0;state.jumpMode='none';state.bufferedJump=null;state.jumpBufferedUntil=0;state.flightHeld=false;}
+  function chargeFor(seconds){return Math.min(1,Math.max(0,seconds/Math.max(.001,profile().jumpChargeSeconds)));}
+  function chargedJump(seconds){const q=profile(),charge=chargeFor(seconds);return {velocity:q.jumpVelocity+(q.jumpMaxVelocity-q.jumpVelocity)*charge,charge};}
   function sync(){
     if(state.hero===save.hero&&state.world===buildings)return;
     state.hero=save.hero;state.world=buildings;clearHeld();state.zip=null;state.wallKicked=false;state.diving=false;
     state.leapUntil=0;state.landingPower=0;state.dashReady=0;state.zipReady=0;state.lastGrounded=-100;
-    state.lastX=p.x;state.lastY=p.y;state.lastSafe={x:p.x,y:p.y};state.distance=0;state.lastLanding=null;state.lastSignature=null;
+    state.lastX=p.x;state.lastY=p.y;state.lastSafe={x:p.x,y:p.y};state.distance=0;state.lastLanding=null;state.lastJump=null;state.lastSignature=null;
   }
   function floorAt(x=p.x,y=p.y,foot=p.jumpHeight||0){
     let floor=0;
@@ -62,7 +64,8 @@ WC.movement = (() => {
   function launch(velocity,charge=0){
     const input=rawInput(),length=Math.hypot(input.x,input.y);
     p.jumpHeight=Math.max(p.jumpHeight||0,floorAt())+.5;p.vJump=velocity;p.rigJumpStart=time;
-    state.wallKicked=false;state.jumpBufferedUntil=0;state.lastGrounded=-100;
+    state.wallKicked=false;state.jumpBufferedUntil=0;state.bufferedJump=null;state.lastGrounded=-100;
+    state.lastJump={hero:save.hero,time,velocity,charge};
     if(save.hero===0&&charge>.06){
       state.leapX=length>.01?input.x/length:p.dx;state.leapY=length>.01?input.y/length:p.dy;
       const d=Math.hypot(state.leapX,state.leapY)||1;state.leapX/=d;state.leapY/=d;
@@ -109,24 +112,30 @@ WC.movement = (() => {
   }
   function jumpPress(){
     sync();if(paused||cleared||p.hp<=0||state.held)return false;
-    state.held=true;state.pressedAt=time;state.charge=0;
-    if(save.hero===1&&p.flight){state.flightHeld=true;return dive();}
-    if(save.hero===4&&(startZip()||wallKick()))return true;
+    state.held=true;state.pressedAt=time;state.charge=0;state.bufferedJump=null;state.jumpMode='none';
+    if(save.hero===1&&p.flight){state.jumpMode='flight';state.flightHeld=true;return dive();}
+    if(save.hero===4&&(startZip()||wallKick())){state.jumpMode='traversal';return true;}
     if(grounded()||time-state.lastGrounded<.12){
-      if(save.hero===0){state.lastSignature='charging-leap';return true;}
-      return launch(profile().jumpVelocity);
+      if(save.hero===1){state.jumpMode='hop';return launch(profile().jumpVelocity);}
+      state.jumpMode='charge';if(save.hero===0)state.lastSignature='charging-leap';return true;
     }
-    state.jumpBufferedUntil=time+.16;return true;
+    state.jumpMode='buffer';state.jumpBufferedUntil=time+.16;return true;
   }
   function jumpRelease(cancelled=false){
     if(!state.held)return false;
-    const heldFor=time-state.pressedAt;state.held=false;state.flightHeld=false;
-    if(cancelled){state.charge=0;state.jumpBufferedUntil=0;return false;}
-    if(save.hero===0&&(grounded()||time-state.lastGrounded<.12)){
-      const charge=Math.min(1,Math.max(0,heldFor/.65));state.charge=0;
-      return launch(205+250*charge,charge);
+    const heldFor=time-state.pressedAt,mode=state.jumpMode;state.held=false;state.flightHeld=false;state.jumpMode='none';state.charge=0;
+    // Pausing/blur already clears the owned contact through WC.input.clear().
+    // A normal release must still work when verification has frozen the clock.
+    if(cancelled||cleared||p.hp<=0){clearHeld();return false;}
+    if(mode==='traversal'||mode==='flight'||mode==='hop'||mode==='expired')return true;
+    if(mode==='charge'||mode==='buffer'){
+      const jump=save.hero===1?{velocity:profile().jumpVelocity,charge:0}:chargedJump(heldFor);
+      if(grounded()||time-state.lastGrounded<.12)return launch(jump.velocity,jump.charge);
+      // Remember the release, not an indefinitely held button. A near-landing
+      // release gets one jump; holding through landing only arms a new charge.
+      state.bufferedJump=jump;state.jumpBufferedUntil=time+.16;return true;
     }
-    state.charge=0;return true;
+    return false;
   }
   function dive(){
     if(save.hero!==1||(!p.flight&&p.jumpHeight<=2))return false;
@@ -161,7 +170,7 @@ WC.movement = (() => {
   }
   function vertical(dt){
     sync();
-    if(state.held&&save.hero===0&&grounded())state.charge=Math.min(1,(time-state.pressedAt)/.65);
+    if(state.held&&save.hero!==1&&state.jumpMode==='charge')state.charge=chargeFor(time-state.pressedAt);
     if(state.held&&save.hero===1&&!state.flightHeld&&time-state.pressedAt>=.28&&p.energy>=15){
       p.flight=1;p.vJump=0;p.jumpHeight=Math.max(1,p.jumpHeight);state.flightHeld=true;state.lastSignature='sustained-flight';
     }
@@ -188,8 +197,14 @@ WC.movement = (() => {
       p.x=route.gapTakeoff.x;p.y=route.gapTakeoff.y;p.jumpHeight=p.vJump=0;p.moveX=p.moveY=0;state.leapUntil=0;
       state.landingPower=0;state.lastGrounded=time;say('GAP · Leap, fly, zip, or use the marked side path.',2);
     }
-    if(grounded()&&state.jumpBufferedUntil>time){state.jumpBufferedUntil=0;launch(profile().jumpVelocity);}
-    if(state.jumpBufferedUntil<=time)state.jumpBufferedUntil=0;
+    if(grounded()&&state.jumpBufferedUntil>time){
+      if(state.bufferedJump){const jump=state.bufferedJump;state.jumpMode='none';launch(jump.velocity,jump.charge);}
+      else if(state.held&&state.jumpMode==='buffer'){
+        state.jumpBufferedUntil=0;state.jumpMode='charge';state.pressedAt=time;state.charge=0;
+        if(save.hero===1){state.jumpMode='hop';launch(profile().jumpVelocity);}
+      }
+    }
+    if(state.jumpBufferedUntil&&state.jumpBufferedUntil<=time){state.jumpBufferedUntil=0;state.bufferedJump=null;if(state.jumpMode==='buffer')state.jumpMode='expired';}
   }
   function indoorFlight(){return p.flight&&buildings.some(b=>b.h>=50&&inside(p.x,p.y,b,78));}
   function update(dt){
@@ -206,7 +221,7 @@ WC.movement = (() => {
       if(p.flight)speed=indoor?185:284;
       if(guarding)speed*=q.guardSpeed;
       // Charging plants his feet; the stick still chooses the launch direction.
-      if(state.held&&save.hero===0&&grounded())speed*=.06;
+      if(state.held&&state.jumpMode==='charge'&&save.hero===0&&grounded())speed*=.06;
       const reverse=(p.moveX||0)*x+(p.moveY||0)*y<0;
       const rate=input.length<.001?q.braking:p.flight?(indoor?4:8):airborne?q.airControl:reverse?q.turn:q.acceleration;
       const ease=1-Math.exp(-dt*rate);p.moveX=(p.moveX||0)+(x-(p.moveX||0))*ease;p.moveY=(p.moveY||0)+(y-(p.moveY||0))*ease;
@@ -295,16 +310,16 @@ WC.movement = (() => {
   }
   function routeSnapshot(){return JSON.parse(JSON.stringify({active:activeCourse(),...route}));}
   function snapshot(){
-    return {profile:{...profile()},held:state.held,charge:state.charge,grounded:grounded(),floor:floorAt(),jumpBuffered:state.jumpBufferedUntil>time,
+    return {profile:{...profile()},held:state.held,charging:state.held&&state.jumpMode==='charge',charge:state.charge,grounded:grounded(),floor:floorAt(),jumpBuffered:state.jumpBufferedUntil>time,
       jumping:(p.jumpHeight||0)>floorAt()+1,flight:!!p.flight,indoorFlight:!!indoorFlight(),z:p.jumpHeight||0,verticalSpeed:p.vJump||0,
       dashDirection:[state.dashX,state.dashY],zip:!!state.zip,zipTarget:zipTarget(),distance:state.distance,
-      lastLanding:state.lastLanding,lastSignature:state.lastSignature,course:activeCourse(),
-      jumpLabel:save.hero===1&&p.flight?'LAND':save.hero===0&&state.held?'RELEASE':save.hero===4&&zipTarget()?'ZIP':save.hero===4?'JUMP':profile().jumpLabel};
+      lastLanding:state.lastLanding,lastJump:state.lastJump,lastSignature:state.lastSignature,course:activeCourse(),
+      jumpLabel:save.hero===1&&p.flight?'LAND':state.held&&state.jumpMode==='charge'?'RELEASE':save.hero===4&&zipTarget()?'ZIP':save.hero===4?'JUMP':profile().jumpLabel};
   }
   const api={profiles,profile,jumpPress,jumpRelease,clearHeld,snapshot,update,vertical,camera,trainingRoute,routeSnapshot,isTraining:activeCourse,drawRoute,drawLedges,drawLabels,dive,grounded,floorAt,clearPathAt};
   if(new URLSearchParams(location.search).has('verify'))api.placeForVerification=function(point){
     clearHeld();state.zip=null;state.zipReady=state.dashReady=0;state.leapUntil=0;state.landingPower=0;state.diving=false;state.wallKicked=false;
-    state.lastLanding=null;state.lastSignature=null;
+    state.lastLanding=null;state.lastJump=null;state.lastSignature=null;
     p.x=point.x;p.y=point.y;p.jumpHeight=point.z||0;p.vJump=0;p.flight=0;p.dash=p.attack=0;p.moveX=p.moveY=0;
     p.dx=point.dx??0;p.dy=point.dy??-1;state.lastGrounded=time;state.lastSafe={x:p.x,y:p.y};state.distance=0;
     cam.x=p.x;cam.y=p.y;pausedRender=false;return snapshot();

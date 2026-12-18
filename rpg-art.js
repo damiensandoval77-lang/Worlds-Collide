@@ -4,10 +4,12 @@ WC.art = (() => {
   const entries = Object.create(null), loads = Object.create(null);
   function assign(kit, item, slot, category, fallback) {
     const token = 'art:' + kit.id + ':' + slot;
+    // Fault Rupture reuses the existing fractured-stone emblem, not the old leap boot.
+    const artSlot=kit.id==='faultline'&&category==='active'&&slot===3?12:slot;
     entries[token] = {
       hero: kit.id, slot, category, name: item.name,
       fallback: item.icon || fallback || 'diamond',
-      column: slot % 4, row: Math.floor(slot / 4),
+      column: artSlot % 4, row: Math.floor(artSlot / 4), sourceSlot:artSlot,
       url: files[kit.id].url
     };
     item.icon = token;

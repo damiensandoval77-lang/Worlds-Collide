@@ -28,7 +28,8 @@ module.exports=async function verifySkillArt({page,context,browser,url,kits,pref
    const style=await icon.locator('.wc-art-paint').evaluate(el=>({opacity:getComputedStyle(el).opacity,image:getComputedStyle(el).backgroundImage,position:getComputedStyle(el).backgroundPosition,size:getComputedStyle(el).backgroundSize,rect:{width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}}));
    assert.equal(style.opacity,'1','Loaded generated artwork is visible');
    const [x,y]=style.position.split(' ').map(parseFloat);
-   assert(Math.abs(x-(slot%4)*100/3)<.001&&Math.abs(y-Math.floor(slot/4)*100/3)<.001,'Correct sprite cell for '+token);
+   const sourceSlot=hero==='faultline'&&slot===3?12:slot;
+   assert(Math.abs(x-(sourceSlot%4)*100/3)<.001&&Math.abs(y-Math.floor(sourceSlot/4)*100/3)<.001,'Correct sprite cell for '+token);
    assert.equal(style.size,'400% 400%','Uniform four-by-four atlas scale');
    assert(style.image.includes(hero+'.png'),'Correct hero texture');
    assert(style.rect.width>=24&&style.rect.height>=24,'Artwork remains readable at its intended size');

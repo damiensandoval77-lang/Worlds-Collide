@@ -52,10 +52,10 @@ trimmed = {key:rig[key] for key in ['parents','bones']}
 trimmed['models'] = [{key:model[key] for key in ['name','pos','local','anim']} for model in rig['models']]
 rig_text = json.dumps(trimmed, separators=(',', ':'), ensure_ascii=False)
 source = source[:match.start(2)] + rig_text + source[match.end(2):]
-replace_once("dataset.gameVersion='0.21-skill-art'", "dataset.gameVersion='0.23-hero-identity'")
+replace_once("dataset.gameVersion='0.21-skill-art'", "dataset.gameVersion='0.24-zenith-starship'")
 path.write_text(source)
 build = json.loads(Path('_site/build.json').read_text())
-build.update(version='0.23-hero-identity',sha256=hashlib.sha256(source.encode()).hexdigest())
+build.update(version='0.24-zenith-starship',sha256=hashlib.sha256(source.encode()).hexdigest())
 build['gameFeel'] = {'frameTarget':60,'rigDataBefore':len(match.group(2).encode()),'rigDataAfter':len(rig_text.encode()),'sameCharacterGeometry':True}
 Path('_site/build.json').write_text(json.dumps(build))
 print(f'Integrated game-feel pass; removed {build["gameFeel"]["rigDataBefore"]-build["gameFeel"]["rigDataAfter"]:,} unused character-data bytes')

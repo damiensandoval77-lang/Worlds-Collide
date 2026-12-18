@@ -24,7 +24,7 @@ Labels, ability descriptions, cooldowns, rank badges and lock states remain read
 | 0 | basic | Tectonic Chain |
 | 1 | active | Seismic Wave |
 | 2 | active | Stoneguard |
-| 3 | active | Fault Step |
+| 3 | active | Fault Rupture (uses the existing cell 12 fracture emblem) |
 | 4 | ultimate | Worldbreaker |
 | 5 | passive | Bedrock |
 | 6 | traversal | Titan Leap |
@@ -33,7 +33,7 @@ Labels, ability descriptions, cooldowns, rank badges and lock states remain read
 | 9 | upgrade | Tectonic Reach |
 | 10 | upgrade | Granite Skin |
 | 11 | upgrade | Deep Reserves |
-| 12 | upgrade | Fault Rupture |
+| 12 | upgrade | Rupture Force |
 | 13 | upgrade | World Shaper |
 | 14 | dodge | Dodge |
 | 15 | jump | Jump |
