@@ -1,7 +1,7 @@
 /* Connected Zenith rooms, actual input through a doorway, and intact hub state. */
 const assert=require('node:assert/strict'),fs=require('node:fs');
 module.exports=async function verifySpaceship({browser,url,prefix='local',report,pass}){
- const evidence={routes:[],walks:[],boundaries:[],stations:[],gates:[],screens:[]};
+ const evidence={routes:[],walks:[],boundaries:[],bulkheads:[],stations:[],gates:[],screens:[]};
  for(const mode of ['keyboard','touch']){
   const context=await browser.newContext({viewport:mode==='touch'?{width:844,height:390}:{width:1100,height:650},deviceScaleFactor:1,isMobile:mode==='touch',hasTouch:mode==='touch',serviceWorkers:'block'});
   const page=await context.newPage(),errors=[],keys=new Set(),contacts=new Map();
@@ -124,6 +124,44 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
     if(hero===0)await screenshot('armory');
    }
    pass('All six heroes reach all 22 spaceship destinations on the ground and walk through the armory doorway with '+mode+' controls',{destinations:22,heroes:6});
+
+   // The painted side wall is 111 units high. Ordinary flight must use its
+   // doorway; a charged leap can cross only after its feet clear the actual top.
+   // Placement stages the approach; movement/flight/charge use trusted input.
+   await setup(1,{x:100,y:20,dx:1,dy:0});
+   await down('jump');await page.waitForFunction(()=>__wcRPG.input().movement.held,{},{timeout:5000});
+   await step(.8);await up('jump');const hovering=await step(.6);
+   assert(hovering.player.flight&&hovering.player.jumpHeight>60&&hovering.player.jumpHeight<72,'Daybreak reaches ordinary sustained flight before the solid-wall check');
+   await move(1,0);await page.waitForFunction(()=>{const i=__wcRPG.input();return i.keys.d||i.joy.x>.5;},{},{timeout:5000});
+   const blocked=await page.evaluate(()=>{
+    let s=__wcRPG.snapshot(),maxX=s.player.x,maxHeight=s.player.jumpHeight;
+    for(let n=0;n<84;n++){s=__wcRPG.advance(1/60);maxX=Math.max(maxX,s.player.x);maxHeight=Math.max(maxHeight,s.player.jumpHeight);}
+    return {maxX,maxHeight,game:s};
+   });
+   assert(blocked.maxX>120,'The real flight input advances to the solid bulkhead');
+   assert(blocked.maxX<=129.05,'Daybreak cannot fly through a side bulkhead below its visible 111-unit top');
+   assert(blocked.maxHeight<78,'The wall check did not gain height by entering a hidden 60-unit collision surface');
+   await move(0,0);await step(.3);await walkAxis(-170,'y');await walkAxis(245,'x');
+   const throughDoor=await state();
+   assert(throughDoor.player.flight&&throughDoor.player.x>225&&Math.abs(throughDoor.player.y+170)<13,'The same flight enters the open holodeck doorway with real controls');
+   await setup(0,{x:80,y:20,dx:1,dy:0});
+   const leapProfile=(await state()).movement.profile;
+   await down('jump');await page.waitForFunction(()=>__wcRPG.input().movement.held,{},{timeout:5000});
+   await step(leapProfile.jumpChargeSeconds);await up('jump');await move(1,0);
+   const cleared=await page.evaluate(()=>{
+    let s=__wcRPG.snapshot(),crossing=null,maxHeight=s.player.jumpHeight;
+    for(let n=0;n<85;n++){s=__wcRPG.advance(1/60);maxHeight=Math.max(maxHeight,s.player.jumpHeight);if(!crossing&&s.player.x>177)crossing={x:s.player.x,y:s.player.y,z:s.player.jumpHeight};}
+    return {crossing,maxHeight,game:s};
+   });
+   assert(cleared.crossing&&cleared.crossing.z>=109,'Faultline clears the visible side-wall top before crossing its full collision footprint');
+   assert(cleared.maxHeight>111,'The charged leap genuinely rises over the solid bulkhead');
+   await setup(0,{x:153,y:20,z:145,dx:1,dy:0});const wallLanding=await step(1);
+   assert(Math.abs(wallLanding.player.jumpHeight-111)<.05,'Natural gravity lands on the visible 111-unit wall top');
+   await setup(0,{x:-460,y:-162,z:90,dx:1,dy:0});const rackLanding=await step(.8);
+   assert(Math.abs(rackLanding.player.jumpHeight-66)<.05,'Natural gravity lands on the raised 66-unit armory rack top');
+   const wallEvidence={mode,flight:{maxX:blocked.maxX,maxHeight:blocked.maxHeight},door:{x:throughDoor.player.x,y:throughDoor.player.y,z:throughDoor.player.jumpHeight},leap:{crossing:cleared.crossing,maxHeight:cleared.maxHeight},wallLanding:wallLanding.player.jumpHeight,rackLanding:rackLanding.player.jumpHeight};
+   evidence.bulkheads.push(wallEvidence);
+   pass('Solid ship walls match their visible height: ordinary flight uses a doorway and charged Leap clears the actual top with '+mode+' controls',wallEvidence);
 
    await setup(0);const preserved=(await ship()).storage;
    const path=id=>{const result=routes[0].paths.find(a=>a.id===id);assert(result,'Ground route '+id);return result;};

@@ -5,8 +5,8 @@ function wcDrawShipSky(){
   quad([-1800,-1000,-1450],[1800,-1000,-1450],[1800,800,-1450],[-1800,800,-1450],'#ffffff',2);
 }
 const wcArtDirection=(()=>{
-  const ship=G.getUniformLocation(pr,'uShipArt'),heroLight=G.getUniformLocation(pr,'uHeroArt'),vista=G.getUniformLocation(pr,'uShipVista');
-  if(ship===null||heroLight===null||vista===null)throw Error('Art-direction shader integration is incomplete');
+  const ship=G.getUniformLocation(pr,'uShipArt'),heroLight=G.getUniformLocation(pr,'uHeroArt'),vista=G.getUniformLocation(pr,'uShipVista'),section=G.getUniformLocation(pr,'uShipSectionCutaway');
+  if(ship===null||heroLight===null||vista===null||section===null)throw Error('Art-direction shader integration is incomplete');
   const texture=G.createTexture();
   G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,texture);
   G.texImage2D(G.TEXTURE_2D,0,G.RGBA,1,1,0,G.RGBA,G.UNSIGNED_BYTE,new Uint8Array([8,14,31,255]));
@@ -32,12 +32,20 @@ const wcArtDirection=(()=>{
   const priorTheme=theme;
   theme=function(){const t=priorTheme();return wcShipInterior()?{...t,fog:'#080f1b',sun:[1.05,1.02,.98]}:t;};
   const priorDraw=draw;
+  let lastInterior=null;
   draw=function(){
     const interior=wcShipInterior();
     G.useProgram(pr);G.uniform1f(ship,interior?1:0);G.uniform1f(heroLight,0);
     G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,texture);G.uniform1i(vista,0);
-    document.documentElement.dataset.shipInterior=interior?'true':'false';
+    if(interior!==lastInterior){document.documentElement.dataset.shipInterior=interior?'true':'false';lastInterior=interior;}
     return priorDraw();
+  };
+  const priorBuffer=drawBuffer;
+  drawBuffer=function(buffer,count,values){
+    if(buffer!==sb)return priorBuffer(buffer,count,values);
+    const rect=wcShipInterior()?WC.spaceship.foregroundCutaway(eye):null;
+    G.uniform4f(section,...(rect||[0,0,0,0]));
+    try{return priorBuffer(buffer,count,values);}finally{G.uniform4f(section,0,0,0,0);}
   };
   const priorHero=rigDrawHero;
   rigDrawHero=function(...args){

@@ -44,13 +44,14 @@ WC.spaceship=(()=>{
   if(x>160)return y<-350?rooms[5]:y>130?rooms[7]:rooms[4];
   return rooms[1];
  }
+ const bulkheadHeight=(w,d)=>w>d?78:111;
  const priorLayout=stationLayout,priorStationMesh=stationMesh,priorCollide=collide,priorMove=move,priorDistrict=districtAt;
  stationLayout=function(){
   area=980;buildings=[];shipWorld=buildings;props=[];collected=[];
   for(const a of hubSites)Object.assign(a,sites[a.id]);
   stationPlan.bounds=980;stationPlan.spawn={x:0,y:60};stationPlan.gates=gates.map(a=>a.slice());
   portals=gates.map(([x,y],i)=>({x,y,i}));
-  function wall(x,y,w,d,h=60,tag='bulkhead'){buildings.push({x,y,w,d,h,c:.2,lit:0,stationWall:true,shipPart:tag});}
+  function wall(x,y,w,d,h=60,tag='bulkhead'){buildings.push({x,y,w,d,h:tag==='bulkhead'?bulkheadHeight(w,d):h,c:.2,lit:0,stationWall:true,shipPart:tag});}
   // The center spine stays open from bridge to hangar; every doorway is wider than two heroes.
   for(const s of[-1,1]){
    const x=s<0?-160:146;
@@ -62,7 +63,7 @@ WC.spaceship=(()=>{
   }
   // Small, purposeful furniture. It never occupies an entrance or the center route.
   wall(-400,-660,48,90,17,'berth');wall(-255,-660,48,90,17,'berth');
-  wall(-482,-220,42,118,52,'weapon-rack');wall(-470,250,48,94,20,'medical-bed');
+  wall(-482,-220,42,118,66,'weapon-rack');wall(-470,250,48,94,20,'medical-bed');
   wall(345,295,60,60,92,'reactor');wall(370,438,80,110,34,'shuttle');wall(-450,438,80,110,34,'shuttle');
   // Consoles occupy real space; each action remains usable from a clear approach within 85 units.
   wall(-382,-148,64,36,42,'console');wall(-379,268,58,80,18,'console');wall(-37,-732,74,44,10,'console');wall(300,-559,60,38,29,'console');
@@ -84,6 +85,26 @@ WC.spaceship=(()=>{
  districtAt=function(x,y){return active()?roomAt(x,y).name:priorDistrict(x,y);};
  const priorClearPath=WC.movement.clearPathAt;
  if(priorClearPath)WC.movement.clearPathAt=function(x,y,foot,r=17){return (!active()||contains(x,y,r))&&priorClearPath(x,y,foot,r);};
+ // A near-camera transverse wall can fill the lower view even when the hero
+ // itself is inside the small visibility aperture. Select one real wall section
+ // for a deliberate low cutaway; the cached world geometry never rebuilds.
+ function foregroundCutaway(viewEye){
+  if(!active()||!viewEye||![viewEye[0],viewEye[1],viewEye[2]].every(Number.isFinite))return null;
+  const dz=viewEye[2]-p.y;if(dz<=1)return null;
+  const foot=p.jumpHeight||0,candidates=[];
+  for(const b of buildings){
+   if(b.shipPart!=='bulkhead'||b.w<=b.d||b.h<=12)continue;
+   const z=b.y+b.d/2,t=(z-p.y)/dz;if(t<=.08||t>=.94)continue;
+   const sightX=p.x+(viewEye[0]-p.x)*t;
+   if(sightX<b.x-3||sightX>b.x+b.w+3)continue;
+   // Include the navigation ground immediately below the hero's feet, not only
+   // a ray to its torso. A wall well below that view remains fully assembled.
+   const groundRay=foot+(viewEye[1]-foot)*t;if(b.h<groundRay-24)continue;
+   candidates.push({b,distance:z-p.y});
+  }
+  candidates.sort((a,b)=>a.distance-b.distance);const b=candidates[0]?.b;
+  return b?[b.x-4,b.y-4,b.x+b.w+4,b.y+b.d+4]:null;
+ }
  // Convex clipping keeps decorative floor panels inside the actual ship footprint.
  function clipped(poly){
   let output=poly;
@@ -154,8 +175,9 @@ WC.spaceship=(()=>{
   box(x,39+lift,z+7,3,5,1,'#dca95a',.12,ang);
  }
  function bulkhead(b){
+  const firstVertex=verts.length;
   const across=b.w>b.d,x=b.x+b.w/2,z=b.y+b.d/2,length=across?b.w:b.d;
-  const tall=across?78:111;
+  const tall=b.h;
   bevelBox(x,0,z,b.w,tall,b.d,'#263540',5);
   // Long modular panel banks; repeated tiny mesh detail is deliberately avoided.
   const count=Math.max(1,Math.round(length/72)),span=length/count;
@@ -170,6 +192,12 @@ WC.spaceship=(()=>{
    }
   }
   box(x,7,z,b.w+1.5,7,b.d+1.5,'#111e29');box(x,tall-8,z,b.w+2,5,b.d+2,'#d4d6cb');
+  // This shallow cap is hidden inside the complete wall; once the upper section
+  // is cut away it leaves a clean, designed cross-section instead of a hole.
+  box(x,10.5,z,b.w+3,1,b.d+3,'#697b7d');
+  // A negative glow tag identifies wall fragments without adding vertex data.
+  // The shader decodes the original emissive value and never clips nearby props.
+  for(let at=firstVertex+9;at<verts.length;at+=10)verts[at]=-2-verts[at];
  }
  function floorGrate(x,z,w,d){
   surface(outline(x,z,w,d,4),1.46,'#14202a');border(outline(x,z,w,d,4),1.5,.65,'#6c7475');
@@ -321,6 +349,6 @@ WC.spaceship=(()=>{
  gateMesh=function(g){if(!active())return priorGate(g);const open=g.i<save.unlocked,c=open?missions[g.i].color:'#4d5968';box(g.x,48.4,g.y+10.4,61,4,1,c,open?.65:.08);for(const s of[-1,1])box(g.x+s*39,10,g.y+11.2,2,26,1,c,open?.45:.04);if(open){strip([g.x-25,g.y+25],[g.x+25,g.y+25],1.2,c,2,.45);}};
  const priorProp=propMesh;
  propMesh=function(a){if(!active()||!a.shipCargo)return priorProp(a);if(a.hp<=0)return;bevelBox(a.x,0,a.y,46,24,30,'#596475',6);for(const s of[-1,1])box(a.x+s*15,1,a.y,3,25,31,'#c89862');};
- const api={active,contains,roomAt,cameraPoints:()=>JSON.parse(JSON.stringify(cameraViews)),snapshot:()=>({active:active(),hull:hull.map(a=>a.slice()),bounds:980,spawn:{...stationPlan.spawn},rooms:rooms.map(a=>({...a,bounds:{x:a.cx-a.w/2,y:a.cy-a.d/2,w:a.w,d:a.d},waypoints:a.waypoints.map(p=>p.slice())})),doors:doors.map(a=>({...a})),stations:hubSites.map(a=>({...a})),portals:portals.map(a=>({...a})),routeWaypoints:[[0,60],[0,-180],[0,-490],[0,-660],[-230,-170],[-280,-130],[-310,-350],[-310,-560],[230,-170],[350,-130],[310,-350],[330,-595],[0,270],[-230,270],[-280,300],[230,270],[280,340],[0,475],[0,630],[0,755]]})};
+ const api={active,contains,roomAt,foregroundCutaway,cameraPoints:()=>JSON.parse(JSON.stringify(cameraViews)),snapshot:()=>({active:active(),hull:hull.map(a=>a.slice()),bounds:980,spawn:{...stationPlan.spawn},rooms:rooms.map(a=>({...a,bounds:{x:a.cx-a.w/2,y:a.cy-a.d/2,w:a.w,d:a.d},waypoints:a.waypoints.map(p=>p.slice())})),doors:doors.map(a=>({...a})),stations:hubSites.map(a=>({...a})),portals:portals.map(a=>({...a})),routeWaypoints:[[0,60],[0,-180],[0,-490],[0,-660],[-230,-170],[-280,-130],[-310,-350],[-310,-560],[230,-170],[350,-130],[310,-350],[330,-595],[0,270],[-230,270],[-280,300],[230,270],[280,340],[0,475],[0,630],[0,755]]})};
  return api;
 })();
