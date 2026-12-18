@@ -1,0 +1,62 @@
+// Available only in explicitly requested verification sessions. Normal play has no test API.
+if (new URLSearchParams(location.search).has('verify')) {
+  const wcTestSnapshot = () => ({
+    version: document.documentElement.dataset.gameVersion,
+    hero: save.hero, name: hero().name, paused, stage, phase, time,
+    player: JSON.parse(JSON.stringify(p, (k, v) => k === 'carry' ? null : v)),
+    enemies: enemies.map(e => ({...e})),
+    state: WC.getState(), progress: WC.getProgress(save.hero),
+    statuses: [0, 1, 2].map(slot => WC.skillStatus(slot)),
+    campaign: {...save}, effects: {rings:rings.length, beams:beams.length, particles:particles.length},
+    gameError: document.documentElement.dataset.rigGlError || null
+  });
+  function wcTestRun(fn) {
+    paused = false;
+    try { return fn(); } finally { paused = true; pausedRender = false; }
+  }
+  window.__wcRPG = {
+    snapshot: wcTestSnapshot,
+    kits: () => JSON.parse(JSON.stringify(WC.kits)),
+    progress: i => WC.getProgress(i),
+    setup(i, options = {}) {
+      hub(); WC.switchHero(i); close();
+      p.x = 0; p.y = 60; p.dx = 1; p.dy = 0; p.hp = hero().hp; p.energy = 100;
+      p.attack = p.dash = p.inv = 0; p.flight = 0; p.jumpHeight = 0;
+      p.moveX = p.moveY = 0; keys = {}; joy.x = joy.y = 0; attacking = guarding = false;
+      if (options.mission) { stage = 0; phase = 'verification'; }
+      enemies = [45, 85, 130, 190].map((d, n) => ({
+        x:d, y:60+(n%2)*12, hp:options.hp || 10000, max:options.hp || 10000,
+        boss:!!options.boss, color:'#a0b6c7', face:-1, stun:0, hit:0, cool:100,
+        step:0, wind:0, kind:'melee', attackCount:0, charge:0, tx:d, ty:60,
+        training:!options.mission
+      }));
+      if (options.wall) buildings.push({x:15,y:0,w:14,d:160,h:65,c:0,lit:0});
+      cam.x=p.x;cam.y=p.y; paused=true; pausedRender=false;
+      return wcTestSnapshot();
+    },
+    action(kind, slot=0) {
+      return wcTestRun(() => {
+        let result;
+        if(kind === 'skill') result=WC.cast(slot);
+        else if(kind === 'ultimate') result=WC.ultimate();
+        else if(kind === 'attack') result=attack();
+        else if(kind === 'dash') result=dash();
+        else if(kind === 'jump') result=jump();
+        else throw Error('Unknown verification action');
+        return {result, snapshot:wcTestSnapshot()};
+      });
+    },
+    advance(seconds) {
+      return wcTestRun(() => {for(let t=0;t<seconds;t+=.05) update(Math.min(.05,seconds-t));return wcTestSnapshot();});
+    },
+    hit(amount=20) {return wcTestRun(()=>{p.inv=0;p.jumpHeight=0;damagePlayer(amount,.2);return wcTestSnapshot();});},
+    defeatOne() {return wcTestRun(()=>{const e=enemies.find(e=>e.hp>0);if(e)hurt(e,e.hp+1,0);return wcTestSnapshot();});},
+    switch(i) {WC.switchHero(i);return wcTestSnapshot();},
+    unlock(i,id) {return WC.unlock(i,id);},
+    respec(i) {return WC.respec(i);},
+    equip(i,slot,id) {return WC.equip(i,slot,id);},
+    resume() {close();},
+    training() {WC.training();},
+    render() {draw();return wcTestSnapshot();}
+  };
+}
