@@ -4,6 +4,10 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.25.1 — clear foreground architecture
+
+The ship camera now lowers an obstructing structural section as a whole, including corridor frames as well as bulkheads. A focused rendered route preview covers the concourse at multiple positions on keyboard and landscape touch sizes, alongside the normal full deployment checks. Collision, controls, save keys and progression remain compatible.
+
 ## Version 0.25 — reference-led ship and character art
 
 Zenith now uses thick chamfered ivory bulkheads, recessed wall panels, overhead side housings and dark inset deck grates. Bridge consoles and chairs, warm lounge seating, sleeping pods, medical scanning equipment, workbenches and a few background crew give the rooms scale and an identifiable purpose. The existing central route and station actions remain intact. Small furniture collision footprints keep the new equipment grounded while preserving all 22 checked destinations.

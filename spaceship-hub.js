@@ -27,6 +27,7 @@ WC.spaceship=(()=>{
   {id:'starboard-corridor',x:310,y:130,width:120,axis:'x',from:'holodeck',to:'engineering',color:'#e0a362'},
   {id:'hangar',x:0,y:460,width:300,axis:'x',from:'concourse',to:'hangar',color:'#d3ae79'}
  ];
+ const corridorFrames=[-430,20,390].map(y=>({id:'corridor-'+y,x:0,y,width:284,axis:'x',color:'#d5b573'}));
  const sites={east:{name:'Armory · Heroes',x:-350,y:-130},west:{name:'Holodeck · Training',x:350,y:-130},south:{name:'Medical Bay',x:-350,y:300},north:{name:'Bridge · Command',x:0,y:-710},observatory:{name:'Observation Lounge',x:330,y:-540}};
  const gates=[[-285,590],[-95,590],[95,590],[285,590],[-220,735],[-75,735],[75,735],[220,735]];
  const cameraViews={briefing:{x:0,y:-760,dx:0,dy:1},boundary:{x:0,y:755,dx:0,dy:1},spawn:{x:0,y:60,dx:0,dy:-1},armory:{x:-290,y:-100,dx:0,dy:-1},holodeck:{x:290,y:-80,dx:0,dy:-1},engineering:{x:270,y:350,dx:1,dy:0},hangar:{x:0,y:540,dx:0,dy:1}};
@@ -85,25 +86,35 @@ WC.spaceship=(()=>{
  districtAt=function(x,y){return active()?roomAt(x,y).name:priorDistrict(x,y);};
  const priorClearPath=WC.movement.clearPathAt;
  if(priorClearPath)WC.movement.clearPathAt=function(x,y,foot,r=17){return (!active()||contains(x,y,r))&&priorClearPath(x,y,foot,r);};
- // A near-camera transverse wall can fill the lower view even when the hero
- // itself is inside the small visibility aperture. Select one real wall section
- // for a deliberate low cutaway; the cached world geometry never rebuilds.
+ // Cross-walls and overhead frames are one structural language. A section
+ // behind the hero can fill the lower view even when the little hero aperture
+ // is clear. Select real structure slabs; the world mesh remains cached.
  function foregroundCutaway(viewEye){
   if(!active()||!viewEye||![viewEye[0],viewEye[1],viewEye[2]].every(Number.isFinite))return null;
   const dz=viewEye[2]-p.y;if(dz<=1)return null;
   const foot=p.jumpHeight||0,candidates=[];
-  for(const b of buildings){
-   if(b.shipPart!=='bulkhead'||b.w<=b.d||b.h<=12)continue;
-   const z=b.y+b.d/2,t=(z-p.y)/dz;if(t<=.08||t>=.94)continue;
-   const sightX=p.x+(viewEye[0]-p.x)*t;
-   if(sightX<b.x-3||sightX>b.x+b.w+3)continue;
-   // Include the navigation ground immediately below the hero's feet, not only
-   // a ray to its torso. A wall well below that view remains fully assembled.
-   const groundRay=foot+(viewEye[1]-foot)*t;if(b.h<groundRay-24)continue;
-   candidates.push({b,distance:z-p.y});
+  const sections=buildings.filter(b=>b.shipPart==='bulkhead').map(b=>({xmin:b.x-4,zmin:b.y-4,xmax:b.x+b.w+4,zmax:b.y+b.d+4,height:b.h}));
+  for(const frame of [...doors,...corridorFrames]){const half=frame.width/2+13;sections.push(frame.axis==='x'?{xmin:frame.x-half,zmin:frame.y-17,xmax:frame.x+half,zmax:frame.y+17,height:123.5}:{xmin:frame.x-17,zmin:frame.y-half,xmax:frame.x+17,zmax:frame.y+half,height:123.5});}
+  for(const section of sections){
+   // Intersect the actual horizontal camera segment with both slab axes.
+   // Lateral follow-camera lag can cross a long side wall off its midpoint.
+   // This also handles the camera being partly inside a thick door header.
+   let near=2/dz,far=1-2/dz;
+   for(const [origin,delta,low,high] of [[p.x,viewEye[0]-p.x,section.xmin,section.xmax],[p.y,dz,section.zmin,section.zmax]]){
+    if(Math.abs(delta)<.00001){if(origin<low||origin>high){far=-1;break;}}
+    else{let a=(low-origin)/delta,b=(high-origin)/delta;if(a>b){const swap=a;a=b;b=swap;}near=Math.max(near,a);far=Math.min(far,b);}
+   }
+   if(far<=near)continue;const t=(near+far)/2;
+   const groundRay=foot+(viewEye[1]-foot)*t;if(section.height<groundRay-24)continue;
+   candidates.push(section);
   }
-  candidates.sort((a,b)=>a.distance-b.distance);const b=candidates[0]?.b;
-  return b?[b.x-4,b.y-4,b.x+b.w+4,b.y+b.d+4]:null;
+  if(!candidates.length)return null;
+  // The bridge has two consecutive frames within the follow-camera distance.
+  // Both can intersect the view at once; their bounded rear assembly must clear
+  // together. Only tagged structure within this rectangle is affected, so
+  // furnishings stay fully drawn. Clamp the rear cut to the hero plane so a
+  // long side wall or combined bounds cannot erase structure ahead of the hero.
+  return [Math.min(...candidates.map(s=>s.xmin)),Math.max(p.y+2,Math.min(...candidates.map(s=>s.zmin))),Math.max(...candidates.map(s=>s.xmax)),Math.max(...candidates.map(s=>s.zmax))];
  }
  // Convex clipping keeps decorative floor panels inside the actual ship footprint.
  function clipped(poly){
@@ -131,6 +142,7 @@ WC.spaceship=(()=>{
  // Thick chamfered frames borrow the readable modular language of LEGO ship corridors.
  // The center opening is preserved; this replaces the previous thin playground-like pipes.
  function arch(door){
+  const firstVertex=verts.length;
   const P=(t,h,d=0)=>door.axis==='x'?[door.x+t,h,door.y+d]:[door.x+d,h,door.y+t];
   function beam(a,b,width,depth,col,glow=0){
    const len=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/len*width/2,(b[0]-a[0])/len*width/2];
@@ -147,6 +159,10 @@ WC.spaceship=(()=>{
   beam([-W+32,112],[W-32,112],4,31,'#f2d49d',.38);
   const a=door.axis==='x'?[door.x-W+12,door.y]:[door.x,door.y-W+12],b=door.axis==='x'?[door.x+W-12,door.y]:[door.x,door.y+W-12];
   strip(a,b,8,'#111c26',1.5,0);strip(a,b,2,door.color,1.8,.25);
+  for(const side of[-1,1]){const q=P(side*W,10.5);box(q[0],q[1],q[2],door.axis==='x'?24:34,1,door.axis==='x'?34:24,'#697b7d');}
+  // Same marker as solid bulkheads: the existing static-only section shader
+  // can remove the complete rear frame instead of punching an ellipse into it.
+  for(let at=firstVertex+9;at<verts.length;at+=10)verts[at]=-2-verts[at];
  }
  function screen(x,y,z,w,h,c='#64bed0',ang=0){
   // Recessed screens have dark glass, short status bars and unmistakable warm/cool controls.
@@ -305,7 +321,7 @@ WC.spaceship=(()=>{
    bevelBox(side*126,121,-8,50,16,880,'#485760',8);box(side*112,120,-8,8,2,862,'#e3d6af',.28);
    for(const z of[-355,-130,95,320]){box(side*132,104,z,29,17,18,'#8f9d99');box(side*111,110,z,4,6,10,'#75bdcc',.3);}
   }
-  for(const z of[-430,20,390])arch({x:0,y:z,width:284,axis:'x',color:'#d5b573'});
+  for(const frame of corridorFrames)arch(frame);
   for(const a of hubSites)stationConsole(a);
   // Bridge: staffed console banks give the panoramic room a command-deck focal point.
   for(const x of[-178,178]){bridgeBank(x,-802);chair(x,-739,'#9a673e',Math.PI);crew(x,-739,'#b5b7a8',x<0?'#bc8c66':'#855c48',Math.PI,true);}

@@ -24,7 +24,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   await page.addInitScript(()=>{if(!localStorage.getItem('wc-qa-seeded')){localStorage.setItem('worlds-collide-v1',JSON.stringify({unlocked:4,completed:[0,1,2],hero:0,fragments:71}));localStorage.setItem('wc-qa-seeded','yes');}});
   await page.goto(url,{waitUntil:'load',timeout:60000});
   await page.waitForFunction(()=>document.documentElement.dataset.heroRenderer==='portrait-v16'&&window.__wcRPG,{},{timeout:45000});
-  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.25-ship-art-direction');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.25.1-ship-art-direction');
   assert.equal(await page.evaluate(()=>document.documentElement.dataset.shipArtwork),'ready','The original space vista decodes before entering the game');
   await page.locator('#play').click();
   await require('./camera-verify.cjs')({page,prefix,report,pass});
