@@ -74,6 +74,8 @@ module.exports=async function verifyControlsFeel({browser,url,prefix,report,pass
   const useBox=await page.locator('#interact').boundingBox();assert(useBox.width>=44&&useBox.height>=44);
   for(const id of ['attack','special','skill2','skill3','ultimate','dash','guard','jump'])assert(!overlap(useBox,await page.locator('#'+id).boundingBox()),'Context action stays clear of '+id);
   await page.locator('#interact').tap();await page.locator('#deployHero').waitFor({state:'visible'});
+  state=await read();assert(state.game.paused&&!state.game.course.active,'The complete Use tap stays in the roster instead of activating Training underneath');
+  assert.equal(state.input.interactPointer,null,'Use releases its pointer owner');assert(await page.locator('#back').isVisible(),'The actual roster Back control remains available');
   pass('Use appears beside a real roster station and opens its actual menu');
 
   // Selectors stay live while details change, and a keyboard activation cannot leak into combat.

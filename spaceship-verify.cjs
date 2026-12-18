@@ -16,17 +16,18 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
   const touch=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:[point]});
   const released=id=>page.waitForFunction(id=>{
    const input=__wcRPG.input();
+   if(id==='interact')return input.interactPointer===null;
    return id==='jump'?input.jumpPointer===null&&!input.movement.held:input.joyId===null&&input.joy.x===0&&input.joy.y===0;
   },id,{timeout:5000});
   async function down(id){
    await run();
    if(mode==='keyboard'){const key=keyMap[id]||id;await page.keyboard.down(key);keys.add(key);}
-   else{const b=await center('#'+id),point={id:id==='jump'?12:14,x:b.x,y:b.y,radiusX:7,radiusY:7,force:1};contacts.set(id,point);await touch('touchStart',point);}
+   else{const b=await center('#'+id),point={id:id==='jump'?12:14,x:b.x,y:b.y,radiusX:7,radiusY:7,force:1};contacts.set(id,point);await touch('touchStart',point);if(id==='interact')await page.waitForFunction(()=>__wcRPG.input().interactPointer!==null,{},{timeout:5000});}
    return step(0);
   }
   async function up(id){
    if(mode==='keyboard'){const key=keyMap[id]||id;await page.keyboard.up(key);keys.delete(key);}
-   else{const point=contacts.get(id);if(point){await touch('touchEnd',point);contacts.delete(id);if(id==='jump')await released(id);}}
+   else{const point=contacts.get(id);if(point){if(id==='interact')await run();await touch('touchEnd',point);contacts.delete(id);if(id==='jump'||id==='interact')await released(id);}}
    return step(0);
   }
   async function tap(id){await down(id);return up(id);}
@@ -49,12 +50,14 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
     const owned=[...contacts.keys()];for(const point of contacts.values())await touch('touchEnd',point);contacts.clear();
     // CDP acknowledgement can precede delivery of the trusted pointerup event.
     // Wait for the game's real ownership state before simulating the next frame.
-    for(const id of owned)if(id==='jump'||id==='stick')await released(id);
+    for(const id of owned)if(id==='jump'||id==='stick'||id==='interact')await released(id);
    }
   }
   async function setup(hero,scene='spawn'){await release();await page.evaluate(({hero,scene})=>__wcRPG.shipSetup(hero,scene),{hero,scene});return step(0);}
   async function screenshot(label){
-   await page.evaluate(()=>__wcRPG.render());
+   // Placement changes the world; advance past the normal 80 ms HUD throttle
+   // with cleared input so room and prompt text describe the rendered location.
+   await release();await page.evaluate(()=>{__wcRPG.advance(.1);__wcRPG.render();});
    const file=prefix+'-spaceship-'+mode+'-'+label+'.png';await page.screenshot({path:file});report.screens.push(file);evidence.screens.push(file);
   }
   async function walkAxis(target,axis){
@@ -124,7 +127,12 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
     assert(offered.available&&offered.kind==='station','The '+id+' station offers its existing Use action');
     if(id==='south')await page.evaluate(()=>{__wcRPG.configure({energy:40});__wcRPG.hit(20);});
     await tap('interact');
-    if(id==='east'){assert.equal(await page.locator('[data-wc-tab]').count(),4,'Armory opens the existing roster');await page.locator('#back').click();}
+    if(id==='east'){
+     await page.locator('#back').waitFor({state:'visible'});
+     assert.equal(await page.locator('[data-wc-tab]').count(),4,'Armory opens the existing roster');
+     assert.equal((await state()).course.active,false,'A roster-opening tap cannot also enter Training');
+     await page.locator('#back').click();
+    }
     if(id==='north'){assert.equal(await page.locator('#deploy').count(),1,'Bridge opens campaign briefing');await page.locator('#back').click();}
     if(id==='south'){const healed=await state();assert.equal(healed.player.hp,initial.game.player.hp);assert.equal(healed.player.energy,100,'Medical console restores energy');}
     if(id==='observatory')assert.match(await page.locator('#message').textContent(),/Observation lounge/i);

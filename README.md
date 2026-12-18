@@ -12,6 +12,8 @@ Ground heroes charge the existing Jump control while holding it and launch on re
 
 The charge ring and **Release** label use the same traversal button. No extra jump control or menu is added. The keyboard control remains J.
 
+Phone Use interactions activate on the release of their original captured contact. Opening the roster cannot send the same tap through to its Train button. Cancelling or dragging away abandons the interaction, while combat presses stay immediate and keyboard E stays immediate.
+
 Zenith is a connected command ship with a chamfered hull and nine spaces: a panoramic bridge, central concourse, port armory, hero quarters, starboard holodeck, observation lounge, medical bay, engineering and an aft deployment hangar. The armory opens the existing roster, the holodeck enters the shared training course, the medical station restores the hero, and the bridge and observation stations retain their existing discoveries. Eight chapter gates are now deployment gantries in the hangar. Existing station IDs, claims, campaign locks and progression are preserved. Quarters, the engineering core and parked shuttles provide traversable ship scenery; the shuttles are not piloted vehicles.
 
 Open ceiling ribs, arched bulkheads, a forward space view and distinct room materials replace the old square platform. A low command display replaces the briefing orb. Connected ground routes reach every station and chapter gate for every hero, and the hull boundary also contains jumping, flight and long bursts. The holodeck course remains a separate training area and Return to Zenith restores the ship.

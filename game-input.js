@@ -1,6 +1,6 @@
 /* Responsive input, bounded frame pacing and a small, change-driven status HUD. */
 const stick=$('stick'),knob=$('knob'),guardBtn=$('guard'),attackBtn=$('attack');
-let joyId=null,stickBounds=null,attackPointer=null,guardPointer=null,jumpPointer=null;
+let joyId=null,stickBounds=null,attackPointer=null,guardPointer=null,jumpPointer=null,interactPointer=null;
 let lastDraw=0,frameInterval=1000/60,frameDebt=0,wasPortrait=false;
 const wcInputState={lastAction:'',accepted:false,frames:0,simulationSteps:0};
 const wcNodeCache=new Map();
@@ -98,11 +98,12 @@ function setGuard(value){
 }
 function wcReleaseCapture(button,pointer){if(pointer!==null&&button.hasPointerCapture?.(pointer)){try{button.releasePointerCapture(pointer);}catch(_){}}}
 function wcClearControls(){
- const oldJoy=joyId,oldAttack=attackPointer,oldGuard=guardPointer,oldJump=jumpPointer;
- joyId=attackPointer=guardPointer=jumpPointer=null;stickBounds=null;keys={};joy.x=joy.y=0;attacking=false;guarding=false;
+ const oldJoy=joyId,oldAttack=attackPointer,oldGuard=guardPointer,oldJump=jumpPointer,oldInteract=interactPointer;
+ joyId=attackPointer=guardPointer=jumpPointer=interactPointer=null;stickBounds=null;keys={};joy.x=joy.y=0;attacking=false;guarding=false;
  WC.guardChanged?.(false);WC.movement?.clearHeld();
  p.moveX=p.moveY=0;knob.style.transform='';guardBtn.classList.remove('active');
  wcReleaseCapture(stick,oldJoy);wcReleaseCapture(attackBtn,oldAttack);wcReleaseCapture(guardBtn,oldGuard);wcReleaseCapture($('jump'),oldJump);
+ wcReleaseCapture($('interact'),oldInteract);
  if(typeof WC.clearInput==='function')WC.clearInput();
  frameDebt=0;last=performance.now();
 }
@@ -146,11 +147,27 @@ function wcPerformAction(id){
  else if(id==='interact'){if(WC.contextInteraction().available){interact();result=true;}}
  wcInputState.lastAction=id;wcInputState.accepted=!!result;WC.updateHUD(true);return result;
 }
-for(const id of ['special','skill2','skill3','ultimate','dash','interact']){
+for(const id of ['special','skill2','skill3','ultimate','dash']){
  const button=$(id);
  button.onpointerdown=event=>{if(event.button>0)return;event.preventDefault();if(!paused)C.focus({preventScroll:true});wcPerformAction(id);};
  button.onclick=event=>{if(event.detail===0)wcPerformAction(id);};
 }
+
+// Use may replace the field with a menu. Keep its contact captured until release
+// so that the same tap cannot activate a newly revealed menu button underneath.
+const interactBtn=$('interact');
+interactBtn.onpointerdown=event=>{
+ if(paused||H>W||interactPointer!==null||event.button>0||!WC.contextInteraction().available)return;
+ event.preventDefault();C.focus({preventScroll:true});interactPointer=event.pointerId;interactBtn.setPointerCapture(event.pointerId);
+};
+interactBtn.onpointerup=event=>{
+ if(event.pointerId!==interactPointer)return;
+ event.preventDefault();interactPointer=null;
+ const bounds=interactBtn.getBoundingClientRect();
+ if(event.clientX>=bounds.left&&event.clientX<=bounds.right&&event.clientY>=bounds.top&&event.clientY<=bounds.bottom)wcPerformAction('interact');
+};
+interactBtn.onpointercancel=interactBtn.onlostpointercapture=event=>{if(event.pointerId===interactPointer)interactPointer=null;};
+interactBtn.onclick=event=>{if(event.detail===0)wcPerformAction('interact');};
 
 // Traversal owns its contact until release: tap, hold and release share one control.
 const jumpBtn=$('jump');
@@ -204,7 +221,7 @@ addEventListener('blur',wcClearControls);
 addEventListener('resize',()=>{wcClearControls();pausedRender=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){wcClearControls();if(!paused)pauseMenu();}});
 C.tabIndex=0;C.setAttribute('aria-label','Game world. Move with WASD or arrow keys.');
-WC.input={clear:wcClearControls,snapshot:()=>({joy:{...joy},keys:{...keys},attacking,guarding,joyId,attackPointer,guardPointer,jumpPointer,movement:WC.movement?.snapshot(),pending:WC.getPending?.()||null,frameTarget:60,...wcInputState})};
+WC.input={clear:wcClearControls,snapshot:()=>({joy:{...joy},keys:{...keys},attacking,guarding,joyId,attackPointer,guardPointer,jumpPointer,interactPointer,movement:WC.movement?.snapshot(),pending:WC.getPending?.()||null,frameTarget:60,...wcInputState})};
 
 // Only test profiles can freeze the animation clock while delivering real hardware events.
 // The acceptance route then advances the normal engine in identical 1/60-second steps.

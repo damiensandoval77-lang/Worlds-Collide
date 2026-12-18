@@ -16,12 +16,12 @@ module.exports=async function verifyHeroRoute({browser,url,prefix,report,pass}){
   async function down(id){
    await run();
    if(mode==='keyboard'){const key=keyMap[id]||id;await page.keyboard.down(key);keys.add(key);}
-   else{const b=await center('#'+id),point={id:id==='jump'?12:id==='guard'?13:14,x:b.x,y:b.y,radiusX:7,radiusY:7,force:1};contacts.set(id,point);await dispatch('touchStart',[point]);}
+   else{const b=await center('#'+id),point={id:id==='jump'?12:id==='guard'?13:14,x:b.x,y:b.y,radiusX:7,radiusY:7,force:1};contacts.set(id,point);await dispatch('touchStart',[point]);if(id==='interact')await page.waitForFunction(()=>__wcRPG.input().interactPointer!==null,{},{timeout:5000});}
    return step(0);
   }
   async function up(id){
    if(mode==='keyboard'){const key=keyMap[id]||id;await page.keyboard.up(key);keys.delete(key);}
-   else{const point=contacts.get(id);if(point){await dispatch('touchEnd',[point]);contacts.delete(id);}}
+   else{const point=contacts.get(id);if(point){if(id==='interact')await run();await dispatch('touchEnd',[point]);contacts.delete(id);if(id==='interact')await page.waitForFunction(()=>__wcRPG.input().interactPointer===null,{},{timeout:5000});}}
    return step(0);
   }
   async function tap(id){await down(id);return up(id);}

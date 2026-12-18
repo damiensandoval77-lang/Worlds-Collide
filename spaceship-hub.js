@@ -65,7 +65,7 @@ WC.spaceship=(()=>{
   wall(-482,-220,42,118,52,'weapon-rack');wall(-470,250,48,94,20,'medical-bed');
   wall(345,295,60,60,92,'reactor');wall(370,438,80,110,34,'shuttle');wall(-450,438,80,110,34,'shuttle');
   // Consoles occupy real space; each action remains usable from a clear approach within 85 units.
-  wall(-382,-148,64,36,42,'console');wall(-379,268,58,80,18,'console');wall(-37,-732,74,44,12,'console');wall(300,-559,60,38,29,'console');
+  wall(-382,-148,64,36,42,'console');wall(-379,268,58,80,18,'console');wall(-37,-732,74,44,10,'console');wall(300,-559,60,38,29,'console');
   wall(276,-175,18,20,58,'console');wall(406,-175,18,20,58,'console');
   props.push({x:445,y:190,hp:2,type:'car',color:.6,shipCargo:true,heavy:true});
  };
@@ -120,9 +120,13 @@ WC.spaceship=(()=>{
   }else if(a.action==='roster'){
    bevelBox(a.x,1,a.y,65,10,36,'#4b5967',10);bevelBox(a.x,11,a.y-8,54,32,14,'#283c50',8);box(a.x,26,a.y+.2,41,13,1,c,.48);
   }else if(a.action==='briefing'){
-   bevelBox(a.x,1,a.y,74,11,44,'#536a7a',14);surface(outline(a.x,a.y,58,30,8),12.2,'#296b84',.35);for(let n=0;n<4;n++)strip([a.x-21+n*14,a.y-10],[a.x-21+n*14,a.y+10],1.1,'#a0dbe3',12.5,.55);
-   // A low projected route map replaces the view-blocking command orb.
-   for(let n=0;n<3;n++)ellipsoid([a.x-18+n*18,15+n*2,a.y],[2.4,2.4,2.4],c,.6,0,4,6);
+   // Keep every display surface below the camera cutaway's y=12 threshold.
+   // A surface exactly on that threshold flickers as fragment interpolation crosses it.
+   bevelBox(a.x,1,a.y,74,9,44,'#536a7a',14);surface(outline(a.x,a.y,58,30,8),10.8,'#296b84',.35);
+   for(let n=0;n<4;n++)strip([a.x-21+n*14,a.y-10],[a.x-21+n*14,a.y+10],1.1,'#a0dbe3',11.1,.55);
+   // A flat illuminated route map replaces the view-blocking command orb.
+   strip([a.x-18,a.y+5],[a.x,a.y-4],1.1,c,11.35,.5);strip([a.x,a.y-4],[a.x+18,a.y+3],1.1,c,11.35,.5);
+   for(const [x,z] of[[-18,5],[0,-4],[18,3]])disc(a.x+x,11.6,a.y+z,2.2,2.2,c,.6,12);
   }else{
    bevelBox(a.x,1,a.y,60,8,38,'#465f70',12);bevelBox(a.x,9,a.y-12,50,20,14,'#65818f',7);box(a.x,21,a.y-3.8,36,7,1,c,.35);
   }
@@ -137,7 +141,9 @@ WC.spaceship=(()=>{
  }
  function engineering(){
   const x=375,z=325;disc(x,1.8,z,59,52,'#202c3b',0,36);hoop(x,2,z,53,1.6,'#c79768',.2);
-  limb([x,6,z],[x,82,z],22,17,'#223c52',0,16);limb([x,15,z],[x,75,z],13,13,'#78cae0',.6,16);
+  // Separate collars leave the luminous reaction chamber visible between the braces.
+  limb([x,6,z],[x,17,z],22,21,'#223c52',0,16);limb([x,72,z],[x,82,z],18,17,'#223c52',0,16);
+  limb([x,15,z],[x,75,z],13,13,'#78cae0',.6,16);
   for(const y of[10,32,56,80]){hoop(x,y,z,25,2.1,'#839ba9',.1);}
   for(let i=0;i<4;i++){const a=i*Math.PI/2;limb([x+26*Math.cos(a),8,z+26*Math.sin(a)],[x+22*Math.cos(a),83,z+22*Math.sin(a)],3,2.4,'#b3926b',0,6);}
   for(const dz of[-77,77]){bevelBox(x-15,1,z+dz,85,19,25,'#3b5062',8);box(x-15,20,z+dz,59,1,13,'#4e8194',.3);}
