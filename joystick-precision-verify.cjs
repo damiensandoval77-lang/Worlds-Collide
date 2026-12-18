@@ -7,7 +7,7 @@ const dot=(a,b)=>a.x*b.x+a.y*b.y;
 const overlap=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
 
 module.exports=async function verifyJoystickPrecision({browser,url,prefix='local',report,pass,settingsOnly=false}){
- const evidence={browser:browser.version(),scope:settingsOnly?'settings':'all',directions:[],steering:[],sizes:[],resizes:[],preferences:[],pointerDeliveries:[],pointerReleases:[],uiTransitions:[],editorDrags:[],screens:[]};
+ const evidence={browser:browser.version(),scope:settingsOnly?'settings':'all',directions:[],steering:[],sizes:[],resizes:[],preferences:[],pointerDeliveries:[],pointerReleases:[],uiTransitions:[],editorDrags:[],editorActionChecks:[],screens:[]};
  const context=await browser.newContext({viewport:{width:844,height:390},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'});
  const page=await context.newPage(),cdp=await context.newCDPSession(page),errors=[],contacts=new Map(),contactStarts=new Map();
  page.on('pageerror',error=>errors.push(error.message));
@@ -26,7 +26,7 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
  const finger=(id,p)=>({id,x:p.x,y:p.y,radiusX:7,radiusY:7,force:1});
  const pointerCursor=()=>page.evaluate(()=>window.__wcPrecisionPointerEvents?.at(-1)?.sequence||0);
  async function waitPointer(type,point,after,pointerId=null){
-  const handle=await page.waitForFunction(({type,point,after,pointerId})=>(window.__wcPrecisionPointerEvents||[]).find(event=>event.sequence>after&&event.type===type&&event.trusted&&(pointerId===null||event.pointerId===pointerId)&&Math.abs(event.x-point.x)<.01&&Math.abs(event.y-point.y)<.01),{type,point,after,pointerId},{polling:'raf',timeout:10000});
+  const handle=await page.waitForFunction(({type,point,after,pointerId})=>(window.__wcPrecisionPointerEvents||[]).find(event=>event.sequence>after&&event.type===type&&event.trusted&&(pointerId===null||event.pointerId===pointerId)&&(point===null||Math.abs(event.x-point.x)<.01&&Math.abs(event.y-point.y)<.01)),{type,point,after,pointerId},{polling:'raf',timeout:10000});
   const event=await handle.jsonValue();await handle.dispose();return event;
  }
  function allocateContactId(){
@@ -88,6 +88,16 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   const before=await center('#wcEdit-stick'),requested={x:before.x+18,y:before.y-18};
   await begin('edit',{x:before.x,y:before.y},false);await move('edit',requested);const moved=await center('#wcEdit-stick');
   evidence.editorDrags.push({before,requested,moved});assert(Math.hypot(moved.x-requested.x,moved.y-requested.y)<1,'The actual editor handle follows the requested 18px drag');await end('edit');
+ }
+ async function verifyEditorRelease(selector){
+  const before=(await read()).controls.prefs,stick=await center('#wcEdit-stick'),button=await center(selector),record={selector,before,stick};evidence.editorActionChecks.push(record);
+  async function unchanged(label){
+   const state=await read();assert(state.game.paused&&state.controls.editing,selector+' '+label+' stays in the paused editor');assert.deepEqual(state.controls.prefs,before,selector+' '+label+' leaves saved preferences unchanged');
+   const draft=await center('#wcEdit-stick');assert(Math.hypot(draft.x-stick.x,draft.y-stick.y)<1,selector+' '+label+' leaves the dragged draft unchanged');return {screen:(await uiState()).screen,draft,prefs:state.controls.prefs};
+  }
+  await begin('editor-action',button,false);record.held=await unchanged('held press');
+  const owner=contactStarts.get('editor-action').pointerId,after=await pointerCursor();await cancelAll();record.cancelEvent=await waitPointer('pointercancel',null,after,owner);record.cancelled=await unchanged('cancelled press');
+  await begin('editor-action',button,false);const viewport=page.viewportSize();await move('editor-action',{x:viewport.width*.5,y:viewport.height*.6});await end('editor-action');record.outside=await unchanged('release outside');
  }
  async function slider(selector,value){
   const range=page.locator(selector),limits=await range.evaluate(el=>({min:Number(el.min),max:Number(el.max),step:Number(el.step)||1}));
@@ -251,6 +261,10 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   pass('Button sizing remains usable at both landscape sizes; real sensitivity changes preserve direction/full speed and survive reload without touching saves');
 
   await openControls();const editorBaseline=(await read()).controls.prefs;await tapUI('#wcEditLayout','control-layout');
+  const initialDraft=await center('#wcEdit-stick');await dragEditorStick();
+  for(const selector of ['#wcLayoutSave','#wcLayoutCancel','#wcLayoutReset'])await verifyEditorRelease(selector);
+  await tapUI('#wcLayoutReset','control-layout',true);const resetDraft=await center('#wcEdit-stick');
+  assert(Math.hypot(resetDraft.x-initialDraft.x,resetDraft.y-initialDraft.y)<1,'One Reset Layout tap restores the default draft position');assert.deepEqual((await read()).controls.prefs,editorBaseline,'Reset Layout does not save the draft');
   await dragEditorStick();await tapUI('#wcLayoutCancel','control-settings');
   assert.deepEqual((await read()).controls.prefs,editorBaseline,'Cancelling layout editing leaves stored controls unchanged');
   await tapUI('#wcEditLayout','control-layout');await dragEditorStick();
@@ -267,7 +281,7 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   const defaults=(await read()).controls.prefs;assert.equal(defaults.buttonScale,1);assert.equal(defaults.joystickSensitivity,1);assert.equal(defaults.cameraSensitivity,1);assert.deepEqual(defaults.positions,{},'Reset removes custom positions');
   await layout(667,375,1);await screenshot('reset-defaults');assert.deepEqual(await saved(),protectedSave,'Layout editing and reset preserve game progress');
   evidence.editor={committed,resized,defaults};
-  pass('Control layout edits can be cancelled, saved, resized and reset without stranded buttons or campaign changes');
+  pass('Control layout edits require a valid released tap and can be cancelled, saved, resized and reset without stranded buttons or campaign changes');
   assert.deepEqual(errors,[],'No runtime errors during real joystick and control-setting acceptance');
  }catch(error){
   evidence.failure={error:String(error),state:await read().catch(()=>null),errors};

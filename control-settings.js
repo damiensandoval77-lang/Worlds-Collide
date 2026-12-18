@@ -108,14 +108,46 @@ WC.controls=(()=>{
     $('wcLayoutHint').textContent=Math.hypot(fitted.x-x,fitted.y-y)>8?'Keep controls apart. Positions fit inside the shaded areas.':'Drag a control, or use arrow keys for small adjustments.';
     return true;
   }
+  function bindEditorAction(id,action){
+    const node=$(id);let owner=null,ignoreTouchClick=false;
+    // A touch release is the action. Some browsers omit the compatibility
+    // click after dragging; ownership also prevents a field release from
+    // activating a newly opened menu or a replacement editor instance.
+    const current=()=>editing&&wcUI.screen==='control-layout'&&node.isConnected&&$(id)===node;
+    const inside=event=>{const rect=node.getBoundingClientRect();return event.clientX>=rect.left&&event.clientX<=rect.right&&event.clientY>=rect.top&&event.clientY<=rect.bottom;};
+    function release(event){
+      if(owner===null||owner!==event.pointerId)return false;
+      owner=null;
+      if(node.hasPointerCapture?.(event.pointerId))node.releasePointerCapture(event.pointerId);
+      return true;
+    }
+    node.onpointerdown=event=>{
+      if(event.pointerType!=='touch'&&event.pointerType!=='pen'){ignoreTouchClick=false;return;}
+      ignoreTouchClick=true;
+      if(owner!==null||event.button!==0||!current())return;
+      owner=event.pointerId;node.setPointerCapture(event.pointerId);
+    };
+    node.onpointermove=event=>{if(owner===event.pointerId&&(!current()||!inside(event)))release(event);};
+    node.onpointerup=event=>{
+      if(owner!==event.pointerId)return;
+      const activate=current()&&inside(event);release(event);event.preventDefault();
+      if(activate)action();
+    };
+    node.onpointercancel=node.onlostpointercapture=release;
+    node.onclick=event=>{
+      const touchClick=event.pointerType==='touch'||event.pointerType==='pen'||event.sourceCapabilities?.firesTouchEvents;
+      if(!wcKeyboardClick(event)&&(ignoreTouchClick||touchClick)){event.preventDefault();return;}
+      if(current())action();
+    };
+  }
   function renderEditor(){
     const fitted=solve(draft);viewport=fitted.viewport;draftLayout=fitted.layout;draft.positions=draftSaved();
     const buttons=ids.map(id=>'<button id="wcEdit-'+id+'" type="button" class="wc-layout-control '+(id==='stick'?'wc-layout-stick':'wc-action')+'" data-control="'+id+'" aria-label="Move '+names[id]+' control. Use arrow keys to adjust.">'+(id==='stick'?'<span class="wc-editor-knob"></span><span class="wc-action-label">MOVE</span>':($(id)?.innerHTML||wcEsc(names[id])))+'</button>').join('');
     wcModal('<div class="wc-layout-region wc-layout-left" aria-hidden="true"></div><div class="wc-layout-region wc-layout-right" aria-hidden="true"></div><header class="wc-layout-toolbar"><div><h1>Arrange controls</h1><p id="wcLayoutHint" role="status">Drag a control, or use arrow keys for small adjustments.</p></div><div>'+wcButton('CANCEL','wcLayoutCancel','back')+wcButton('RESET LAYOUT','wcLayoutReset','reset')+wcButton('SAVE','wcLayoutSave','check',true)+'</div></header><div class="wc-layout-look" aria-hidden="true">Keep this area clear to look around</div>'+buttons,'control-layout');
     editing=true;drag=null;
-    $('wcLayoutCancel').onclick=cancelLayout;
-    $('wcLayoutSave').onclick=()=>{set({positions:draftSaved()});editing=false;draft=null;open();};
-    $('wcLayoutReset').onclick=()=>{draft.positions={};renderEditor();};
+    bindEditorAction('wcLayoutCancel',cancelLayout);
+    bindEditorAction('wcLayoutSave',()=>{set({positions:draftSaved()});editing=false;draft=null;open();});
+    bindEditorAction('wcLayoutReset',()=>{draft.positions={};renderEditor();});
     for(const id of ids){
       const node=$('wcEdit-'+id);editorPaint(id);
       node.onpointerdown=event=>{if(event.button>0||drag)return;event.preventDefault();node.focus({preventScroll:true});drag={id,pointer:event.pointerId,x:event.clientX,y:event.clientY,start:{...draftLayout[id]}};node.setPointerCapture(event.pointerId);node.classList.add('wc-layout-dragging');};
