@@ -39,7 +39,14 @@ module.exports=async function verifyCamera({page,prefix='local',report,pass}){
       await page.evaluate(hero=>__wcRPG.cameraScene('briefing',{hero,dy:1}),hero);
       const result=await page.evaluate(()=>{__wcVisibility.enable(false);return __wcVerifyPixels();});
       assert.equal(result.glError,0);assert(result.pixels>1500,'The low briefing core does not hide '+result.hero+' even without a cutaway');
-      checks.push({kind:'briefing',hero:result.hero,pixels:result.pixels});
+      const labelCoverage=await page.evaluate(bounds=>{
+        const canvas=document.querySelector('canvas'),r=canvas.getBoundingClientRect();
+        const body={left:r.left+bounds[0]*r.width/canvas.width,right:r.left+bounds[2]*r.width/canvas.width,
+          top:r.top+(canvas.height-bounds[3])*r.height/canvas.height,bottom:r.top+(canvas.height-bounds[1])*r.height/canvas.height};
+        return [...document.querySelectorAll('.wc-world-label:not([hidden])')].map(el=>{const b=el.getBoundingClientRect();return {text:el.textContent,overlaps:b.left<body.right&&b.right>body.left&&b.top<body.bottom&&b.bottom>body.top};});
+      },result.bounds);
+      assert(labelCoverage.every(label=>!label.overlaps),'World labels leave '+result.hero+' unobstructed: '+JSON.stringify(labelCoverage));
+      checks.push({kind:'briefing',hero:result.hero,pixels:result.pixels,labelCoverage});
       const file=prefix+'-camera-briefing-'+hero+'.png';await page.screenshot({path:file});report.screens.push(file);
     }
     pass('The briefing hologram leaves all six heroes visible in normal camera framing');

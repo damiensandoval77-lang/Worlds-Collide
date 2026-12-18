@@ -74,13 +74,19 @@ labelAt=function(i,text,x,y,z,color){
  const hub=stage<0,range=hub?165:440;
  const width=Math.min(250,Math.max(65,text.length*5.4+18)),height=25;
  const screen=projected?{x:projected[0]-width/2,y:projected[1]-height/2,w:width,h:height}:null;
+ // Lift destination labels above the hero instead of covering the face or armor.
+ // Use a generous projected body envelope, including Faultline's larger scale.
+ const size=save.hero===0?1.28:1,lift=p.jumpHeight||0;
+ const head=project3(p.x,lift+74*size,p.y),feet=project3(p.x,lift,p.y);
+ const left=project3(p.x-32*size,lift+35*size,p.y),right=project3(p.x+32*size,lift+35*size,p.y);
+ if(screen&&head&&feet&&left&&right&&screen.x<right[0]+8&&screen.x+screen.w>left[0]-8&&screen.y<feet[1]+8&&screen.y+screen.h>head[1]-8)screen.y=head[1]-height-10;
  const overlaps=screen&&wcLabelBoxes.some(b=>screen.x<b.x+b.w+12&&screen.x+screen.w>b.x-12&&screen.y<b.y+b.h+8&&screen.y+screen.h>b.y-8);
  const clipped=!screen||screen.x<14||screen.x+screen.w>W-14||screen.y<Math.min(105,H*.25)||screen.y+screen.h>H-100;
  if(!projected||near>range||projected[2]>550||clipped||overlaps||wcLabelBoxes.length>=2){if(!node.hidden)node.hidden=true;return;}
  wcLabelBoxes.push(screen);if(node.hidden)node.hidden=false;
  if(node.textContent!==text)node.textContent=text;
  if(node.wcLabelColor!==color){node.style.color=color;node.wcLabelColor=color;}
- const transform=`translate3d(${Math.round(projected[0]*10)/10}px,${Math.round(projected[1]*10)/10}px,0) translate(-50%,-50%)`;
+ const transform=`translate3d(${Math.round((screen.x+screen.w/2)*10)/10}px,${Math.round((screen.y+screen.h/2)*10)/10}px,0) translate(-50%,-50%)`;
  if(node.style.transform!==transform)node.style.transform=transform;
 };
 
