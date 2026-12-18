@@ -11,7 +11,6 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
  const context=await browser.newContext({viewport:{width:844,height:390},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'});
  const page=await context.newPage(),cdp=await context.newCDPSession(page),errors=[],contacts=new Map();
  page.on('pageerror',error=>errors.push(error.message));
- let nextId=20;
  const read=()=>page.evaluate(()=>({game:__wcRPG.snapshot(),input:__wcRPG.input(),camera:__wcRPG.cameraControl(),controls:__wcRPG.controls(),basis:__wcRPG.shipScreenInput(1,0)}));
  const layoutFrame=()=>page.evaluate(()=>({browser:{width:innerWidth,height:innerHeight},resolved:__wcRPG.controls().viewport,boxes:Object.fromEntries(['attack','jump','stick'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [id,{x:r.x,y:r.y,width:r.width,height:r.height}];}))}));
  const resize=async size=>{
@@ -25,7 +24,15 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
  const center=async selector=>{const b=await page.locator(selector).boundingBox();assert(b,'Visible '+selector);return {x:b.x+b.width/2,y:b.y+b.height/2,width:b.width,height:b.height};};
  const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
  const finger=(id,p)=>({id,x:p.x,y:p.y,radiusX:7,radiusY:7,force:1});
- async function begin(name,p,resume=true){if(resume)await run();const f=finger(nextId++,p);contacts.set(name,f);await touch('touchStart',[f]);return f;}
+ function allocateContactId(){
+  const used=new Set([...contacts.values()].map(contact=>contact.id));
+  assert.equal(used.size,contacts.size,'Every live touch owner has a distinct protocol contact ID');
+  // Keep CDP contacts inside the range supported by current Chrome. ID 0 is
+  // reserved for Playwright taps; a live contact is never reused.
+  const id=Array.from({length:15},(_,i)=>i+1).find(value=>!used.has(value));
+  assert(id!==undefined,'A released or cancelled contact ID is available');return id;
+ }
+ async function begin(name,p,resume=true){assert(!contacts.has(name),'No duplicate live touch owner '+name);if(resume)await run();const f=finger(allocateContactId(),p);contacts.set(name,f);await touch('touchStart',[f]);return f;}
  async function move(name,p){const f={...contacts.get(name),x:p.x,y:p.y};assert(Number.isFinite(f.id),'Owned contact '+name);contacts.set(name,f);await touch('touchMove',[f]);return f;}
  async function end(name){const f=contacts.get(name);if(f){await touch('touchEnd',[f]);contacts.delete(name);}}
  async function cancelAll(){if(contacts.size)await touch('touchCancel',[]);contacts.clear();}
