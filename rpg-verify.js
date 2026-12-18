@@ -7,6 +7,8 @@ if (new URLSearchParams(location.search).has('verify')) {
     enemies: enemies.map(e => ({...e})),
     state: WC.getState(), progress: WC.getProgress(save.hero),
     statuses: [0, 1, 2].map(slot => WC.skillStatus(slot)),
+    pending: WC.getPending?.() || null,
+    feedback: {shake,redParticles:particles.filter(effect=>effect.color==='#ff6969').length,hurtUntil:p.wcHurtUntil||0},
     campaign: {...save}, effects: {rings:rings.length, beams:beams.length, particles:particles.length},
     gameError: document.documentElement.dataset.rigGlError || null
   });
@@ -19,6 +21,48 @@ if (new URLSearchParams(location.search).has('verify')) {
     kits: () => JSON.parse(JSON.stringify(WC.kits)),
     art: () => ({catalog: WC.art.catalog(), status: WC.art.status()}),
     loadArt: hero => WC.art.load(hero),
+    input: () => WC.input.snapshot(),
+    interaction: () => WC.contextInteraction(),
+    configure(options={}) {
+      if(options.input){keys={};joy.x=Number(options.input[0])||0;joy.y=Number(options.input[1])||0;}
+      if(options.enemyPositions)options.enemyPositions.forEach((point,index)=>{if(enemies[index]){enemies[index].x=point.x;enemies[index].y=point.y;}});
+      if(Number.isFinite(options.energy))p.energy=options.energy;
+      if(Number.isFinite(options.charge))WC.runtime[save.hero].charge=options.charge;
+      if(typeof options.guard==='boolean')guarding=options.guard;
+      if(typeof options.heldAttack==='boolean')attacking=options.heldAttack;
+      if(typeof options.running==='boolean'){paused=!options.running;pausedRender=false;last=performance.now();}
+      return wcTestSnapshot();
+    },
+    placeInteraction(near=true) {
+      hub();close();WC.input.clear();
+      const station=hubSites.find(item=>!item.requires)||hubSites[0];
+      p.x=near?station.x+45:0;p.y=near?station.y+40:600;
+      cam.x=p.x;cam.y=p.y;paused=true;pausedRender=false;WC.updateHUD(true);draw();
+      return WC.contextInteraction();
+    },
+    context(kind) {
+      hub();close();WC.input.clear();p.carry=null;
+      const station=hubSites.find(item=>item.action==='roster');
+      p.x=kind==='station'?station.x+45:0;p.y=kind==='station'?station.y+40:600;
+      cam.x=p.x;cam.y=p.y;paused=false;pausedRender=false;WC.updateHUD(true);draw();
+      return WC.contextInteraction();
+    },
+    cameraScene(kind,options={}) {
+      hub();WC.switchHero(options.hero||0);close();WC.input.clear();
+      let building=null;
+      if(kind==='mission'){
+        stage=0;phase='verification';makeMap(false);
+        building=buildings.find(item=>!item.landmark&&item.h>=120&&item.y-26>-area+30&&!collide(item.x+item.w/2,item.y-26,18));
+        if(!building)throw Error('No real mission building has a walkable camera-occlusion fixture');
+        p.x=building.x+building.w/2;p.y=building.y-26;
+      }else if(kind==='hubSouth'){
+        p.x=0;p.y=600;building=buildings.find(item=>item.stationWall&&item.y===632&&item.w>1000);
+      }else throw Error('Unknown camera scene');
+      enemies=[];p.jumpHeight=Number(options.lift)||0;p.flight=save.hero===1&&p.jumpHeight>0?1:0;p.vJump=0;p.rigJumpStart=time;
+      p.rigAction=null;p.rigUntil=0;p.dx=0;p.dy=-1;cam.x=p.x;cam.y=p.y;shake=0;
+      paused=true;pausedRender=false;WC.updateHUD(true);draw();
+      return {game:wcTestSnapshot(),building:{...building},walkable:!collide(p.x,p.y,18)};
+    },
     progress: i => WC.getProgress(i),
     setup(i, options = {}) {
       hub(); WC.switchHero(i); close();
