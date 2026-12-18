@@ -127,3 +127,12 @@ sub('hub();menu();initRigs().then(', """if(new URLSearchParams(location.search).
  }finally{wcHideHero=false;draw();paused=wasPaused;pausedRender=wasRendered;}
 };hub();menu();initRigs().then(""")
 p.write_text(s)
+
+# Artwork polish: sharper native-resolution edges and stronger material definition.
+s=p.read_text()
+sub("antialias:!matchMedia('(pointer:coarse)').matches","antialias:true")
+sub("matchMedia('(pointer:coarse)').matches?1.15:1.5","matchMedia('(pointer:coarse)').matches?1.65:2")
+sub("float amount=vPos.y<3.?0.09:0.025;","float amount=vPos.y<3.?0.055:0.008;")
+sub("float spec=pow(max(dot(n,normalize(view+normalize(vec3(-.55,.82,.32)))),0.),24.);","float spec=pow(max(dot(n,normalize(view+normalize(vec3(-.55,.82,.32)))),0.),36.);")
+sub("c+=spec*.21*(1.-vGlow);","c+=spec*.25*(1.-vGlow);")
+p.write_text(s)
