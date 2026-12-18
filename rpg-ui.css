@@ -17,3 +17,44 @@ button,select{outline-offset:4px}button:focus-visible,select:focus-visible,summa
 @media(max-width:950px) and (max-height:500px){.wc-tree-stage{grid-template-columns:minmax(0,1fr)}.wc-tree-stage .wc-showcase{display:none}.wc-tree-stage .wc-hero-content{padding:9px 20px 10px}.wc-tree-layout{grid-template-columns:minmax(0,1fr) minmax(210px,34%);gap:24px;margin-top:7px}.wc-tree-branches{gap:18px}.wc-tree-top .wc-eyebrow{font-size:8px}.wc-tree-top .wc-points{font-size:9px}.wc-branch-label{font-size:10px;height:31px;line-height:1.3}.wc-branch-label small{font-size:7px}.wc-node-shape{width:44px;height:44px}.wc-node{gap:6px;min-height:0}.wc-node-name{font-size:10px;line-height:1.3;min-height:25px;max-width:135px}.wc-node-shape i{font-size:8px}.wc-connector{height:10px;margin:-1px 0 6px}#panel .wc-node-detail h3{font-size:15px}#panel .wc-node-detail p{font-size:11px;line-height:1.5}.wc-node-detail>small{font-size:8px}.wc-detail-state{font-size:8px;letter-spacing:.6px}.wc-node-requirement{font-size:10px}.wc-node-detail .wc-primary{min-height:40px;font-size:9px}.wc-tree-note{font-size:9px;margin-top:10px}}
 @media(max-width:740px) and (max-height:500px){.wc-tree-stage .wc-hero-content{padding-left:13px;padding-right:13px}.wc-tree-layout{grid-template-columns:minmax(0,1fr) 203px;gap:15px}.wc-tree-branches{gap:10px}.wc-roster-hero span{font-size:7px}.wc-branch-label{font-size:9px}.wc-node-name{font-size:9px}.wc-node-detail{padding-left:12px}}
 .wc-stats .wc-chain-stat b{font-size:14px;white-space:nowrap;letter-spacing:-.5px}@media(max-height:500px){.wc-stats .wc-chain-stat b{font-size:12px;letter-spacing:-.4px}}
+/* Keep every tree node and the learn action visible in short landscape viewports. */
+@media(max-width:950px) and (max-height:500px){
+  .wc-tree-stage .wc-hero-content{overflow:hidden;padding:8px 18px 10px}
+  .wc-tree{height:100%;min-height:0;display:grid;grid-template-rows:30px minmax(0,1fr);gap:6px}
+  .wc-tree-top{height:30px;min-height:0;gap:8px;align-items:center}
+  .wc-tree-top>div{display:flex;align-items:center;gap:14px;min-width:0}
+  .wc-tree-top .wc-eyebrow{font-size:8px;letter-spacing:1px;white-space:nowrap;line-height:1.2}
+  .wc-tree-top .wc-points{margin:0;font-size:9px;letter-spacing:.4px;white-space:nowrap;line-height:1.2}
+  .wc-tree-top .wc-points b{font-size:17px}
+  .wc-tree-top .wc-text-button{min-height:30px;height:30px;padding:4px 7px}
+  .wc-tree-layout{height:100%;min-height:0;margin:0;align-items:stretch;gap:18px;grid-template-columns:minmax(0,1fr) minmax(210px,34%)}
+  .wc-tree-branches{height:100%;min-height:0;gap:12px;align-items:stretch}
+  .wc-branch{height:100%;min-height:0;display:grid;grid-template-rows:23px minmax(44px,1fr) 8px minmax(44px,1fr);align-items:center;justify-items:center}
+  .wc-branch-label{height:auto;font-size:10px;line-height:1.2;align-self:start;padding-top:1px}
+  .wc-branch-label small{display:none}
+  .wc-node{height:100%;min-height:44px;justify-content:center;gap:4px}
+  .wc-node-shape{width:36px;height:36px;flex:none}
+  .wc-node-shape .wc-icon{width:18px;height:18px}
+  .wc-node-name{font-size:10px;line-height:1.2;min-height:12px;max-width:100%}
+  .wc-node-shape i{font-size:7px;padding:1px 3px;right:-5px;bottom:-4px}
+  .wc-connector{height:8px;margin:0;align-self:center}
+  .wc-node-detail{height:100%;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto 40px;gap:4px;padding:2px 0 0 14px;align-items:start}
+  .wc-node-detail .wc-detail-state,.wc-node-detail .wc-detail-icon{display:none}
+  #panel .wc-node-detail h3{font-size:15px;line-height:1.1;margin:0}
+  .wc-node-detail>small{font-size:8px;line-height:1.2}
+  #panel .wc-node-detail p{font-size:11px;line-height:1.35;margin:0;align-self:center}
+  .wc-node-requirement{font-size:10px;line-height:1.25;margin:0}
+  .wc-node-detail .wc-primary{height:40px;min-height:40px;font-size:9px;padding:7px 9px;align-self:end}
+  .wc-tree-note{display:none}
+}
+@media(max-width:740px) and (max-height:500px){
+  .wc-tree-stage .wc-hero-content{padding-left:13px;padding-right:13px}
+  .wc-tree-top>div{gap:10px}
+  .wc-tree-top .wc-eyebrow{font-size:7px;letter-spacing:.6px}
+  .wc-tree-top .wc-points{font-size:8px}
+  .wc-tree-layout{grid-template-columns:minmax(0,1fr) 203px;gap:15px}
+  .wc-tree-branches{gap:10px}
+  .wc-branch-label{font-size:9px}
+  .wc-node-name{font-size:9px}
+  .wc-node-detail{padding-left:12px}
+}

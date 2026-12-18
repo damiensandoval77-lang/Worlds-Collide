@@ -122,7 +122,17 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
     await mobile.locator('[data-wc-tab]').filter({hasText:text}).tap();
     const bounds=await mobile.locator('#panel').boundingBox();assert(bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=width+1,'Menu stays inside viewport');
     assert(await mobile.locator('#deployHero').isVisible(),'Deploy remains reachable');
-    if(/skill/.test(text.source)){const file=prefix+'-rpg-tree-'+width+'.png';await mobile.screenshot({path:file});report.screens.push(file);}
+    if(/skill/.test(text.source)){
+     const clip=await mobile.locator('#wcTabContent').boundingBox();
+     for(const node of await mobile.locator('[data-node]').all()){const b=await node.boundingBox();assert(b.y>=clip.y-1&&b.y+b.height<=clip.y+clip.height+1,'Every skill node fits above the roster footer');}
+     for(let node=0;node<6;node++){
+      await mobile.locator('[data-node]').nth(node).tap();
+      const upgrade=await mobile.locator('#unlockNode').boundingBox();assert(upgrade.y>=clip.y&&upgrade.y+upgrade.height<=clip.y+clip.height+1,'Learn button visible for every selected node without scrolling');
+     }
+     await mobile.locator('[data-node]').first().tap();
+     await mobile.locator('#unlockNode').tap();assert.equal((await mobile.evaluate(()=>__wcRPG.progress(1))).spent,1,'Phone tree upgrade works with touch');
+     const file=prefix+'-rpg-tree-'+width+'.png';await mobile.screenshot({path:file});report.screens.push(file);
+    }
    }
    await mobile.locator('[data-wc-tab]').filter({hasText:/overview/i}).tap();
    const rosterFile=prefix+'-rpg-roster-'+width+'.png';await mobile.screenshot({path:rosterFile});report.screens.push(rosterFile);
