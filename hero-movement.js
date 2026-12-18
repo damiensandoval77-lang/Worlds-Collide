@@ -44,6 +44,9 @@ WC.movement = (() => {
   function grounded(){return !p.flight&&!state.zip&&p.vJump<=0&&(p.jumpHeight||0)<=floorAt()+1.1;}
   function clearPathAt(x,y,foot,r=17){
     if(Math.abs(x)>area-r||Math.abs(y)>area-r)return false;
+    // The pit bank is a real vertical face. Falling below the floor must not let
+    // a fast runner emerge on the far side and snap back up to ground height.
+    if(activeCourse()&&foot<-.05&&!inside(x,y,route.gap,-2))return false;
     return !buildings.some(b=>inside(x,y,b,r)&&foot<b.h-2);
   }
   const originalMove=move;

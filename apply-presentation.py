@@ -17,6 +17,7 @@ once("disc(0,1.3,0,100,100,'#1e3448');hoop(0,1.5,0,97,3,'#81e2f4',.8);hoop(0,1.6
 once("box(0,2,0,58,12,58,'#526f83');ellipsoid([0,48,0],[24,24,24],'#3b8da9',.65,0,12,20);hoop(0,48,0,32,1.5,'#a5edff',.9,true);", "if(!(typeof WC!=='undefined'&&WC.movement?.routeSnapshot?.().active)){box(0,2,0,42,7,42,'#3a5263');box(0,9,0,34,1.4,34,'#77909c');ellipsoid([0,22,0],[8,8,8],'#62bbd3',.45,0,7,12);hoop(0,22,0,12,.65,'#91d8e6',.45,true);}")
 path.write_text(source)
 build=json.loads(Path('_site/build.json').read_text())
+build['gameFeel']['sameCharacterGeometry']=False
 build['sha256']=hashlib.sha256(source.encode()).hexdigest()
 build['presentation']={'meshStyle':'bevelled-armor-v23','briefingCoreDiameter':16,'briefingCoreHeight':22,'retainedSkeletonBones':19}
 Path('_site/build.json').write_text(json.dumps(build))

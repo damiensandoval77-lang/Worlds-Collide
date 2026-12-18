@@ -23,6 +23,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     art: () => ({catalog: WC.art.catalog(), status: WC.art.status()}),
     loadArt: hero => WC.art.load(hero),
     input: () => WC.input.snapshot(),
+    freezeClock: value => WC.input.freezeSimulation(value),
     interaction: () => WC.contextInteraction(),
     configure(options={}) {
       if(options.input){keys={};joy.x=Number(options.input[0])||0;joy.y=Number(options.input[1])||0;}
@@ -56,11 +57,13 @@ if (new URLSearchParams(location.search).has('verify')) {
         building=buildings.find(item=>!item.landmark&&item.h>=120&&item.y-26>-area+30&&!collide(item.x+item.w/2,item.y-26,18));
         if(!building)throw Error('No real mission building has a walkable camera-occlusion fixture');
         p.x=building.x+building.w/2;p.y=building.y-26;
+      }else if(kind==='briefing'){
+        p.x=0;p.y=-45;building={name:'Low command hologram',height:30};
       }else if(kind==='hubSouth'){
         p.x=0;p.y=600;building=buildings.find(item=>item.stationWall&&item.y===632&&item.w>1000);
       }else throw Error('Unknown camera scene');
       enemies=[];p.jumpHeight=Number(options.lift)||0;p.flight=save.hero===1&&p.jumpHeight>0?1:0;p.vJump=0;p.rigJumpStart=time;
-      p.rigAction=null;p.rigUntil=0;p.dx=0;p.dy=-1;cam.x=p.x;cam.y=p.y;shake=0;
+      p.rigAction=null;p.rigUntil=0;p.dx=Number(options.dx)||0;p.dy=Number.isFinite(options.dy)?options.dy:-1;cam.x=p.x;cam.y=p.y;shake=0;
       paused=true;pausedRender=false;WC.updateHUD(true);draw();
       return {game:wcTestSnapshot(),building:{...building},walkable:!collide(p.x,p.y,18)};
     },

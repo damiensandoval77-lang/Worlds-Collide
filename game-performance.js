@@ -1,4 +1,4 @@
-/* Same meshes, materials and save data; reuse stationary geometry and pose storage. */
+/* Reuse stationary geometry and pose storage; retain the shared skeletal animation contract. */
 const wcPerformance = (() => {
   'use strict';
   const verify = new URLSearchParams(location.search).has('verify');

@@ -200,10 +200,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){wcClearCon
 C.tabIndex=0;C.setAttribute('aria-label','Game world. Move with WASD or arrow keys.');
 WC.input={clear:wcClearControls,snapshot:()=>({joy:{...joy},keys:{...keys},attacking,guarding,joyId,attackPointer,guardPointer,jumpPointer,movement:WC.movement?.snapshot(),pending:WC.getPending?.()||null,frameTarget:60,...wcInputState})};
 
+// Only test profiles can freeze the animation clock while delivering real hardware events.
+// The acceptance route then advances the normal engine in identical 1/60-second steps.
+if(new URLSearchParams(location.search).has('verify'))WC.input.freezeSimulation=value=>{wcInputState.verificationFrozen=!!value;frameDebt=0;last=performance.now();pausedRender=false;};
+
 // Preserve pacing remainder on high-refresh displays; simulate stalls in small collision-safe steps.
 function loop(timestamp){
  if(H>W){if(!wasPortrait){wcClearControls();wasPortrait=true;}last=timestamp;frameDebt=0;requestAnimationFrame(loop);return;}
  if(wasPortrait){wasPortrait=false;pausedRender=false;last=timestamp;lastDraw=timestamp;frameDebt=0;}
+ if(wcInputState.verificationFrozen){last=timestamp;frameDebt=0;lastDraw=timestamp;if(!pausedRender){draw();pausedRender=true;}requestAnimationFrame(loop);return;}
  const elapsed=Math.max(0,Math.min(.067,(timestamp-last)/1000||0));last=timestamp;
  if(paused){frameDebt=0;if(!pausedRender){draw();pausedRender=true;}lastDraw=timestamp;requestAnimationFrame(loop);return;}
  frameDebt=Math.min(.067,frameDebt+elapsed);

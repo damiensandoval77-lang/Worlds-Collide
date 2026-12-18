@@ -16,7 +16,7 @@ module.exports=async function verifyHeroRoute({browser,url,prefix,report,pass}){
   async function down(id){
    await run();
    if(mode==='keyboard'){const key=keyMap[id]||id;await page.keyboard.down(key);keys.add(key);}
-   else{const b=await center('#'+id),point={id:id==='jump'?202:id==='guard'?203:204,x:b.x,y:b.y,radiusX:7,radiusY:7,force:1};contacts.set(id,point);await dispatch('touchStart',[point]);}
+   else{const b=await center('#'+id),point={id:id==='jump'?12:id==='guard'?13:14,x:b.x,y:b.y,radiusX:7,radiusY:7,force:1};contacts.set(id,point);await dispatch('touchStart',[point]);}
    return step(0);
   }
   async function up(id){
@@ -34,7 +34,7 @@ module.exports=async function verifyHeroRoute({browser,url,prefix,report,pass}){
    }else{
     let point=contacts.get('stick');
     if(!x&&!y){if(point){await dispatch('touchEnd',[point]);contacts.delete('stick');}}
-    else{const b=await center('#stick'),length=Math.hypot(x,y);const next={id:201,x:b.x+x/length*b.w*.335,y:b.y+y/length*b.w*.335,radiusX:7,radiusY:7,force:1};await dispatch(point?'touchMove':'touchStart',[next]);contacts.set('stick',next);}
+    else{const b=await center('#stick'),length=Math.hypot(x,y);const next={id:11,x:b.x+x/length*b.w*.335,y:b.y+y/length*b.w*.335,radiusX:7,radiusY:7,force:1};await dispatch(point?'touchMove':'touchStart',[next]);contacts.set('stick',next);}
    }
    return step(0);
   }
@@ -45,7 +45,7 @@ module.exports=async function verifyHeroRoute({browser,url,prefix,report,pass}){
   async function setup(hero,part){await release();await page.evaluate(({hero,part})=>__wcRPG.routeSetup(hero,part),{hero,part});return step(0);}
   try{
    await page.goto(url,{waitUntil:'load',timeout:60000});await page.waitForFunction(()=>window.__wcRPG&&document.documentElement.dataset.heroRenderer==='portrait-v16',{},{timeout:45000});
-   await page.locator('#play').click();
+   await page.locator('#play').click();await page.evaluate(()=>__wcRPG.freezeClock(true));
    for(let hero=0;hero<6;hero++){
     const row={hero,mode};
     await setup(hero,'sprint');const sprintBefore=await move(0,-1),sprintAfter=await step(.85);
@@ -70,6 +70,7 @@ module.exports=async function verifyHeroRoute({browser,url,prefix,report,pass}){
     const gap=await page.evaluate(()=>{let max=0,minY=Infinity,s;for(let t=0;t<1.25;t+=1/60){s=__wcRPG.advance(1/60);max=Math.max(max,s.player.jumpHeight);minY=Math.min(minY,s.player.y);}return {max,minY,game:s};});
     row.gapPeak=+gap.max.toFixed(2);row.gapCrossed=gap.minY< -355;row.flight=gap.game.movement.flight;
     if([0,1,2].includes(hero))assert(row.gapCrossed,row.name+' crosses the wide gap with its traversal');
+    if(hero===3)assert.equal(row.gapCrossed,false,'A short hop cannot walk under the far bank and snap to the floor');
     if(hero===1){assert(row.flight,'Only Daybreak holds flight after releasing Jump');assert(gap.game.player.energy<100,'Sustained flight consumes energy');await tap('jump');await step(.5);assert.equal((await state()).player.flight,0,'Flight can dive to ground on the same button');}
     else assert.equal(gap.game.player.flight,0,row.name+' does not inherit sustained flight');
     await setup(hero,'bypass');await move(0,-1);const bypass=await step(1.9);assert(bypass.player.y< -355&&bypass.player.jumpHeight===0,row.name+' can take the flat gap bypass');
@@ -86,6 +87,13 @@ module.exports=async function verifyHeroRoute({browser,url,prefix,report,pass}){
     const file=prefix+'-identity-'+mode+'-'+hero+'.png';await page.evaluate(()=>__wcRPG.render());await page.screenshot({path:file});report.screens.push(file);row.screenshot=file;
 
     await setup(hero,'sprint');await down('guard');const guardingStart=await move(0,-1),guardingEnd=await step(.65);row.guardAdvance=+(guardingStart.player.y-guardingEnd.player.y).toFixed(2);await up('guard');
+    if(hero===5){
+     await setup(hero,'encounter');await down('guard');const beforeBlock=await state(),blocked=await page.evaluate(()=>__wcRPG.hit(10));
+     assert.equal(blocked.player.hp,beforeBlock.player.hp,'A real '+mode+' timed shield input prevents health damage');
+     assert.equal(blocked.player.energy,beforeBlock.player.energy-8,'Timed shield input pays its energy cost');
+     assert(blocked.combat.riposteRemaining>0,'Timed shield input readies a counter');await up('guard');
+     const beforeCounter=await state();await tap('attack');const counter=await step(.05);assert(counter.enemies.some((e,i)=>e.hp<beforeCounter.enemies[i].hp),'The same Attack button executes the shield counter');
+    }
     await setup(hero,'heavy');const offered=await page.evaluate(()=>__wcRPG.interaction());
     if(hero===0){assert(offered.available&&offered.kind==='vehicle','Faultline is offered the heavy lift');await tap('interact');assert((await state()).carrying,'Faultline physically lifts the cargo');await tap('interact');assert.equal((await state()).carrying,false,'The existing Use control throws the cargo');}
     else assert.equal(offered.available,false,row.name+' cannot lift the heavy cargo');
