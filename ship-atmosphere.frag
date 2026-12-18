@@ -29,8 +29,9 @@ void main(){
     // A soft camera-side fill preserves rear costume colors at phone scale.
     vec3 key=normalize(vec3(-.35,.82,.45));
     float diffuse=max(dot(n,key),0.),backFill=max(dot(n,normalize(vec3(.45,.42,.78))),0.);
-    c=vColor*(.48+.12*n.y+diffuse*.65)+vColor*vec3(.20,.22,.25)*backFill;
-    c+=pow(max(dot(n,normalize(view+key)),0.),42.)*.10;
+    c=vColor*(.37+.15*n.y+diffuse*.77)+vColor*vec3(.16,.21,.28)*backFill;
+    c+=pow(max(dot(n,normalize(view+key)),0.),42.)*.08;
+    if(uShipArt>.5)c+=vec3(.025,.041,.055)*rim;
     c+=(vColor*.15+vec3(.018))*rim;
     c*=1.-edge*.12;
     fog=(uShipArt>.5?smoothstep(650.,1950.,d)*.29:smoothstep(390.,1450.,d)*.76)*.5;
@@ -38,11 +39,17 @@ void main(){
     // Neutral ivory hull, dark deck and warm key light remain separate materials.
     vec3 key=normalize(vec3(-.35,.86,.48));
     float diffuse=max(dot(n,key),0.),bounce=max(dot(n,normalize(vec3(.65,.28,-.66))),0.);
-    c=vColor*(.39+.13*n.y+diffuse*.63)*vec3(1.07,1.035,.97);
+    c=vColor*(.29+.12*n.y+diffuse*.68)*vec3(1.065,1.025,.96);
+    // Broad, low-cost overhead light pools suggest alternating ceiling bays.
+    // World anchored so lighting does not swim with the camera.
+    vec2 bay=abs(fract(vPos.xz/150.+.5)-.5)*2.;
+    float pool=1.-smoothstep(.15,1.,min(bay.x,bay.y));
+    float ceilingBounce=smoothstep(35.,270.,vPos.y);
+    c+=vColor*(.045+pool*.10)*vec3(1.08,1.035,.92)*(1.-ceilingBounce*.45);
     c+=vColor*vec3(.12,.18,.22)*bounce;
     c+=vColor*.11*max(dot(n,view),0.);
-    c*=mix(.76,1.,smoothstep(0.,38.,vPos.y));
-    c+=pow(max(dot(n,normalize(view+key)),0.),48.)*.13;
+    c*=mix(.66,1.,smoothstep(0.,52.,vPos.y));
+    c+=pow(max(dot(n,normalize(view+key)),0.),48.)*.09;
     c+=vColor*vec3(.10,.12,.14)*rim;
     // Fine material variation, without the noisy blue concrete grain of the prototype.
     float grain2=fract(sin(dot(floor(vPos*.14),vec3(19.19,71.13,24.7)))*43758.5453);
