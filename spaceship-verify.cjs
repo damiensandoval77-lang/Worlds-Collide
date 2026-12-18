@@ -14,6 +14,10 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
   const keyMap={jump:'j',dash:'Shift',interact:'e'};
   const center=async selector=>{const b=await page.locator(selector).boundingBox();assert(b,'Visible '+selector);return {x:b.x+b.width/2,y:b.y+b.height/2,w:b.width};};
   const touch=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:[point]});
+  const released=id=>page.waitForFunction(id=>{
+   const input=__wcRPG.input();
+   return id==='jump'?input.jumpPointer===null&&!input.movement.held:input.joyId===null&&input.joy.x===0&&input.joy.y===0;
+  },id,{timeout:5000});
   async function down(id){
    await run();
    if(mode==='keyboard'){const key=keyMap[id]||id;await page.keyboard.down(key);keys.add(key);}
@@ -22,7 +26,7 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
   }
   async function up(id){
    if(mode==='keyboard'){const key=keyMap[id]||id;await page.keyboard.up(key);keys.delete(key);}
-   else{const point=contacts.get(id);if(point){await touch('touchEnd',point);contacts.delete(id);}}
+   else{const point=contacts.get(id);if(point){await touch('touchEnd',point);contacts.delete(id);if(id==='jump')await released(id);}}
    return step(0);
   }
   async function tap(id){await down(id);return up(id);}
@@ -34,14 +38,19 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
     for(const key of wanted)if(!keys.has(key)){await page.keyboard.down(key);keys.add(key);}
    }else{
     const previous=contacts.get('stick');
-    if(!x&&!y){if(previous){await touch('touchEnd',previous);contacts.delete('stick');}}
+    if(!x&&!y){if(previous){await touch('touchEnd',previous);contacts.delete('stick');await released('stick');}}
     else{const b=await center('#stick'),length=Math.hypot(x,y),point={id:11,x:b.x+x/length*b.w*.335,y:b.y+y/length*b.w*.335,radiusX:7,radiusY:7,force:1};await touch(previous?'touchMove':'touchStart',point);contacts.set('stick',point);}
    }
    return step(0);
   }
   async function release(){
    if(mode==='keyboard'){for(const key of keys)await page.keyboard.up(key);keys.clear();}
-   else{for(const point of contacts.values())await touch('touchEnd',point);contacts.clear();}
+   else{
+    const owned=[...contacts.keys()];for(const point of contacts.values())await touch('touchEnd',point);contacts.clear();
+    // CDP acknowledgement can precede delivery of the trusted pointerup event.
+    // Wait for the game's real ownership state before simulating the next frame.
+    for(const id of owned)if(id==='jump'||id==='stick')await released(id);
+   }
   }
   async function setup(hero,scene='spawn'){await release();await page.evaluate(({hero,scene})=>__wcRPG.shipSetup(hero,scene),{hero,scene});return step(0);}
   async function screenshot(label){

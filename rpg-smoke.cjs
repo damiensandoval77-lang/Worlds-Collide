@@ -13,10 +13,10 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   if(!url){server=require('./qa-server.cjs')();await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';}
   url+=(url.includes('?')?'&':'?')+'verify=1';
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  await require('./controls-feel-verify.cjs')({browser,url,prefix,report,pass});
-  await require('./hero-route-verify.cjs')({browser,url,prefix,report,pass});
   await require('./jump-charge-verify.cjs')({browser,url,prefix,report,pass});
   await require('./spaceship-verify.cjs')({browser,url,prefix,report,pass});
+  await require('./controls-feel-verify.cjs')({browser,url,prefix,report,pass});
+  await require('./hero-route-verify.cjs')({browser,url,prefix,report,pass});
   const context=await browser.newContext({viewport:{width:1100,height:650},serviceWorkers:'block'});
   page=await context.newPage();
   const errors=[];

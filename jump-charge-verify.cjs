@@ -28,6 +28,12 @@ module.exports=async function verifyJumpCharge({browser,url,prefix,report,pass})
       }else if(jumpContact){
         await cdp.send('Input.dispatchTouchEvent',{type:cancelled?'touchCancel':'touchEnd',touchPoints:cancelled?[]:[jumpContact]});jumpContact=null;
       }
+      // The CDP acknowledgement can precede renderer delivery of pointercancel.
+      // Wait for the real input owner to release before advancing a frozen clock;
+      // otherwise a synchronous simulation loop can run ahead of that event.
+      await page.waitForFunction(()=>{
+        const input=__wcRPG.input();return input.jumpPointer===null&&!input.movement?.held;
+      },{},{timeout:2000});
       return step(0);
     }
     async function setup(hero,part='sprint'){
