@@ -95,7 +95,23 @@ module.exports=async function verifyHeroRoute({browser,url,prefix,report,pass}){
      const beforeCounter=await state();await tap('attack');const counter=await step(.05);assert(counter.enemies.some((e,i)=>e.hp<beforeCounter.enemies[i].hp),'The same Attack button executes the shield counter');
     }
     await setup(hero,'heavy');const offered=await page.evaluate(()=>__wcRPG.interaction());
-    if(hero===0){assert(offered.available&&offered.kind==='vehicle','Faultline is offered the heavy lift');await tap('interact');assert((await state()).carrying,'Faultline physically lifts the cargo');await tap('interact');assert.equal((await state()).carrying,false,'The existing Use control throws the cargo');}
+    if(hero===0){
+     assert(offered.available&&offered.kind==='vehicle','Faultline is offered the heavy lift');
+     await tap('interact');const lifted=await state();
+     assert(lifted.carrying,'One real '+mode+' Use activation lifts the cargo without a duplicate throw');
+     assert.equal(lifted.player.throwFx,null,'The pickup gesture does not also create a throw projectile');
+     await tap('interact');assert.equal((await state()).carrying,false,'An immediate separate Use activation throws the cargo');
+     if(mode==='touch'){
+      await setup(hero,'heavy');await down('interact');await run();
+      await dispatch('touchCancel',[]);contacts.delete('interact');
+      assert.equal((await state()).carrying,false,'A canceled touch cannot pick up cargo');
+      assert.equal(await page.evaluate(()=>__wcRPG.input().interactPointer),null,'Canceled Use releases its pointer owner');
+      await run();await page.locator('#interact').focus();await page.keyboard.press('Enter');
+      assert((await state()).carrying,'Native keyboard activation of the focused Use button still picks up cargo');
+      await page.keyboard.press('Enter');assert.equal((await state()).carrying,false,'A second native keyboard activation throws cargo');
+      pass('Each touch Use gesture activates once; cancellation and focused-button keyboard activation remain correct');
+     }
+    }
     else assert.equal(offered.available,false,row.name+' cannot lift the heavy cargo');
     rows.push(row);console.log('HERO ROUTE',JSON.stringify(row));
    }

@@ -56,7 +56,7 @@ document.addEventListener('pointercancel',event=>wcMenuPointerStarts.delete(even
 document.addEventListener('click',event=>{
   const overlay=$('overlay');
   if(!overlay.classList.contains('open')||!overlay.contains(event.target))return;
-  if(event.detail===0){wcMenuPointerStarts.clear();return;}
+  if(wcKeyboardClick(event)){wcMenuPointerStarts.clear();return;}
   const beganHere=typeof event.pointerId==='number'?wcMenuPointerStarts.has(event.pointerId):wcMenuPointerStarts.size>0;
   wcMenuPointerStarts.clear();
   if(!beganHere){event.preventDefault();event.stopImmediatePropagation();}

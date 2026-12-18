@@ -157,10 +157,14 @@ function wcPerformAction(id){
  else if(id==='interact'){if(WC.contextInteraction().available){interact();result=true;}}
  wcInputState.lastAction=id;wcInputState.accepted=!!result;WC.updateHUD(true);return result;
 }
+// Some touch browsers emit a compatibility click with detail 0. That is
+// still the pointer gesture already handled above, not a second activation.
+// Native keyboard/accessibility clicks have no pointer or touch provenance.
+function wcKeyboardClick(event){return event.detail===0&&!event.pointerType&&!event.sourceCapabilities?.firesTouchEvents;}
 for(const id of ['special','skill2','skill3','ultimate','dash']){
  const button=$(id);
  button.onpointerdown=event=>{if(event.button>0)return;event.preventDefault();if(!paused)C.focus({preventScroll:true});wcPerformAction(id);};
- button.onclick=event=>{if(event.detail===0)wcPerformAction(id);};
+ button.onclick=event=>{if(wcKeyboardClick(event))wcPerformAction(id);};
 }
 
 // Use may replace the field with a menu. Keep its contact captured until release
@@ -177,7 +181,7 @@ interactBtn.onpointerup=event=>{
  if(event.clientX>=bounds.left&&event.clientX<=bounds.right&&event.clientY>=bounds.top&&event.clientY<=bounds.bottom)wcPerformAction('interact');
 };
 interactBtn.onpointercancel=interactBtn.onlostpointercapture=event=>{if(event.pointerId===interactPointer)interactPointer=null;};
-interactBtn.onclick=event=>{if(event.detail===0)wcPerformAction('interact');};
+interactBtn.onclick=event=>{if(wcKeyboardClick(event))wcPerformAction('interact');};
 
 // Traversal owns its contact until release: tap, hold and release share one control.
 const jumpBtn=$('jump');
@@ -186,7 +190,7 @@ function wcJumpRelease(cancelled=false){WC.movement?.jumpRelease(cancelled);WC.u
 jumpBtn.onpointerdown=event=>{if(paused||H>W||jumpPointer!==null||event.button>0)return;event.preventDefault();C.focus({preventScroll:true});jumpPointer=event.pointerId;jumpBtn.setPointerCapture(event.pointerId);wcJumpPress();};
 jumpBtn.onpointerup=event=>{if(event.pointerId!==jumpPointer)return;jumpPointer=null;wcJumpRelease(false);};
 jumpBtn.onpointercancel=jumpBtn.onlostpointercapture=event=>{if(event.pointerId!==jumpPointer)return;jumpPointer=null;wcJumpRelease(true);};
-jumpBtn.onclick=event=>{if(event.detail===0)wcPerformAction('jump');};
+jumpBtn.onclick=event=>{if(wcKeyboardClick(event))wcPerformAction('jump');};
 jumpBtn.onkeydown=event=>{if((event.key===' '||event.key==='Enter')&&!event.repeat){event.preventDefault();wcJumpPress();}};
 jumpBtn.onkeyup=event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();wcJumpRelease(false);}};
 jumpBtn.onblur=()=>{if(jumpPointer===null)wcJumpRelease(true);};
@@ -196,9 +200,9 @@ jumpBtn.onblur=()=>{if(jumpPointer===null)wcJumpRelease(true);};
 for(const [id,show] of [['heroes',()=>heroMenu()],['missions',()=>missionMenu()],['pause',()=>pauseMenu()]]){
  const button=$(id);
  button.onpointerdown=event=>{if(event.button>0||paused||H>W)return;event.preventDefault();show();};
- button.onclick=event=>{if(event.detail===0&&!paused&&H<=W)show();};
+ button.onclick=event=>{if(wcKeyboardClick(event)&&!paused&&H<=W)show();};
 }
-attackBtn.onclick=event=>{if(event.detail===0&&!paused&&H<=W){attack();WC.updateHUD(true);}};
+attackBtn.onclick=event=>{if(wcKeyboardClick(event)&&!paused&&H<=W){attack();WC.updateHUD(true);}};
 attackBtn.onkeydown=event=>{if((event.key===' '||event.key==='Enter')&&!paused){event.preventDefault();if(!event.repeat){attacking=true;attack();}}};
 attackBtn.onkeyup=event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();attacking=false;}};
 attackBtn.onblur=()=>{if(attackPointer===null)attacking=false;};
