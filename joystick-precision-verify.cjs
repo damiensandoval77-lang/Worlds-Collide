@@ -7,11 +7,11 @@ const dot=(a,b)=>a.x*b.x+a.y*b.y;
 const overlap=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
 
 module.exports=async function verifyJoystickPrecision({browser,url,prefix='local',report,pass,settingsOnly=false}){
- const evidence={scope:settingsOnly?'settings':'all',directions:[],steering:[],sizes:[],resizes:[],preferences:[],screens:[]};
+ const evidence={browser:browser.version(),scope:settingsOnly?'settings':'all',directions:[],steering:[],sizes:[],resizes:[],preferences:[],pointerDeliveries:[],screens:[]};
  const context=await browser.newContext({viewport:{width:844,height:390},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'});
- const page=await context.newPage(),cdp=await context.newCDPSession(page),errors=[],contacts=new Map();
+ const page=await context.newPage(),cdp=await context.newCDPSession(page),errors=[],contacts=new Map(),contactStarts=new Map();
  page.on('pageerror',error=>errors.push(error.message));
- const read=()=>page.evaluate(()=>({game:__wcRPG.snapshot(),input:__wcRPG.input(),camera:__wcRPG.cameraControl(),controls:__wcRPG.controls(),basis:__wcRPG.shipScreenInput(1,0)}));
+ const read=()=>page.evaluate(()=>({game:__wcRPG.snapshot(),input:__wcRPG.input(),camera:__wcRPG.cameraControl(),controls:__wcRPG.controls(),basis:__wcRPG.shipScreenInput(1,0),pointerEvent:window.__wcPrecisionPointerEvents?.at(-1)||null}));
  const layoutFrame=()=>page.evaluate(()=>({browser:{width:innerWidth,height:innerHeight},resolved:__wcRPG.controls().viewport,boxes:Object.fromEntries(['attack','jump','stick'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [id,{x:r.x,y:r.y,width:r.width,height:r.height}];}))}));
  const resize=async size=>{
   const before=await layoutFrame();await page.setViewportSize(size);const immediate=await layoutFrame();
@@ -24,6 +24,11 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
  const center=async selector=>{const b=await page.locator(selector).boundingBox();assert(b,'Visible '+selector);return {x:b.x+b.width/2,y:b.y+b.height/2,width:b.width,height:b.height};};
  const touch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
  const finger=(id,p)=>({id,x:p.x,y:p.y,radiusX:7,radiusY:7,force:1});
+ const pointerCursor=()=>page.evaluate(()=>window.__wcPrecisionPointerEvents?.at(-1)?.sequence||0);
+ async function waitPointer(type,point,after,pointerId=null){
+  const handle=await page.waitForFunction(({type,point,after,pointerId})=>(window.__wcPrecisionPointerEvents||[]).find(event=>event.sequence>after&&event.type===type&&event.trusted&&(pointerId===null||event.pointerId===pointerId)&&Math.abs(event.x-point.x)<.01&&Math.abs(event.y-point.y)<.01),{type,point,after,pointerId},{polling:'raf',timeout:10000});
+  const event=await handle.jsonValue();await handle.dispose();return event;
+ }
  function allocateContactId(){
   const used=new Set([...contacts.values()].map(contact=>contact.id));
   assert.equal(used.size,contacts.size,'Every live touch owner has a distinct protocol contact ID');
@@ -32,10 +37,18 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   const id=Array.from({length:15},(_,i)=>i+1).find(value=>!used.has(value));
   assert(id!==undefined,'A released or cancelled contact ID is available');return id;
  }
- async function begin(name,p,resume=true){assert(!contacts.has(name),'No duplicate live touch owner '+name);if(resume)await run();const f=finger(allocateContactId(),p);contacts.set(name,f);await touch('touchStart',[f]);return f;}
- async function move(name,p){const f={...contacts.get(name),x:p.x,y:p.y};assert(Number.isFinite(f.id),'Owned contact '+name);contacts.set(name,f);await touch('touchMove',[f]);return f;}
- async function end(name){const f=contacts.get(name);if(f){await touch('touchEnd',[f]);contacts.delete(name);}}
- async function cancelAll(){if(contacts.size)await touch('touchCancel',[]);contacts.clear();}
+ async function begin(name,p,resume=true){assert(!contacts.has(name),'No duplicate live touch owner '+name);if(resume)await run();const f=finger(allocateContactId(),p),after=await pointerCursor();contacts.set(name,f);await touch('touchStart',[f]);contactStarts.set(name,await waitPointer('pointerdown',f,after));return f;}
+ async function move(name,p){
+  const f={...contacts.get(name),x:p.x,y:p.y},origin=contactStarts.get(name);assert(Number.isFinite(f.id)&&origin,'Owned contact '+name);
+  const after=await pointerCursor();contacts.set(name,f);await touch('touchMove',[f]);
+  const immediate=await page.evaluate(()=>({at:performance.now(),joy:__wcRPG.input().joy,pointerEvent:window.__wcPrecisionPointerEvents.at(-1)}));
+  // CDP acknowledgment can precede the coalesced DOM move. Observe delivery
+  // to this physical pointer and position before reading gameplay state.
+  const acknowledged=await waitPointer('pointermove',f,after,origin.pointerId);
+  evidence.pointerDeliveries.push({name,dispatched:f,after,origin,immediate,acknowledged});return f;
+ }
+ async function end(name){const f=contacts.get(name);if(f){await touch('touchEnd',[f]);contacts.delete(name);contactStarts.delete(name);}}
+ async function cancelAll(){if(contacts.size)await touch('touchCancel',[]);contacts.clear();contactStarts.clear();}
  async function setup(hero=3){await cancelAll();await page.evaluate(hero=>{__wcRPG.setup(hero);__wcRPG.configure({running:true});__wcRPG.render();},hero);await page.keyboard.press('c');return frame(0);}
  async function stickPoint(vector){const b=await center('#stick');return {x:b.x+vector.x*b.width*.33,y:b.y+vector.y*b.height*.33};}
  async function holdStick(vector){return begin('stick',await stickPoint(vector));}
@@ -88,6 +101,16 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   evidence.sizes.push({width,height,scale,boxes,stick,hud,jumpAttackReach:reach});return boxes;
  }
  try{
+  await page.addInitScript(()=>{
+   let sequence=0;window.__wcPrecisionPointerEvents=[];
+   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,event=>{
+    if(event.pointerType!=='touch')return;
+    const trace=window.__wcPrecisionPointerEvents;
+    const rect=document.getElementById('stick')?.getBoundingClientRect(),stickBounds=rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null;
+    trace.push({sequence:++sequence,type,target:event.target.id,pointerId:event.pointerId,x:event.clientX,y:event.clientY,buttons:event.buttons,trusted:event.isTrusted,timeStamp:event.timeStamp,observedAt:performance.now(),stickBounds,joy:window.__wcRPG?.input().joy||null});
+    if(trace.length>512)trace.shift();
+   });
+  });
   await page.goto(url,{waitUntil:'load',timeout:60000});
   await page.waitForFunction(()=>window.__wcRPG?.controls&&document.documentElement.dataset.heroRenderer==='portrait-v16',{},{timeout:45000});
   await page.evaluate(()=>__wcRPG.freezeClock(true));await page.locator('#play').tap();
@@ -106,16 +129,17 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
    evidence.directions.push({angle:angle*180/Math.PI,joy:actual,movement:moving,errorDegrees:error*180/Math.PI});await end('stick');
   }
   await setup();await holdStick({x:0,y:0});assert.deepEqual((await read()).input.joy,{x:0,y:0});
-  const magnitudes=[];
+  const magnitudes=[];evidence.deadzone=magnitudes;
   for(const radius of [.04,.06,.08,.15,.4,.7,1.05]){
-   await steerStick({x:radius,y:0});const joy=(await read()).input.joy;magnitudes.push({radius,magnitude:length(joy)});
+   const dispatched=await steerStick({x:radius,y:0}),sample=await read(),joy=sample.input.joy;magnitudes.push({radius,magnitude:length(joy),dispatched,pointerEvent:sample.pointerEvent,delivery:evidence.pointerDeliveries.at(-1)});
    if(radius<=.06)assert.equal(length(joy),0,'Thumb motion below the 7% radial deadzone stays neutral');
    else assert(joy.x>0&&Math.abs(joy.y)<.0001,'Thumb motion beyond the 7% boundary is accepted in its intended direction');
   }
+  evidence.deadzoneEvents=await page.evaluate(()=>window.__wcPrecisionPointerEvents);
   for(let i=2;i<magnitudes.length;i++)assert(magnitudes[i].magnitude>magnitudes[i-1].magnitude,'Joystick response grows continuously toward full speed');
   assert(Math.abs(magnitudes.at(-1).magnitude-1)<.001,'Full deflection still reaches full movement speed');
   await steerStick({x:0,y:0});assert.deepEqual((await read()).input.joy,{x:0,y:0},'Returning the same finger to center becomes neutral');
-  await end('stick');await waitNeutral();evidence.deadzone=magnitudes;
+  await end('stick');await waitNeutral();
   pass('Real touch preserves 16 analog directions, a 7% radial deadzone, proportional response and exact neutral release');
 
   await setup();await holdStick({x:.8,y:0});const held=await frame(.12),initial=unit({x:held.game.player.moveX,y:held.game.player.moveY}),oldBasis=held.basis;
@@ -230,6 +254,7 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   evidence.failure={error:String(error),state:await read().catch(()=>null),errors};
   await screenshot('failure').catch(()=>{});throw error;
  }finally{
+  evidence.pointerEvents=await page.evaluate(()=>window.__wcPrecisionPointerEvents||[]).catch(()=>[]);
   await cancelAll().catch(()=>{});await context.close();report.joystickPrecision=evidence;
   fs.writeFileSync(prefix+'-joystick-precision-report.json',JSON.stringify(evidence,null,2));
  }
