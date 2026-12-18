@@ -5,7 +5,7 @@ function wcMesh(v,idx,hero,positions){
  const out=[],faces=[],female=hero>=3,pal=WC_PALETTES[hero];
  const P=positions; const suit=pal[2],trim=pal[3],dark=[0x282326,0xb8b7ae,0x23354a,0x191b24,0x24202d,0x243c54][hero];
  function ell(x,y,z,rx,ry,rz,color,tilt=0,bone=3){
- const start=out.length/16, rings=12, sides=20, co=Math.cos(tilt),si=Math.sin(tilt);
+ const start=out.length/16, rings=rx<1.5?10:18, sides=rx<1.5?16:28, co=Math.cos(tilt),si=Math.sin(tilt);
  for(let j=0;j<=rings;j++)for(let k=0;k<=sides;k++){
  let t=Math.PI*j/rings,p=2*Math.PI*k/sides, nx=Math.sin(t)*Math.cos(p),ny=Math.cos(t),nz=Math.sin(t)*Math.sin(p);
  let X=rx*nx,Y=ry*ny,NX=nx/rx,NY=ny/ry,NZ=nz/rz,L=Math.hypot(NX,NY,NZ);
