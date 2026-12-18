@@ -1,0 +1,31 @@
+{
+  "reviewer": "/root/integration_editor",
+  "date": "2026-12-18",
+  "decision": "ready_to_publish",
+  "scope": "Company coordination infrastructure, not gameplay implementation",
+  "reviewed_files": {
+    "company/studio.py": "5167842255e589d895555878d7903bfa9d93230e2636f878614832ecaabbf036",
+    "company/test_studio.py": "f58e8d14ccd0379864293cc07cf8c39e42b376ab9c9d60bf3d5005f3fe786a49",
+    "company/manifest.json": "78b2a74388f5f2a812a47a804aaca5beae9a3fa9d92b565b977b801242422410",
+    "company/leases.json": "6161eaa6903b218752661343bb76713b72ad1f16462243cc1782815da572fcba",
+    ".github/workflows/company.yml": "5658079fb23296cdcaf11c6ac39aa5e2dd68b5037693c1f7c59fb9d39c842b43"
+  },
+  "resolved_findings": [
+    "Read permission authority from current integration tip while diffing department changes from merge-base.",
+    "Invalidate revoked or stale shared-source leases for already-forked departments.",
+    "Require the leased source baseline to be incorporated into the department merge-base.",
+    "Pin trusted CI checker and governance to the same integration commit.",
+    "Prioritize review-state tickets for editor prompts.",
+    "Describe live evidence as required rather than inferred from the state label."
+  ],
+  "verification": {
+    "safety_tests_passed": 12,
+    "safety_tests_total": 12,
+    "department_packages": 6,
+    "tickets": 24
+  },
+  "limitations": [
+    "Hashes bind exact reviewed content; they do not authenticate authorship or configure repository branch protection.",
+    "No queued gameplay implementation or live acceptance is asserted."
+  ]
+}

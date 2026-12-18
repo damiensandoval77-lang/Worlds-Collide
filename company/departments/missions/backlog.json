@@ -1,0 +1,131 @@
+{
+  "department": "missions",
+  "tickets": [
+    {
+      "id": "MIS-001",
+      "title": "Give Meridian's rescue two persistent, independently reachable groups",
+      "priority": 1,
+      "state": "ready",
+      "scope": [
+        "Replace only Chapter 1 task with two stable survivor groups, rescuable in either order through existing Use.",
+        "Keep opening and reinforcement enemy budgets, relay, Null Regent, dialogue, rewards and unlock rules unchanged.",
+        "Propose one validated missionObjective extension in the existing checkpoint and narrow shared context/render/state adapters; own future features/missions and tests/missions files."
+      ],
+      "acceptance": [
+        "Each distinct group advances 0/2 to 1/2 to completion once; repeated/canceled Use or the original rescued site cannot bypass group two or spawn duplicate reinforcements.",
+        "Both rescue orders work, with all six heroes able to take real keyboard/touch ground routes to both sites, relay and boss; no power prerequisite.",
+        "New 1/2 checkpoints survive death/reload; old task checkpoints start safely at 0/2; old fight2/relay/boss checkpoints never rerun rescue.",
+        "Wrong/malformed objective IDs, versions and duplicate IDs normalize as documented; a valid 2/2 task restores through one completion, while hero switch, pause, hub/resume and replay preserve their explicit lifecycle.",
+        "Use revalidates the same nearest-pending resolver at execution, including range/sight/phase; carried-object Throw and explicit vehicle fallback preserve priority, with no old single-site rescue fallthrough.",
+        "One complete checkpoint snapshot is written per partial rescue. Injected write failure preserves in-session progress and failure state but does not promise reload persistence.",
+        "Actual Chapter 1 task fixtures, not training AI or generic verification phase, observe one canonical transition and exactly two reinforcement enemies after both groups, including restored 2/2 and repeated callbacks.",
+        "No extra XP/shards/mastery; existing save/control values remain compatible and canonical completeSite/finish execute only as intended.",
+        "Independent editor approves matched 844x390 and 667x375 world/HUD/prompt captures, with every existing runtime release gate retained."
+      ],
+      "dependencies": [
+        "Integration approves optional checkpoint validation and counted assembly/state/render hooks before implementation.",
+        "World Art reviews survivor-group readability and shared renderer boundaries.",
+        "Enemies and Progression acknowledge unchanged encounter budgets and canonical rewards."
+      ],
+      "source_paths": [
+        "build-parts/part-013.txt",
+        "game-input.js",
+        "rpg-combat.js",
+        "rpg-ui.js",
+        "rpg-verify.js",
+        "hero-route-verify.cjs",
+        "apply-rpg.py",
+        "assemble-game.py"
+      ]
+    },
+    {
+      "id": "MIS-002",
+      "title": "Author one active signal-disarm encounter in Nocturne Ward",
+      "priority": 2,
+      "state": "queued",
+      "scope": [
+        "Design one Chapter 2 device encounter where choosing when to decode matters during a clearly signaled threat window.",
+        "Reuse tap-to-start stay-near decoding without requiring held Use alongside movement.",
+        "Review exact existing-reinforcement timing/budget, interrupt/reset rules and checkpoint boundary before code; no extra reward or silent difficulty increase."
+      ],
+      "acceptance": [
+        "Reviewed beat table specifies exact objectives, warnings, budget, pause, leave-range cancellation, death/reload and success.",
+        "Keyboard/touch device interaction works for every hero and active attack coordination leaves a fair opportunity to decode.",
+        "Interrupted decode cannot skip required combat or duplicate a wave; old chapter checkpoints remain compatible.",
+        "Actual phone-size renders show threat/goal readability; enemy editor and mission editor approve, with unchanged save/reward/release gates."
+      ],
+      "dependencies": [
+        "MIS-001 adapter/checkpoint pattern accepted in a candidate.",
+        "Enemies approves active encounter budget and Integration leases shared objective/AI boundaries.",
+        "Progression reviews any change to the timing of existing XP grants."
+      ],
+      "source_paths": [
+        "build-parts/part-013.txt",
+        "game-input.js",
+        "rpg-verify.js",
+        "rpg-combat.js"
+      ]
+    },
+    {
+      "id": "MIS-003",
+      "title": "Give storm-conductor recovery an authored route choice",
+      "priority": 3,
+      "state": "queued",
+      "scope": [
+        "Author one Chapter 3 recovery approach with a mandatory ground route and optional shortcut using existing hero mobility.",
+        "Preserve current collision/power identities and define a visible recovery destination/return beat.",
+        "Review retry/state behavior and landmarks before shared geometry changes; no new campaign canon or rewards."
+      ],
+      "acceptance": [
+        "All six heroes can finish on foot; eligible heroes use the documented shortcut while ineligible heroes cannot bypass intended geometry.",
+        "Camera rotation, labels and landmarks make the route intelligible at 844x390 and 667x375.",
+        "Death/reload, hero switch and hub return cannot strand the objective state or erase existing saves.",
+        "World Art and Combat review geometry/mobility contracts and all 48 original ground-connectivity combinations remain passing."
+      ],
+      "dependencies": [
+        "MIS-001 lifecycle and added-target reachability accepted.",
+        "World Art landmark proposal and Combat movement contract reviewed.",
+        "Integration approves saved recovery payload and shared rendering/collision lease."
+      ],
+      "source_paths": [
+        "build-parts/part-013.txt",
+        "hero-movement.js",
+        "hero-route-verify.cjs",
+        "rpg-verify.js",
+        "game-input.js"
+      ]
+    },
+    {
+      "id": "MIS-004",
+      "title": "Review and roll accepted objective patterns through the campaign",
+      "priority": 4,
+      "state": "queued",
+      "scope": [
+        "Create a reviewed beat table for each remaining chapter, including an explicit shield-generator proposal for Cinder Keep.",
+        "Map distinct purpose, visible objective, required targets, encounter budget, retry/save/skip rules and editor acceptance; avoid cloning one sequence eight times.",
+        "Coordinate canon with ship reactions and existing clear/replay rewards with Progression; implement bounded chapters one at a time."
+      ],
+      "acceptance": [
+        "Every changed chapter has exact objectives/triggers/retry rules tied to actual implemented functions and verified states.",
+        "Six-hero/eight-chapter matrix covers every added mandatory target; selected full real-input runs cover each distinct objective pattern.",
+        "Existing unlocked/completed history and old valid checkpoints resume or migrate under an approved policy without erasing mastery/controls.",
+        "Mission/art/enemy editor reviews reference exact candidates; Integration records successful candidate and live evidence before any chapter is live."
+      ],
+      "dependencies": [
+        "MIS-001, MIS-002 and MIS-003 individually accepted or explicitly revised before expansion.",
+        "Progression and Spaceship agree on canonical completion/replay and read-only chapter reactions.",
+        "Integration schedules serialized shared-file leases and retains publication gates."
+      ],
+      "source_paths": [
+        "build-parts/part-013.txt",
+        "rpg-ui.js",
+        "rpg-combat.js",
+        "spaceship-hub.js",
+        "rpg-smoke.cjs",
+        "gameplay-smoke.cjs",
+        "hero-route-verify.cjs",
+        ".github/workflows/pages.yml"
+      ]
+    }
+  ]
+}

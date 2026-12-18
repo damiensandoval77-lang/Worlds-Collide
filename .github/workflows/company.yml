@@ -1,0 +1,48 @@
+name: Company coordination
+on:
+  push:
+    branches: ['company/**']
+  pull_request:
+    branches: ['company/integration']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: company-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  coordination:
+    name: Check department packages and ownership
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check company packages
+        run: python company/studio.py validate
+      - name: Check coordination safety cases
+        run: python -m unittest discover -s company -p 'test_studio.py' -v
+      - name: Check department ownership with trusted coordinator code
+        env:
+          DEPARTMENT_BRANCH: ${{ github.head_ref || github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -eu
+          if [ "$DEPARTMENT_BRANCH" = "company/integration" ] && [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "Coordinator branch: company validation applies; no department lease required."
+            exit 0
+          fi
+          case "$DEPARTMENT_BRANCH" in
+            company/combat|company/enemies|company/world_art|company/spaceship|company/missions|company/progression)
+              department_name="${DEPARTMENT_BRANCH#company/}" ;;
+            *)
+              echo "A department branch is required for this integration request."
+              exit 1 ;;
+          esac
+          git fetch origin company/integration:refs/remotes/origin/company/integration
+          integration_tip="$(git rev-parse origin/company/integration)"
+          git show "$integration_tip:company/studio.py" > "$RUNNER_TEMP/wc-studio-trusted.py"
+          python "$RUNNER_TEMP/wc-studio-trusted.py" --root "$GITHUB_WORKSPACE" ownership \
+            --department "$department_name" --base "$integration_tip"

@@ -1,0 +1,38 @@
+{
+  "department": "combat",
+  "lead_agent": "/root/combat_lead",
+  "editor_agent": "/root/combat_editor",
+  "status": "approved_for_build",
+  "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
+  "reviewed_files": {
+    "company/departments/combat/BRIEF.md": "f402fbf9ab726f2fd76420acc137d96a0856fa9f6b548edc6e1b021cabb1a11a",
+    "company/departments/combat/backlog.json": "1feca3bd0dad765f16c859495540fe4c15c0dcdfe9f0fdab9705a379aa420d63"
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "finding": "Nonexistent future modules/tests were included in source_paths.",
+      "resolution": "Kept planned outputs in scope; source_paths now references only inspected existing source."
+    },
+    {
+      "severity": "high",
+      "finding": "swing.hit is a resolved-phase flag, not confirmed enemy contact.",
+      "resolution": "Required authoritative target count and added miss/prop/site-only acceptance."
+    },
+    {
+      "severity": "medium",
+      "finding": "The shared power clip could leak the accent into a later skill or ultimate.",
+      "resolution": "Required per-swing identity and subsequent-action/reset/pause-resume checks."
+    },
+    {
+      "severity": "medium",
+      "finding": "Rendered review and sampler resource acceptance were underspecified.",
+      "resolution": "Specified two matched phone viewports, motion sequences, exact timing thresholds with sampling tolerance, and no extra draw calls or repeated allocation."
+    },
+    {
+      "severity": "low",
+      "finding": "The brief omitted the owned requests prefix.",
+      "resolution": "Added company/requests/combat/**."
+    }
+  ]
+}

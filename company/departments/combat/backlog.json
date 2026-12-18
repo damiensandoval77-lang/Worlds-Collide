@@ -1,0 +1,126 @@
+{
+  "department": "combat",
+  "tickets": [
+    {
+      "id": "COM-001",
+      "title": "Align Faultline's third-hit presentation with existing windup and confirmed contact",
+      "priority": 1,
+      "state": "ready",
+      "scope": [
+        "Build features/combat/finisher-presentation.js as a presentation-only sampler for Faultline's third basic.",
+        "Add anticipation and confirmed-contact pose accents using the retained rig and authoritative phase; keep normal follow-through on misses.",
+        "Add tests/combat/finisher-presentation-verify.cjs and hand off a precise shared-state/pose-hook integration request.",
+        "Preserve v0.28 movement, camera, controls, combat balance, six hero identities, save keys and IDs; keep build-parts immutable."
+      ],
+      "acceptance": [
+        "Anticipation precedes the existing 0.16-second contact and settles within the 0.64-second duration; preserve 46 base damage and 120-unit range in a fixed fixture.",
+        "Confirmed enemy-contact accent requires the authoritative resolved target count, not swing.hit; misses, prop/site-only hits, blocked sightlines and pre-contact dodge cancellation produce no phantom enemy damage or accent.",
+        "Pause, death, reset and hero change clear the contribution; all other attacks and movement trajectories remain unchanged in matching fixtures.",
+        "A per-swing identity prevents the shared power clip, a later Fault Rupture, an ultimate, or pause/resume from inheriting or replaying the accent; the sampler adds no draw calls or repeated allocation after warm-up.",
+        "Existing combat-feel and identity-combat assertions remain intact; integrated candidate passes required assembled-game regression and performance gates.",
+        "Independent editor reviews matched actual renders at 844\u00d7390 and 667\u00d7375 for before/after stationary-hit, moving-hit, miss and cancel sequences, including emulated touch; evidence names commit, viewport, commands and outcomes. Timing assertions retain exact thresholds with a documented one-step sampling tolerance."
+      ],
+      "dependencies": [
+        "Integration lease for authoritative phase/contact data, renderer consumption, build inclusion and focused-suite registration before runtime integration.",
+        "World Art agreement on the retained-rig contribution boundary and Faultline silhouette.",
+        "Ready permits isolated module and focused verification work; integration review and publication gates remain required."
+      ],
+      "source_paths": [
+        "rpg-combat.js",
+        "game-performance.js",
+        "portrait-mesh.js",
+        "combat-feel-verify.cjs",
+        "identity-combat-verify.cjs",
+        "rpg-verify.js",
+        "rpg-smoke.cjs",
+        "apply-rpg.py",
+        "apply-feel.py"
+      ]
+    },
+    {
+      "id": "COM-002",
+      "title": "Refine the remaining heroes' existing basic-attack poses",
+      "priority": 2,
+      "state": "queued",
+      "scope": [
+        "Add hero-specific presentation profiles in features/combat/basic-poses.js using the accepted COM-001 interface.",
+        "Improve existing chain silhouette and contact readability without new steps or changes to cadence, resources, targeting, displacement or hero identity.",
+        "Extend focused tests/combat verification for each changed profile."
+      ],
+      "acceptance": [
+        "Rendered sequences distinguish established light, heavy, staff and shield rhythms while preserving authoritative chain timing and damage.",
+        "Stormwright links, Nightglass opener, Silkshift bind, Daybreak solar interactions and Aegis counter still trigger once under current rules.",
+        "Profiles introduce no root-motion drift, control mapping changes or residual cancelled poses; World Art approves silhouette compatibility.",
+        "Independent editor approves exact-candidate visual sequences and existing six-hero gameplay regression passes."
+      ],
+      "dependencies": [
+        "COM-001 reviewed and integrated with a proven pose interface.",
+        "World Art review of per-hero silhouette and geometry compatibility.",
+        "Integration lease for shared hooks and suite registration if needed."
+      ],
+      "source_paths": [
+        "rpg-combat.js",
+        "game-performance.js",
+        "portrait-mesh.js",
+        "identity-combat-verify.cjs"
+      ]
+    },
+    {
+      "id": "COM-003",
+      "title": "Clarify existing skill and ultimate presentation without changing hit geometry",
+      "priority": 3,
+      "state": "queued",
+      "scope": [
+        "Define bounded cast, travel or area, and contact presentation profiles in features/combat/ability-cues.js.",
+        "Retain existing skill IDs and effects; improve readability without duplicate hit effects or new mechanics.",
+        "Coordinate cue visibility with enemy hazard telegraphs and room lighting."
+      ],
+      "acceptance": [
+        "Each changed ability visually matches existing range, line-of-sight and field behavior; no cue suggests damage through walls.",
+        "Skill costs, cooldowns, ultimate charge use, crowd-control resistance and placed-field ownership remain unchanged.",
+        "Cues expire and clear correctly on hero/scene transitions without hiding enemy windups or touch controls.",
+        "Focused fixtures and independent rendered review cover every changed ability; required skill, ultimate and performance regressions pass on integration."
+      ],
+      "dependencies": [
+        "COM-001 establishes the presentation integration boundary.",
+        "Enemies agrees telegraph visibility priorities; World Art reviews colors and lighting contrast.",
+        "Integration serializes rpg-combat.js leases with Enemies and Progression and registers focused verification."
+      ],
+      "source_paths": [
+        "rpg-combat.js",
+        "game-performance.js",
+        "rpg-verify.js",
+        "rpg-smoke.cjs"
+      ]
+    },
+    {
+      "id": "COM-004",
+      "title": "Refine existing guard, barrier and HP-loss reaction distinctions",
+      "priority": 4,
+      "state": "queued",
+      "scope": [
+        "Add features/combat/defensive-reactions.js profiles for existing guard, absorption, HP loss, perfect block and Aegis counter states.",
+        "Retain the damagePlayer adapter and defensive mechanics as authoritative.",
+        "Add focused defensive presentation verification without changing bindings or creating another defensive system."
+      ],
+      "acceptance": [
+        "Barrier absorption preserves shield feedback without false HP-loss feedback; actual HP loss retains its hurt response.",
+        "Aegis perfect block retains its 0.18-second window, normal block energy cost and one-use counter; held guard cannot repeatedly earn the same counter.",
+        "Invulnerability, guard break, mitigation, charge, independent controls and movement speed remain unchanged.",
+        "Independent editor approves blocked, absorbed, HP-loss and counter sequences; existing defensive acceptance remains intact and passes on integration."
+      ],
+      "dependencies": [
+        "COM-001 establishes the presentation integration boundary.",
+        "World Art agrees shield pose and impact direction.",
+        "Integration lease for defensive state/renderer consumers and suite registration; coordinate shared damage contracts with Enemies."
+      ],
+      "source_paths": [
+        "rpg-combat.js",
+        "game-performance.js",
+        "game-input.js",
+        "combat-feel-verify.cjs",
+        "identity-combat-verify.cjs"
+      ]
+    }
+  ]
+}

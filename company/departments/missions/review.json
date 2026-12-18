@@ -1,0 +1,38 @@
+{
+  "department": "missions",
+  "lead_agent": "/root/missions_lead",
+  "editor_agent": "/root/missions_editor",
+  "status": "approved_for_build",
+  "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
+  "reviewed_files": {
+    "company/departments/missions/BRIEF.md": "f1f73afe5fa511c15e1c939284c7faf783e9294584d4e580865961055a1b07c6",
+    "company/departments/missions/backlog.json": "40f570f463f060a5fcc11ddf218a685e99d00d60f9c742d119d113128f795dc5"
+  },
+  "findings": [
+    {
+      "severity": "high",
+      "finding": "Legacy single-site task fallthrough could bypass the second rescue.",
+      "resolution": "Pilot owns the whole Chapter 1 task decision with explicit preserved Throw/vehicle priority."
+    },
+    {
+      "severity": "medium",
+      "finding": "Prompt/press-time eligibility can become stale; baseline rescue does not check sight.",
+      "resolution": "One resolver with execution-time stage, phase, carry, range, sight and unrescued-ID checks; sight is marked as new pilot behavior."
+    },
+    {
+      "severity": "high",
+      "finding": "Checkpoint payload validation and write ordering were underspecified.",
+      "resolution": "Exact ID/version/shape, bounded normalized IDs, preserved base checks and one complete snapshot write; restored 2/2 transitions once."
+    },
+    {
+      "severity": "medium",
+      "finding": "Reload guarantee did not distinguish failed writes or locate existing failure copy.",
+      "resolution": "Only successful persistence promises reload progress; failure retains session state and existing storageOK/completion copy, with injected-failure acceptance."
+    },
+    {
+      "severity": "medium",
+      "finding": "Existing generic fixtures do not prove real mission phase transitions.",
+      "resolution": "Actual campaign task path, no practice AI, one canonical completeSite transition and exactly two reinforcements including duplicate and restore cases."
+    }
+  ]
+}

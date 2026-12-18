@@ -1,0 +1,43 @@
+{
+  "department": "enemies",
+  "lead_agent": "/root/enemies_lead",
+  "editor_agent": "/root/enemies_editor",
+  "status": "approved_for_build",
+  "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
+  "reviewed_files": {
+    "company/departments/enemies/BRIEF.md": "d00badc1e551b5bdd28199a9ce2f64346426d72d5d8672275a6434328d317549",
+    "company/departments/enemies/backlog.json": "b3c716eb661ecdb0d95c12fd853d7cadc00ec74c97150e5db8f1852697ed1765"
+  },
+  "findings": [
+    {
+      "severity": "high",
+      "finding": "Default RPG setup uses separate practice-course AI rather than the campaign loop.",
+      "resolution": "Require chapter-0 fight/fight2 map and update path, inactive training loop, and preserve old fixtures."
+    },
+    {
+      "severity": "medium",
+      "finding": "First-caller grants could violate least-recently-served fairness.",
+      "resolution": "Collect the complete eligible set, recheck selected candidate, and preserve enemy array order."
+    },
+    {
+      "severity": "medium",
+      "finding": "Slot completion was ambiguous for misses, defensive outcomes and visual beam tails.",
+      "resolution": "Release exactly once at actual contact resolution independently of HP loss or cosmetic lifetime; add negative acceptance cases."
+    },
+    {
+      "severity": "medium",
+      "finding": "Queued boss recovery could duplicate or shorten existing commitment cooldown.",
+      "resolution": "Retain 2.0-second cooldown and fit proposed 0.6-second stationary recovery within it."
+    },
+    {
+      "severity": "low",
+      "finding": "Baseline stun pause versus proposed windup cancellation was implicit.",
+      "resolution": "Document current loop timing and require Combat review of cancellation while retaining movement-only root."
+    },
+    {
+      "severity": "low",
+      "finding": "Ownership table omitted the department request prefix.",
+      "resolution": "Document company/requests/enemies and that a request is not a lease."
+    }
+  ]
+}

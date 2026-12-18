@@ -1,0 +1,33 @@
+{
+  "department": "progression",
+  "lead_agent": "/root/progression_lead",
+  "editor_agent": "/root/progression_editor",
+  "status": "approved_for_build",
+  "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
+  "reviewed_files": {
+    "company/departments/progression/BRIEF.md": "62e5840cd1757b30313d00bd9dc9690384f95df7b3af7314b1f8bb6cf4b1f7bb",
+    "company/departments/progression/backlog.json": "6c50106a7380ab3167370ba5ce41b01579a18a0e564e491454b6ff31d5b8afe0"
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "finding": "Reaching the cap and already being capped have different point outcomes; available points are not grant-earned points.",
+      "resolution": "Added exact four-boundary table, spent-point cases, and captured before/after deltas."
+    },
+    {
+      "severity": "high for future implementation",
+      "finding": "Separate mastery/campaign/checkpoint writes can partially fail, while the reward remains earned in memory.",
+      "resolution": "Preserve sticky storageOK warnings; inject failures separately; require truthful durability/reload behavior without new transactions or grant retries."
+    },
+    {
+      "severity": "medium",
+      "finding": "New Replay navigation lacked explicit ownership after Next/Station/dismissal or a later completion.",
+      "resolution": "Require one transient completion-instance guard shared across navigation, with stale-handler and keyboard-repeat checks."
+    },
+    {
+      "severity": "medium",
+      "finding": "Receipt values must not drift to a later active hero or changed available-point balance.",
+      "resolution": "Freeze credited hero and exact before/after progress snapshots for that clear."
+    }
+  ]
+}

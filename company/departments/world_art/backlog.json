@@ -1,0 +1,143 @@
+{
+  "department": "world_art",
+  "tickets": [
+    {
+      "id": "ART-001",
+      "title": "Nightglass face, collar and scarf material study at playing distance",
+      "priority": 1,
+      "state": "ready",
+      "scope": [
+        "Capture the live-baseline code's Nightglass appearance in Engineering and one existing mission scene before choosing color changes; treat improved surface separation as a hypothesis to test.",
+        "Refine only approved Nightglass head-skin, y=49 neck-collar and three scarf-plate colors; preserve the existing skin-tone family, violet costume identity, geometry, normals, indices, weights, nineteen-bone rig and animation clips. Keep neck skin, face/mask plate, eyes, hair, mask trim and all other suit/gear colors unchanged; no global palette-variable recolor.",
+        "Author approved palette data in future features/world_art/nightglass-materials.js and focused capture tooling in tests/world_art/; request the minimal wcMesh integration hook before shared-file edits.",
+        "Exclude new textures, global lighting/shader changes, camera/joystick adjustments, other heroes and silhouette redesign."
+      ],
+      "acceptance": [
+        "Attach actual before/after full game renders at identical pose, clock, camera and location for front, rear and side views in both scenes, at 667x375 and 844x390 plus a desktop comparison; identify baseline/candidate commits and camera settings.",
+        "A separate art editor records a visible native-size improvement in face-versus-collar and scarf-versus-torso separation while preserving Nightglass identity; reject washed-out skin, confusing highlights, lost silhouette or a change visible only in enlarged crops.",
+        "All six heroes retain identical positions, normals, indices, bone assignments, weights, clips and bounding extents. Record the exact permitted Nightglass surface-call vertex ranges before authoring; only packed-color components inside those ranges may change, with every other color/component identical. Preserve vertex() float32 color encoding and its even-blue-bit rule. The unchanged geometry and bounds preserve movement/collision behavior.",
+        "Record all six per-hero triangle counts and hero upload bytes before/after at identical warmed-up poses; require no increases, no added draw calls or texture bytes, and retain the existing performance fixture's 4000-12000-triangle assertion and caching contracts.",
+        "The integrated candidate passes existing ship visual, independent camera/cutaway, manual orbit and six-hero gameplay gates with no new clipping, opacity loss, roof escape or control regression. Preserve ordinary ship framing floors and inspect the actual screenshots; test counts alone do not approve art.",
+        "Keep original atlas/vista bytes and provenance intact. Report headless timing only as headless diagnostic data; make no unmeasured physical-phone FPS claim."
+      ],
+      "dependencies": [
+        "Baseline 1cad1b651adb1bdbdae782dbddad8e006aa5b023 and its existing visual fixtures are available for the initial study.",
+        "Integration must record a narrow lease or implement the hook before portrait-mesh.js or assembly changes; ready permits study and owned content preparation, not unilateral shared-file edits.",
+        "Combat reviews animated gear/face visibility; an independent art editor approves the before/after result."
+      ],
+      "source_paths": [
+        "portrait-mesh.js",
+        "apply-portrait-mesh.py",
+        "ship-atmosphere.frag",
+        "ship-atmosphere.js",
+        "performance-verify.cjs",
+        "camera-verify.cjs",
+        "ship-visual-smoke.cjs"
+      ]
+    },
+    {
+      "id": "ART-002",
+      "title": "Finish the remaining five heroes through individual material and contour reviews",
+      "priority": 2,
+      "state": "queued",
+      "scope": [
+        "Apply the approved review method separately to Faultline, Daybreak, Stormwright, Silkshift and Aegis; retain their existing rear costume landmarks instead of recreating the v0.25 identity work.",
+        "Use original material and small contour refinements on existing surfaces to improve head, hands, flexible joints and gear separation; preserve the established bone/joint and animation contracts.",
+        "Keep new art data and focused comparisons under features/world_art/ and tests/world_art/. Request individually bounded integrations into the shared procedural mesh.",
+        "Ship one editor-approved hero increment at a time. Any topology, asset-pipeline or skeletal redesign becomes a separately scoped request."
+      ],
+      "acceptance": [
+        "For each hero, attach actual matched baseline/candidate renders at front, rear and side views in ship and mission light, and real animated idle, walk, attack, jump/flight and hurt sequences at both phone layouts. Do not approve all five from one hero's screenshots.",
+        "The independent editor confirms improved surface/form readability at native size, preserved named costume identity and no new face/hand collapse, floating plates, scarf/cape intersections or unreadable gear during motion.",
+        "First-pass triangle counts, indices and hero upload byte counts do not exceed that hero's measured baseline; no additional draw calls or textures. Retain the existing renderer cache/pose-storage contracts. Any proposed increase requires a separate reviewed budget before implementation.",
+        "Retain all nineteen bones, joint positions, clip contracts and weights, and keep cosmetic mesh bounds within the established envelope. Combat and integration confirm no hit, traversal, collision or camera behavior changes.",
+        "All affected renders remain inside the current framing floors; six-hero mission/ship, lift, camera and control regressions pass, and the editor inspects the resulting images rather than inferring quality from a passing count.",
+        "Keep original skill emblems, vista and provenance intact; report emulated-browser evidence separately from any real-device measurement."
+      ],
+      "dependencies": [
+        "ART-001 establishes and independently reviews the capture and material-study method.",
+        "Combat provides the accepted animation baseline for each hero; integration records exclusive leases for shared mesh changes.",
+        "Art editor reviews each hero separately; integration owns assembly and release gates."
+      ],
+      "source_paths": [
+        "portrait-mesh.js",
+        "apply-portrait-mesh.py",
+        "game-performance.js",
+        "performance-verify.cjs",
+        "hero-route-verify.cjs",
+        "rpg-smoke.cjs",
+        "assets/skills/README.md"
+      ]
+    },
+    {
+      "id": "ART-003",
+      "title": "Create one mission landmark and adjacent building material slice",
+      "priority": 3,
+      "state": "queued",
+      "scope": [
+        "With Missions, choose one existing stage-zero landmark and one adjacent building as a bounded environment art slice; keep the playable layout and geometry unchanged for the first pass.",
+        "Develop original material/color grouping that separates the landmark, traversable ground and background facade without competing with enemy telegraphs, objectives or rewards.",
+        "Own proposed material data under features/world_art/ and focused rendered comparisons under tests/world_art/. Request an integration hook around the existing theme, landmarkMesh and buildingMesh contracts.",
+        "Do not edit immutable build-parts, restructure encounters, move props, change collision bounds, alter the mission cutaway or add a new asset-loading system."
+      ],
+      "acceptance": [
+        "Attach actual matched before/after in-game views along the chosen approach, combat position and exit at both phone layouts and desktop, using the same camera and scenario state; include a real-input movement/combat capture through the slice.",
+        "The design editor identifies the landmark and usable route at native size; Missions and Enemies confirm objective and attack-warning readability with no reliance on a single color cue. Progression confirms reward signals remain distinguishable.",
+        "Require identical geometry, actor/prop positions, collision extents and visible prop set; the mission cutaway, traversal route and six-hero campaign checks retain their existing results.",
+        "The first material-only slice adds no texture bytes, triangles or draw calls. Record cached stream bytes, static uploads and pose-storage allocations; retain the four-enemy/twenty-four-prop fixture and its existing caching thresholds.",
+        "Review full game frames for shader seams, moire, excessive contrast and telegraph distraction. A functional route pass or headless CPU timing cannot substitute for the art decision or support a real-phone FPS claim.",
+        "Any later geometry/texture proposal needs a new measured budget and provenance record before implementation; all existing original assets and manifests remain unchanged in this slice."
+      ],
+      "dependencies": [
+        "Missions selects and freezes the exact stage-zero slice and intended approach/objective route.",
+        "Enemies supplies telegraph constraints and Progression supplies reward/interaction signal constraints.",
+        "Integration designs the renderer hook and leases shared source; original build-parts remain immutable."
+      ],
+      "source_paths": [
+        "build-parts/part-013.txt",
+        "ship-atmosphere.frag",
+        "game-performance.js",
+        "game-visibility.js",
+        "apply-art-direction.py",
+        "performance-verify.cjs",
+        "camera-verify.cjs",
+        "gameplay-smoke.cjs"
+      ]
+    },
+    {
+      "id": "ART-004",
+      "title": "Refine one occupied ship room with coordinated original dressing",
+      "priority": 4,
+      "state": "queued",
+      "scope": [
+        "After Spaceship selects one occupied room, refine its existing work/seating purpose with a small original dressing and material grouping pass; preserve established deck identity and the already built commons, galley and service-bay additions.",
+        "Prepare any new original prop descriptions/assets under features/world_art/ and document provenance, dimensions, bounds and resource costs.",
+        "Route placement, new solids, interaction anchors, shared lighting and camera-related requests through Spaceship and integration; never independently move crew, furniture, walls, doors or lift paths.",
+        "Keep this to one room and its doorway approach; no ship-wide rebuild, new deck, shader rewrite or control changes."
+      ],
+      "acceptance": [
+        "Provide actual matched before/after room, seated/working crew, doorway and manual-orbit views at both phone layouts and desktop; include real movement, jump and camera motion through the occupied room and doorway.",
+        "An independent editor confirms a clearer room purpose and better prop/material composition at native size without excessive clutter, hiding crew, obscuring destination labels or weakening hero recognition.",
+        "Spaceship and integration verify every new visible solid against player and camera geometry. Preserve hull/roof containment, doorway clearances, lift routes and interaction reach; the complete existing ship visual and camera regression contracts pass with no newly hidden hero body regions.",
+        "Record the same-room, same-pose, same-time warmed-up frame's streamBytes, drawCalls and prop vertex counts through the actual enclosed-ship path; limit streamed bytes to at most 105% of that measured baseline, with no additional textures or draw calls and no additional recurring cache rebuilds/static uploads. Compare equal warm-up and visible-object conditions and report finite measurements. Do not substitute mission cachedTriangles for a ship cost measurement. If the proposal exceeds this pilot budget, split out a separate measured budget request before implementation.",
+        "Ordinary views retain full hero opacity, more than 1500 visible hero pixels and no screen-edge clipping; other applicable current framing rules remain unchanged. The editor must also review actual images because these numeric floors do not establish composition quality.",
+        "Retain original vista and skill-atlas provenance/bytes, existing controls and camera behavior. Label Chromium/SwiftShader measurements accurately and require named physical-device evidence before making device-performance claims."
+      ],
+      "dependencies": [
+        "Spaceship defines the selected room, occupant activities, navigation envelope and interaction anchors before art implementation.",
+        "Integration owns shared ship geometry, collision registration, camera and build wiring; scoped leases precede edits.",
+        "Independent art editor and Spaceship reviewer approve composition and use of space; integration performs mandatory candidate and live release checks."
+      ],
+      "source_paths": [
+        "spaceship-hub.js",
+        "ship-atmosphere.js",
+        "ship-atmosphere.frag",
+        "assets/environment/README.md",
+        "game-performance.js",
+        "ship-visual-smoke.cjs",
+        "camera-verify.cjs",
+        "spaceship-verify.cjs"
+      ]
+    }
+  ]
+}

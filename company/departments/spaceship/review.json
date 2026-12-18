@@ -1,0 +1,43 @@
+{
+  "department": "spaceship",
+  "lead_agent": "/root/spaceship_lead",
+  "editor_agent": "/root/spaceship_editor",
+  "status": "approved_for_build",
+  "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
+  "reviewed_files": {
+    "company/departments/spaceship/BRIEF.md": "113720160650662bb5f12e240de40262dfcad8e0d93a2896e685fa58be3ae6e3",
+    "company/departments/spaceship/backlog.json": "49debaeb0800fa43786b10e638e7b58364bb1097bb0b5bd167f884b877742364"
+  },
+  "findings": [
+    {
+      "severity": "medium",
+      "finding": "Unavailable contexts could incorrectly be treated as free fallback slots.",
+      "resolution": "Require kind:none plus eligibility revalidation at accepted activation; preserve locked/transit/canonical feedback."
+    },
+    {
+      "severity": "medium",
+      "finding": "The technician target collider can obstruct an unqualified lineClear test to its center.",
+      "resolution": "Require a target-aware integration sight contract that preserves all other obstruction and player collision."
+    },
+    {
+      "severity": "medium",
+      "finding": "Running distance cancellation and completed visit persistence were ambiguous.",
+      "resolution": "Added exact state/event table, visit identity, transition resets and matching cancellation text."
+    },
+    {
+      "severity": "low",
+      "finding": "Simulation suspension and exact completion event timing needed explicit limits.",
+      "resolution": "Require simulation time, recorded step tolerance, one completion event and no wall-clock progress."
+    },
+    {
+      "severity": "medium",
+      "finding": "The no-mutation test could reject legitimate flight/combat/hero-selection effects.",
+      "resolution": "Compare equal-time identical canonical input sequences and distinguish activity-originated changes."
+    },
+    {
+      "severity": "low",
+      "finding": "Paused roster and same-world hero switching had no stated lifecycle.",
+      "resolution": "Freeze while paused, retain state within the same hub instance, reset for training/rebuild, and test duplicate events."
+    }
+  ]
+}

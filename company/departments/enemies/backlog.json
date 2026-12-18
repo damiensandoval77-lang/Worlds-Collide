@@ -1,0 +1,135 @@
+{
+  "department": "enemies",
+  "tickets": [
+    {
+      "id": "AI-001",
+      "title": "Coordinate ordinary enemy attack turns in the first chapter",
+      "priority": 1,
+      "state": "ready",
+      "scope": [
+        "Implement an encounter-local attack director under features/enemies/ for the ordinary waves of chapter index 0; first module and fixture work can begin while shared integration contracts are reviewed.",
+        "Grant one windup/contact-resolution slot at a time, with a proposed 0.25-second simulation-time gap after completion or cancellation. Choose least recently served from the complete eligible set before the step grants a turn, recheck at commitment, and do not reorder the shared enemy array.",
+        "Retain existing enemy health, damage, speeds, cooldowns, attack ranges, telegraph minimums, hero kits, boss behavior, wave counts, XP, and save formats.",
+        "Add focused active-AI tests under tests/enemies/ using chapter index 0 in ordinary fight/fight2 phases, the real campaign loop/map and inactive practice-course AI. Request shared wiring and a query-gated fixture through Integration rather than editing immutable build-parts; preserve legacy hero fixtures and training AI."
+      ],
+      "acceptance": [
+        "A 12-second deterministic three-attacker trace has no overlapping windup/active intervals and observes the 0.25-second gap within one simulation tick. If all three start eligible and each unserved enemy remains eligible, each is served once before any receives a second grant.",
+        "Real mixed melee/beam/blast attacks preserve minimum 0.42/0.72/0.42-second tells, contact rules, target locking, and line of sight; moving away from a committed beam target avoids contact.",
+        "Miss, line-of-sight obstruction, invulnerability, perfect block and full barrier absorption each resolve/release the ordinary slot exactly once. The next eligible enemy can commit after the gap; HP loss and the cosmetic 0.34-second beam tail do not determine completion.",
+        "Waiting for a grant cannot consume an attack or reset a ready cooldown. Pausing freezes scheduling. Death, reset, checkpoint restoration, and reviewed stun cancellation leave no stale reservation or phantom contact.",
+        "Root still prevents ordinary movement without disabling a valid in-range attack. All six heroes retain their existing attacks and defenses; boss crowd-control resistance and practice XP exclusion remain intact.",
+        "No coordinator state enters campaign, checkpoint, or mastery storage; equivalent actions preserve existing save values and formats.",
+        "An independent editor reviews real before/after warning/contact sequences at desktop and landscape-touch sizes; focused AI checks and existing integration release checks pass before publication."
+      ],
+      "dependencies": [
+        "INT-AI-01: Integration must approve a shared-file lease and provide an attack-start/end adapter without changing build-parts.",
+        "COMBAT-AI-01: Combat reviews namespaced enemy intent events, interruption rules, timing, and damagePlayer as the sole incoming-damage gate before runtime wiring.",
+        "QA-AI-01: Integration supplies a query-gated chapter-0 fight/fight2 active-AI fixture; preserve current cool:100 hero fixtures and do not mistake hero-movement.js trainingAI for the campaign loop.",
+        "ART-AI-01 and MISSION-AI-01: visual review and unchanged encounter boundaries for the chapter-one pilot."
+      ],
+      "source_paths": [
+        "build-parts/part-013.txt",
+        "rpg-combat.js",
+        "hero-movement.js",
+        "rpg-verify.js",
+        "rpg-smoke.cjs",
+        "combat-feel-verify.cjs",
+        "identity-combat-verify.cjs",
+        "assemble-game.py",
+        "apply-rpg.py"
+      ]
+    },
+    {
+      "id": "AI-002",
+      "title": "Give ordinary ranged enemies readable spacing without evasive jitter",
+      "priority": 2,
+      "state": "queued",
+      "scope": [
+        "Add collision-checked ranged positioning under features/enemies/enemy-spacing.js, initially in the accepted chapter-one fixture.",
+        "Use separate approach, hold, and retreat thresholds so a ranged enemy restores space when crowded without oscillating every frame.",
+        "Keep attacks subject to AI-001's coordinator, existing telegraphs, damage, movement speed, root rules, and wall checks; do not teleport or add unavoidable attacks."
+      ],
+      "acceptance": [
+        "In an open fixture a non-rooted ranged enemy retreats after the player crosses the configured inner threshold, stops inside its configured hold band, and does not change direction repeatedly while the player stays still.",
+        "A wall fixture demonstrates safe collision handling and a documented fallback when retreat is blocked; no movement crosses geometry or causes damage through walls.",
+        "Root stops repositioning while a valid in-range attack remains possible; stun and death prohibit new commitments.",
+        "A close-range hero can reach and hit the enemy using existing movement and attacks; a stable fixture demonstrates at least one punishable attack/recovery window.",
+        "Focused spacing and AI-001 fairness checks pass, and the editor approves a recorded pursuit/retreat/contact sequence before rollout."
+      ],
+      "dependencies": [
+        "AI-001 accepted attack-turn and lifecycle contracts.",
+        "Combat review of close-range punish windows and root behavior.",
+        "Integration lease for any adapter or verification hook change; World Art/editor review of existing attack warnings during movement."
+      ],
+      "source_paths": [
+        "build-parts/part-013.txt",
+        "rpg-combat.js",
+        "rpg-verify.js",
+        "identity-combat-verify.cjs"
+      ]
+    },
+    {
+      "id": "AI-003",
+      "title": "Make Null Regent approach for its third melee attack and expose recovery",
+      "priority": 3,
+      "state": "queued",
+      "scope": [
+        "Implement a chapter-index-0-only boss sequence under features/enemies/boss-patterns.js using the existing beam/beam/melee intent.",
+        "Before the third melee commitment, approach through normal collision handling until in valid melee range; retain the full 0.9-second boss warning and 2.0-second commitment cooldown. Add a proposed 0.6-second visibly stationary punishable recovery within the existing cooldown, without shortening that cooldown.",
+        "Keep boss health, damage, XP, campaign transitions, boss crowd-control resistance, and committed beam targets unchanged. Add no summons or overlapping hazards."
+      ],
+      "acceptance": [
+        "A player positioned beyond 110 units does not receive a melee commitment until the boss has approached into valid range with line of sight; blocked approaches fall back safely without teleportation.",
+        "A complete recorded cycle contains two aimed beam commitments followed by the approach, a full melee warning, contact, and at least 0.6 seconds of stationary recovery with no new attack commitment; successive commitments remain subject to the existing 2.0-second cooldown.",
+        "The player can evade the locked beam target, leave melee contact range during the warning, or use existing defenses through damagePlayer; no new damage bypass exists.",
+        "Bosses retain stun/root/push resistance, can take hero damage during recovery, and award the original rewards exactly once.",
+        "All six heroes complete the focused boss scenario; existing save and chapter-transition checks remain valid, and an independent editor accepts the timing/visual evidence."
+      ],
+      "dependencies": [
+        "AI-001 lifecycle/intent contracts and AI-002 collision-safe positioning evidence.",
+        "Combat agreement on boss contact and recovery windows; Missions agreement on unchanged chapter-one boss entry and completion.",
+        "Integration leases for boss selection, renderer, or verifier hooks; no build-parts edits."
+      ],
+      "source_paths": [
+        "build-parts/part-013.txt",
+        "rpg-combat.js",
+        "rpg-verify.js",
+        "identity-combat-verify.cjs",
+        "rpg-smoke.cjs"
+      ]
+    },
+    {
+      "id": "AI-004",
+      "title": "Roll accepted enemy coordination through the eight-chapter campaign",
+      "priority": 4,
+      "state": "queued",
+      "scope": [
+        "Extend the accepted ordinary-enemy coordinator and ranged spacing through all eight chapter configurations without changing mission or save formats.",
+        "Add focused campaign AI checks under tests/enemies/campaign-ai-verify.cjs and preserve the existing chapter-specific boss roles outside the reviewed first-boss increment.",
+        "Require an explicit shared pressure budget before Missions introduces boss/ordinary mixtures; do not create independent simultaneous attack budgets."
+      ],
+      "acceptance": [
+        "Each chapter's ordinary waves passes the attack overlap, fair rotation, range, sight, interruption, and spacing criteria with its existing counts and geometry.",
+        "Each of the 48 hero/chapter combinations retains reachability and usable attack/defense responses; no chapter becomes stuck waiting for an enemy reservation or completion event.",
+        "Boss beam, trap, blast, and charge cases retain readable full warnings and correct damage boundaries; new encounter mixtures remain gated until their combined timing is reviewed.",
+        "Checkpoint restore, hero switching, hub return, campaign completion, mastery rewards, and practice XP behavior remain compatible with the current storage formats.",
+        "Focused AI evidence, independent visual review, and the existing candidate/live verification process complete before any released status is recorded."
+      ],
+      "dependencies": [
+        "AI-001, AI-002, and AI-003 accepted by their editor and Integration.",
+        "Missions provides reviewed encounter boundaries and any proposed mixed encounters; Progression reviews reward/save compatibility.",
+        "Integration owns shared release-check wiring and publication; World Art/editor reviews warning visibility across chapter environments."
+      ],
+      "source_paths": [
+        "build-parts/part-013.txt",
+        "rpg-combat.js",
+        "hero-movement.js",
+        "rpg-verify.js",
+        "hero-route-verify.cjs",
+        "identity-combat-verify.cjs",
+        "rpg-smoke.cjs",
+        ".github/workflows/pages.yml"
+      ]
+    }
+  ]
+}

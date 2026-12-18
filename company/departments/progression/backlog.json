@@ -1,0 +1,133 @@
+{
+  "department": "progression",
+  "tickets": [
+    {
+      "id": "PROG-001",
+      "title": "Show an honest Chapter 1 clear receipt and direct replay action",
+      "priority": 1,
+      "state": "ready",
+      "scope": [
+        "Present the actual capped delta of the existing 90 XP chapter-clear grant from captured hero/before/after snapshots, with earned points separate from total available points and next-level progress or max label.",
+        "Add Replay chapter to Chapter 1 completion using canonical start(), one completion-instance navigation guard shared with Next/Station, and the existing truthful saving warning.",
+        "Keep rewards, ranks, loadouts, enemy counts, gates, storage schemas, controls and movement unchanged; presentation module and focused tests use owned paths."
+      ],
+      "acceptance": [
+        "Real Chapter 1 completion grants the existing reward once; repeat finish callbacks, rerenders and replay selection give no extra XP.",
+        "Before-clear XP 0/100/1190/1200 becomes 90/190/1200/1200, with clear deltas 90/90/10/0 and point gains 0/1/1/0. Include spent-point records and truthful cap labels.",
+        "Mid-run switching preserves XP ownership; only the current hero receives clear XP and all ranks/loadouts remain intact.",
+        "Replay rapid taps, keyboard repeat and stale old handlers start at most one intended run; old actions after Next/Station/dismissal or a new completion cannot navigate. A later complete replay intentionally earns the existing grant once.",
+        "Failure, abandon, checkpoint resume and reload cannot manufacture clear XP. Legacy campaign and version-1 mastery fixtures preserve current normalization and keys.",
+        "Separate mastery-write, campaign-write and checkpoint-removal failures retain canonical saving warnings and actual in-memory earned values; no claim of full durability, grant retry, rollback or new save transaction. Reload reflects actual persisted keys without manufacturing a grant or receipt.",
+        "Editor views actual 667x375, 844x390 and desktop results; actions/save feedback are visible and touch/keyboard reachable through orientation recovery.",
+        "Focused lifecycle tests plus integration-required RPG, six-hero, campaign and relevant touch gates pass without relaxed assertions."
+      ],
+      "dependencies": [
+        "Integration approves synchronous captured-hero before/after clear-grant and Chapter 1 presentation/navigation hooks without replacing canonical finish() or storage behavior.",
+        "Missions confirms clear/start/retry boundaries; shared RPG files are serialized.",
+        "Independent editor approves setup package and later actual implementation/rendered evidence."
+      ],
+      "source_paths": [
+        "rpg-combat.js",
+        "rpg-ui.js",
+        "rpg-ui.css",
+        "game-input.js",
+        "apply-rpg.py",
+        "rpg-verify.js",
+        "rpg-smoke.cjs",
+        "spaceship-verify.cjs",
+        "build-parts/part-013.txt"
+      ]
+    },
+    {
+      "id": "PROG-002",
+      "title": "Measure mastery pacing before proposing reward changes",
+      "priority": 2,
+      "state": "queued",
+      "scope": [
+        "Measure representative first-clear, replay, failure and checkpoint paths for six heroes with fresh and established saves.",
+        "Record XP sources, points, available upgrades and cap arrival; distinguish controlled fixture timings from human playtime.",
+        "Produce a tuning proposal only if observed pacing justifies change; no silent balance changes or new currency sink."
+      ],
+      "acceptance": [
+        "Separate enemy, boss and clear grants; training stays zero XP and full legitimate replay stays repeatable.",
+        "Report fixture assumptions and actual observations for six heroes, low/high mastery and checkpoint cases.",
+        "Any tuning proposal explains player outcome, rank-budget/save effects and editor decision; baseline values stay until implementation is agreed."
+      ],
+      "dependencies": [
+        "PROG-001 accepted by editor and integration",
+        "Missions and Enemies provide stable representative encounters"
+      ],
+      "source_paths": [
+        "rpg-combat.js",
+        "rpg-smoke.cjs",
+        "rpg-verify.js",
+        "hero-route-verify.cjs",
+        "build-parts/part-013.txt"
+      ]
+    },
+    {
+      "id": "PROG-003",
+      "title": "Prototype one optional Chapter 1 replay goal",
+      "priority": 3,
+      "state": "queued",
+      "scope": [
+        "Define one optional readable replay goal around accepted mission/enemy work with a meaningful decision and unchanged normal chapter option.",
+        "Keep existing rewards, hero access, difficulty and campaign unlocks; no paid systems or new reward currency.",
+        "Record a personal best/completion only after integration reviews stable identity, bounded storage and compatible loading."
+      ],
+      "acceptance": [
+        "Rendered pre-run/result views explain goal, success/failure and replay reason.",
+        "Six heroes can satisfy the goal without newly required locked powers; failure leaves normal play and prior progress available.",
+        "Start, abandon, death, retry, checkpoint, hero switch and reload have explicit semantics; duplicate events give no rewards or duplicate records.",
+        "Legacy campaign/mastery/checkpoint/discovery/control data round-trips unchanged; any optional storage is versioned and bounded.",
+        "Matched phone/desktop renders and integrated tests demonstrate an actual goal, not just a renamed menu entry."
+      ],
+      "dependencies": [
+        "PROG-002 pacing evidence reviewed",
+        "Missions and Enemies accept concrete goal and lifecycle/event contract",
+        "Integration reviews any new storage schema before implementation"
+      ],
+      "source_paths": [
+        "rpg-combat.js",
+        "rpg-ui.js",
+        "rpg-ui.css",
+        "rpg-verify.js",
+        "hero-route-verify.cjs",
+        "build-parts/part-013.txt"
+      ]
+    },
+    {
+      "id": "PROG-004",
+      "title": "Extend accepted replay presentation across the campaign",
+      "priority": 4,
+      "state": "queued",
+      "scope": [
+        "Extend accepted Chapter 1 receipt and Replay action to chapters 2 through 8 using actual completion states.",
+        "Extend optional goals only where separately reviewed mission design supports them.",
+        "Reconcile shared campaign UI with ship chapter reactions and current mastery."
+      ],
+      "acceptance": [
+        "All eight chapters display actual capped clear XP once with correct next/final navigation.",
+        "Six-hero by eight-chapter acceptance covers gates, completion, repeat replay and saves, preserving controls and identity.",
+        "Maxed/partially leveled heroes see truthful labels; presentation/ship reactions cannot advance campaign or grant rewards.",
+        "Editor views actual desktop/phone results for distinct title lengths and final completion.",
+        "Candidate gates pass; live status requires publication and exact-version live evidence."
+      ],
+      "dependencies": [
+        "PROG-001 accepted through candidate validation",
+        "PROG-003 reviewed for any goal being extended",
+        "Missions, Spaceship and integration agree chapter-specific contracts"
+      ],
+      "source_paths": [
+        "rpg-combat.js",
+        "rpg-ui.js",
+        "rpg-ui.css",
+        "spaceship-hub.js",
+        "rpg-smoke.cjs",
+        "gameplay-smoke.cjs",
+        "hero-route-verify.cjs",
+        "build-parts/part-013.txt"
+      ]
+    }
+  ]
+}

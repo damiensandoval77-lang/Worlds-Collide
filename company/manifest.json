@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "name": "Worlds Collide Studio",
+  "repository": "damiensandoval77-lang/Worlds-Collide",
+  "live_url": "https://damiensandoval77-lang.github.io/Worlds-Collide/",
+  "baseline": {
+    "version": "0.28-responsive-controls",
+    "commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
+    "html_sha256": "24cc30144749093a97021cae4f6caea3693ea92ec7ec9e42289761a32abe3006",
+    "deployment_run": 50286829070,
+    "candidate_rpg_groups": 79,
+    "live_rpg_groups": 79
+  },
+  "integration_branch": "company/integration",
+  "concurrency": {
+    "session_slots": 4,
+    "coordinator_slots": 1,
+    "specialist_slots": 3,
+    "mode": "waves",
+    "persistent_agent_service": false
+  },
+  "coordinator": "/root",
+  "departments": [
+    {
+      "id": "combat",
+      "name": "Combat & Animation",
+      "ticket_prefix": "COM",
+      "branch": "company/combat",
+      "worktree": "../worlds-collide-teams/combat",
+      "lead_agent": "/root/combat_lead",
+      "editor_agent": "/root/combat_editor",
+      "package": "company/departments/combat",
+      "owned_paths": [
+        "company/departments/combat/",
+        "company/requests/combat/",
+        "features/combat/",
+        "tests/combat/"
+      ],
+      "source_focus": [
+        "rpg-combat.js",
+        "hero-movement.js",
+        "portrait-mesh.js",
+        "combat-feel-verify.cjs",
+        "identity-combat-verify.cjs"
+      ]
+    },
+    {
+      "id": "enemies",
+      "name": "Enemy AI & Bosses",
+      "ticket_prefix": "AI",
+      "branch": "company/enemies",
+      "worktree": "../worlds-collide-teams/enemies",
+      "lead_agent": "/root/enemies_lead",
+      "editor_agent": "/root/enemies_editor",
+      "package": "company/departments/enemies",
+      "owned_paths": [
+        "company/departments/enemies/",
+        "company/requests/enemies/",
+        "features/enemies/",
+        "tests/enemies/"
+      ],
+      "source_focus": [
+        "build-parts/",
+        "rpg-combat.js",
+        "game-visibility.js",
+        "gameplay-smoke.cjs"
+      ]
+    },
+    {
+      "id": "world_art",
+      "name": "World Art & Rendering",
+      "ticket_prefix": "ART",
+      "branch": "company/world_art",
+      "worktree": "../worlds-collide-teams/world_art",
+      "lead_agent": "/root/world_art_lead",
+      "editor_agent": "/root/world_art_editor",
+      "package": "company/departments/world_art",
+      "owned_paths": [
+        "company/departments/world_art/",
+        "company/requests/world_art/",
+        "features/world_art/",
+        "tests/world_art/"
+      ],
+      "source_focus": [
+        "portrait-mesh.js",
+        "ship-atmosphere.js",
+        "game-performance.js",
+        "assets/",
+        "ship-visual-smoke.cjs"
+      ]
+    },
+    {
+      "id": "spaceship",
+      "name": "Living Spaceship",
+      "ticket_prefix": "SHIP",
+      "branch": "company/spaceship",
+      "worktree": "../worlds-collide-teams/spaceship",
+      "lead_agent": "/root/spaceship_lead",
+      "editor_agent": "/root/spaceship_editor",
+      "package": "company/departments/spaceship",
+      "owned_paths": [
+        "company/departments/spaceship/",
+        "company/requests/spaceship/",
+        "features/spaceship/",
+        "tests/spaceship/"
+      ],
+      "source_focus": [
+        "spaceship-hub.js",
+        "apply-spaceship.py",
+        "spaceship-verify.cjs"
+      ]
+    },
+    {
+      "id": "missions",
+      "name": "Mission Design",
+      "ticket_prefix": "MIS",
+      "branch": "company/missions",
+      "worktree": "../worlds-collide-teams/missions",
+      "lead_agent": "/root/missions_lead",
+      "editor_agent": "/root/missions_editor",
+      "package": "company/departments/missions",
+      "owned_paths": [
+        "company/departments/missions/",
+        "company/requests/missions/",
+        "features/missions/",
+        "tests/missions/"
+      ],
+      "source_focus": [
+        "build-parts/",
+        "rpg-combat.js",
+        "rpg-ui.js",
+        "gameplay-smoke.cjs",
+        "hero-route-verify.cjs"
+      ]
+    },
+    {
+      "id": "progression",
+      "name": "Progression & Replayability",
+      "ticket_prefix": "PROG",
+      "branch": "company/progression",
+      "worktree": "../worlds-collide-teams/progression",
+      "lead_agent": "/root/progression_lead",
+      "editor_agent": "/root/progression_editor",
+      "package": "company/departments/progression",
+      "owned_paths": [
+        "company/departments/progression/",
+        "company/requests/progression/",
+        "features/progression/",
+        "tests/progression/"
+      ],
+      "source_focus": [
+        "rpg-combat.js",
+        "rpg-ui.js",
+        "rpg-art.js",
+        "rpg-smoke.cjs"
+      ]
+    }
+  ],
+  "protected_paths": [
+    "build-parts/"
+  ],
+  "shared_paths": [
+    "rpg-combat.js",
+    "rpg-ui.js",
+    "rpg-verify.js",
+    "hero-movement.js",
+    "game-input.js",
+    "control-settings.js",
+    "control-settings.css",
+    "portrait-mesh.js",
+    "game-performance.js",
+    "game-visibility.js",
+    "spaceship-hub.js",
+    "ship-atmosphere.js",
+    "rpg-art.js",
+    "assets/",
+    "assemble-game.py",
+    "apply-*.py",
+    ".github/workflows/pages.yml"
+  ],
+  "task_states": [
+    "queued",
+    "ready",
+    "active",
+    "review",
+    "changes_requested",
+    "candidate_passed",
+    "integrated",
+    "live",
+    "blocked"
+  ]
+}

@@ -1,0 +1,98 @@
+# Enemy AI & Bosses department
+
+## Status and mandate
+
+This is the department's implementation brief and editor handoff, not a claim that new enemy behavior is live. It is grounded in the v0.28 source at commit `1cad1b651adb1bdbdae782dbddad8e006aa5b023`, on branch `company/enemies` in the dedicated enemies worktree. The lead's setup contribution is this brief and `backlog.json`; an independent editor adds review records. This package changes no runtime, build, workflow, artwork, or save files and runs no new gameplay acceptance.
+
+The department owns enemy decisions: when enemies approach, commit to an attack, recover, reposition, or change a boss pattern. Its purpose is to give the player readable decisions and useful opportunities to use all six heroes. Difficulty must come from behavior with a visible answer. Increasing health, changing a label, or displaying an AI status does not satisfy a playable ticket.
+
+Combat owns hero attack contact, damage resolution, animation timing, and hero defenses. Enemy work uses those contracts. Integration owns changes to existing shared files, assembly order, release checks, and publication. Department agents and editors execute when assigned work; these documents and branches do not constitute an always-running service.
+
+## What the source already does
+
+The base code below is in immutable `build-parts/part-013.txt`. Its functions are evidence and integration targets, never department edit targets. Later adapters remain relevant because they replace some base functions at assembly time.
+
+| Source and exact entry point | Observed behavior | Consequence for this department |
+| --- | --- | --- |
+| `build-parts/part-013.txt`: `spawn()`, `spawnGroup()` | Ordinary spawns cycle through `melee`, `ranged`, and `brute`; each receives its own cooldown, windup, stun, charge, and attack count. Group positions pass through `freePoint()`. | Three ordinary attack roles already exist. Keep the existing spawn counts, health, rewards, and campaign phase logic in the first increment. |
+| `build-parts/part-013.txt`: `update()` enemy loop | Ordinary roles resolve to melee, beam, and blast. An eligible enemy independently starts its attack when its cooldown expires and it is within range with line of sight. There is no shared attack-turn reservation in this loop. | Coordination is a concrete missing behavior. Simultaneous commitments should be controlled before their windups start, rather than hidden by player invulnerability afterward. |
+| Same `update()` loop | Ordinary windups are 0.42 seconds, except beams at 0.72 seconds. Boss windups are 0.9 seconds. Attack target coordinates are captured at commitment. Beam and trap contact compare the player with those saved coordinates; ordinary melee and blast use current distance. | Preserve or lengthen these existing tells. Do not silently retarget a committed beam or shrink its warning period. |
+| Same `update()` loop | Stun is decremented before the early continue, so a positive remaining stun pauses windup and cooldown progression. Ordinary contact is resolved once when windup expires; the beam's subsequent 0.34-second visual lifetime does not apply additional damage. Boss cooldown starts at 2.0 seconds on commitment and continues counting down during its 0.9-second warning. | Cancelling an ordinary windup on stun is a proposed behavior change requiring Combat review. Define slot completion from attack resolution, not visual-effect expiry or HP loss. Later boss recovery must preserve its existing cooldown. |
+| Same `update()` loop | Boss roles by chapter index are beam, trap, blast, beam, blast, beam, charge, charge. Every third boss attack selects melee. The approach range is still calculated from the boss's primary role before this selection. | Bosses already have differing patterns. A useful later slice is making the first boss deliberately approach before its third melee attack; the current primary beam range can allow a melee commitment outside contact range. This is a source inference, not a newly reproduced gameplay defect. |
+| `build-parts/part-013.txt`: `enemyMove()`, `lineClear()`, `move()`, `collide()` | Pursuit uses direct movement when sight is clear; otherwise it scores local detour headings, retains one briefly, and retries if stuck. Movement uses collision handling. | Preserve collision and sight checks. Any new spacing behavior must use a requested direction through the existing movement boundary, not teleportation or unrestricted pursuit. |
+| `build-parts/part-013.txt`: `characterMesh()`, `draw()` | Windups draw ground warnings; aimed beams/traps have target rings and charge has a direction line. | Reuse real warning geometry. World Art reviews readability and any new shapes; a coordinator does not replace the existing cues with textual labels. |
+| `rpg-combat.js`: `hurt()` adapter, internal `bind()` and `push()`, `enemyMove()` adapter | Boss stuns are shortened and capped, bosses cannot be pushed, and boss roots become short stuns. Ordinary roots stop movement through the adapter but do not prohibit attacks. Silkshift's bind also excludes brutes/heavy enemies from its pull. | Keep boss resistance and the distinction between root and stun. Do not make rooting an enemy secretly disarm it or let new positioning bypass a root. |
+| `rpg-combat.js`: `damagePlayer()` adapter | Incoming damage observes invulnerability, height above the current floor, barriers, hero mitigation, Nightglass smoke, and Aegis's timed block/counter. Block energy cost and charge are handled here. | Every enemy contact must continue through this gate. AI must never subtract player HP directly or implement a second block system. |
+| `rpg-combat.js`: `resolveSwing()`, `cast()`, `ultimate()`, `tick()` | Hero attacks already reward stun/root, grouping, close contact, defensive timing, and area control. `training()` creates practice drones; `hurt()` excludes those drones from mastery XP. | Protect the existing six-hero kits and grouping opportunities. Attack coordination must not erase Stormwright's group payoff or make all enemies immune during recovery. |
+| `hero-movement.js`: `trainingRoute()`, `trainingAI()`; `rpg-verify.js`: `setup()` | The movement layer replaces the training route and uses a separate hub practice attack loop with 0.52-second melee windups. Default RPG setup enters this practice route; mission/boss options instead make a stage-0 map and set phase to verification. | Lowering the default fixture cooldown alone would test the wrong attack loop. The new AI fixture must explicitly select the chapter-0 ordinary fight/fight2 path. Practice AI remains out of scope. |
+| `build-parts/part-013.txt`: `persist()`, `saveCheckpoint()`, `restoreCheckpoint()`; `rpg-combat.js`: `persistMastery()` | Campaign, checkpoint, and mastery data have existing storage formats. Checkpoint recovery recreates encounter entities. | AI state stays transient. Do not introduce new save fields or store entity references in existing saves. Rebuild the coordinator from the current encounter after a reset. |
+
+### Existing verification and the gap to close
+
+`rpg-verify.js` exposes `__wcRPG` only when the URL contains `verify`. Its `setup()` makes four disposable enemy fixtures with `cool:100`; `advance()` steps real `update()` in increments of at most 1/60 second. `snapshot()` includes enemy objects, player state, campaign data, and combat state. These are useful facilities, but the default fixtures deliberately suppress enemy offense during hero tests.
+
+`rpg-smoke.cjs` checks all six kits, skills, ultimates, cooldown protection, obstruction, mastery, and practice XP. It invokes `combat-feel-verify.cjs` and `identity-combat-verify.cjs`. The latter checks Stormwright's group damage, Silkshift's actual pull and boss resistance, and Aegis's perfect block/counter. Its incoming-damage test uses `__wcRPG.hit()`; that validates the defense adapter, not an enemy's approach, warning, or attack selection.
+
+Therefore AI-001 needs an explicitly active enemy fixture with normal cooldowns and a trace of actual commitments and contacts. It must set chapter index 0 and an ordinary `fight` or `fight2` phase, use the real chapter update loop and collision map, and verify that the practice-course loop is inactive. Merely reducing `cool:100` in the default training fixture is insufficient. Keep the legacy hero fixtures and practice AI unchanged. Passing existing hero tests alone will not establish that coordinated AI works. This brief is based on source inspection; it does not report fresh passing tests or physical-device acceptance.
+
+## Ownership and integration boundaries
+
+| Path | Ownership and purpose |
+| --- | --- |
+| `company/departments/enemies/**` | Exclusive department package: the lead's brief/backlog and the independent editor's review records. |
+| `company/requests/enemies/**` | Exclusive department requests for exact shared-file changes; a request does not itself grant a lease. |
+| `features/enemies/**` | Reserved exclusively for future enemy modules. Proposed files are `attack-director.js`, `enemy-spacing.js`, and `boss-patterns.js`. They do not exist as implemented features in this setup pass. |
+| `tests/enemies/**` | Reserved exclusively for focused AI fixtures and tests. Proposed files are `attack-turns-verify.cjs`, `spacing-verify.cjs`, `boss-patterns-verify.cjs`, and `campaign-ai-verify.cjs`. |
+| Existing `rpg-combat.js`, `rpg-verify.js`, `rpg-smoke.cjs`, rendering adapters, and assembly scripts | Source focus and shared integration dependencies, not exclusive department edit paths. A written integration request and a lease are required before changes. |
+| `build-parts/**` | Immutable source. Read only under every ticket. No rewriting the enemy loop in these files. |
+
+Proposed module boundaries are decisions to implement, not existing APIs. The attack director should consume simulation time, an encounter identity, and enemy eligibility; return a grant or wait result; and receive explicit completion/cancellation. It should not know about DOM controls, storage, UI layout, or hero stats. Entity state can be held in a `WeakMap` plus encounter-local stable IDs. Rendering reads the committed attack's existing mode, target, and windup fields through an integration adapter.
+
+### Shared-file requests
+
+| Request | Owner and concrete handoff |
+| --- | --- |
+| `INT-AI-01`: decision hook | Integration chooses a count-checked assembly adapter that gates the existing ordinary attack-start branch and reports windup/contact/end/cancel. It must leave `build-parts` untouched and preserve wrapper order. Read `assemble-game.py`, `apply-rpg.py`, and the `update()` adapter in `rpg-combat.js` together before granting the lease. |
+| `COMBAT-AI-01`: contact and interruption contract | Combat reviews the proposed intent record `{id, enemyId, mode, target, committedAt, resolvesAt}` and namespaced events `enemy:windup`, `enemy:contact`, `enemy:end`, `enemy:cancel`. Agree when stun cancels a pending commitment, when a full new tell is required, and when the slot releases. Keep `damagePlayer()` as the only incoming-damage gate. These are proposed interfaces, not existing public APIs. |
+| `QA-AI-01`: active fixture | Integration adds a query-gated active-AI fixture and trace access alongside `__wcRPG`; it uses chapter 0, phase fight/fight2, the real mission loop and map, with the practice-course loop inactive. The department supplies fixture requirements and tests under `tests/enemies/**`. Keep the current high-cooldown hero fixtures and separate training AI unchanged. |
+| `ART-AI-01`: visual acceptance | World Art/editor reviews recorded windups and contacts at desktop and existing landscape-touch test sizes. Warnings must remain readable next to the hero, effects, controls, and geometry. Enemy timing stays AI/Combat's contract; art changes cannot shorten it. |
+| `MISSION-AI-01`: encounter compatibility | Missions preserves wave counts and phase transitions during AI-001. Later encounter changes supply an explicit encounter boundary and identify boss/ordinary mixtures before changing the shared attack budget. Progression retains current XP and save formats. |
+
+Combat's initial lead review found no conflict with its planned presentation-only Faultline finisher accent. Its existing player events are `attack-start`, `attack-impact`, and `attack-cancelled`; there is no approved general event API. The enemy namespace above must therefore be reviewed through Integration, and visual effects must consume authoritative contact rather than infer damage from animation.
+
+## First playable increment: AI-001
+
+**Player-visible outcome:** the first chapter's ordinary melee, ranged, and brute enemies take readable attack turns. The player gets a defined interval between attack commitments. Spawn positions, attacks, health, movement speed, and rewards retain their existing values.
+
+Scope is the ordinary waves of chapter index 0 only. Boss behavior and the other seven chapters remain on their baseline behavior until a separately reviewed rollout. This is a playable pilot, not a claim that every enemy system is rebuilt.
+
+The proposed initial tuning is one shared attack slot and a 0.25-second simulation-time gap after its completion or cancellation. That gap is a starting acceptance target, not a claim of validated human reaction time. For the ordinary attacks in this pilot, the slot spans the complete committed windup and ends when the real contact check resolves, whether it hits, misses, is obstructed, or is rejected/absorbed by an existing defense. The beam's 0.34-second visual tail is cosmetic and does not extend a damage window. A queued attacker must never begin a hidden warning in advance. Keep ordinary minimum windups of 0.42 seconds and beam minimum windups of 0.72 seconds.
+
+Choose among the complete eligible set by least recently served, with stable encounter-local spawn order as a tie-breaker. Collect candidates before granting that simulation step's turn and recheck the chosen enemy at commitment; granting to the first caller in the existing array traversal is insufficient. Do not reorder the shared enemy array to achieve fairness. Waiting for the slot does not consume an attack, reset a ready enemy's cooldown, or create extra damage. Trace attack resolution separately from HP loss: a valid perfect block or fully absorbed hit can resolve without reducing health, and a miss still completes the turn.
+
+Readiness requires a living enemy, no stun, expired cooldown, valid range, and line of sight. Root preserves its current meaning: a rooted enemy cannot reposition but may attack if already eligible. Death, encounter replacement, or reset releases reservations. Proposed stun handling cancels a pending ordinary commitment while retaining the stun duration and cooldown; a later attack needs a complete new warning. Combat must review that interruption change before integration. Pausing freezes all scheduling because the coordinator uses simulation time, not wall-clock timers.
+
+### Required evidence
+
+1. A deterministic fixture puts at least three ordinary attackers in valid range with ready cooldowns. Across a 12-second trace, no two attacks have overlapping windup/active intervals; every new commitment starts at least 0.25 seconds after the previous slot ends, within one simulation tick of tolerance. If all three start eligible and each unserved enemy remains eligible, each is served once before any receives a second grant.
+2. A mixed-role fixture demonstrates melee, beam, and blast commitments through the real attack loop. Damage occurs only at the existing contact time/range/line-of-sight rules. Stepping away from a committed beam target avoids that beam; its target does not follow the player. Separate miss, obstruction, invulnerability, perfect-block and full-barrier cases release the slot exactly once and allow the next eligible attacker after the gap; they cannot wait for HP loss or lingering beam art.
+3. Stun, root, enemy death, pause/resume, reset, and checkpoint restoration cannot leak a reservation or produce a contact from a cancelled intent. Tests distinguish movement-only root from stun. There is no stale contact on returning from the hub.
+4. All six heroes can damage an attacking enemy and a recovering enemy. The current block/counter, barriers, invulnerability, grouping, pull, root, and boss resistance checks still pass. No test grants player invulnerability merely to hide overlapping enemy attacks.
+5. Save snapshots retain the current campaign, checkpoint, and mastery formats and values for equivalent actions. Practice enemies remain excluded from XP. Module state is absent from storage.
+6. The editor reviews a short before/after recording or timed frame sequence showing an actual three-enemy turn sequence and an evasive response. A still image of a new label is insufficient. Integration runs the existing candidate checks before any release decision; public verification follows the existing release process.
+
+## Later tickets
+
+- **AI-002 — Readable ranged spacing:** introduce collision-checked backing away and stopping distances for ordinary ranged enemies. Current ranged enemies pursue when far away but do not deliberately restore distance when the player closes. Use hysteresis to avoid jitter; preserve chances for close-range heroes to catch them.
+- **AI-003 — First boss approach and recovery:** give Null Regent's third melee turn a deliberate, interruptible approach to the correct range, its full existing warning, and a visible recovery. Retain the existing 2.0-second commitment cooldown; the proposed 0.6-second stationary punish window fits within that cooldown rather than shortening it or pretending the baseline has no delay. Keep the first boss's health, damage, rewards, and beam behavior. Do not add summons or simultaneous hazards in this slice.
+- **AI-004 — Campaign rollout:** extend accepted coordination through all eight chapters only after mixed-role, traversal, boss, and save regressions pass. Review mixed boss/ordinary encounters with Missions before permitting them; never assume separate budgets are safe together.
+
+`backlog.json` contains the actionable states, acceptance criteria, dependencies, and source focus for each ticket. Only AI-001 is ready to begin; later tickets are queued.
+
+## Lead/editor handoff and completion rules
+
+The lead supplies a patch restricted to leased or owned paths, a behavior trace with reproducible fixture inputs, before/after visual evidence, and a list of source contracts it touches. For this setup pass the supplied patch is just the two documents; no runtime code or commit is requested.
+
+An independent editor checks the proposal against the source, challenges acceptance gaps, and verifies that queued work is not described as shipped. On implementation tickets the editor reruns the focused test, observes the actual warning/contact sequence, and checks that no attack bypasses Combat's damage gate or immutable-source rule. Findings should name a ticket, exact path/entry point, reproduction, and required correction. The lead resolves those findings before editor acceptance.
+
+Integration receives the accepted department patch, the reviewed contract requests above, focused evidence, remaining limits, and the exact baseline commit. It performs shared wiring under a lease, resolves cross-department conflicts, and owns the combined candidate/live release gates. A department reports `implemented`, `reviewed`, and `released` only when there is corresponding evidence; an approved brief alone earns none of those labels.

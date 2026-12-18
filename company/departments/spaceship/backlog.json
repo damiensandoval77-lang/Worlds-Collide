@@ -1,0 +1,129 @@
+{
+  "department": "spaceship",
+  "tickets": [
+    {
+      "id": "SHIP-001",
+      "title": "Activate one crew-led diagnostic in the existing drone service bay",
+      "priority": 1,
+      "state": "ready",
+      "scope": [
+        "Implement one optional in-memory idle/running/complete activity under features/spaceship using the existing engineering technician and repair arm.",
+        "Reuse one accepted Use activation through the existing input handlers; preserve movement and manual camera. Revalidate grounded/range/context eligibility at activation. Three simulation seconds complete the cycle; BRIEF.md defines running cancellation, pause/suspension, same-visit completed state and transition resets.",
+        "Keep geometry, collision, station/gate identities, rewards, saves and controls unchanged. Shared source hooks require coordinator integration or exact-file leases."
+      ],
+      "acceptance": [
+        "All six heroes reach a valid ground approach. Keyboard/accessibility and touch start exactly once; cancelled/outside/duplicate releases and simultaneous movement/camera contacts do not misfire. Release after leaving 72-unit range or becoming airborne does not start. Only kind:none permits the fallback; locked/transit/canonical contexts retain priority. Target-only collider handling must not hide real obstructions.",
+        "Recorded simulation-step evidence shows no early completion and exactly one completion at three seconds. Pause/hidden-page/portrait freezes; running distance >140 cancels; completed walk-away/return in the same engineering visit stays complete. Transit, deck/hub/training/mission/rebuild and reload reset as defined; roster pause/hero switch cannot duplicate lifecycle events.",
+        "No activity-originated storage/reward mutation: compare campaign, mastery, discoveries, checkpoint, deck and settings to the same baseline transition/input sequence; compare fragments, XP, HP, energy, hero, ranks and loadouts with equal-time controls. Normal regeneration and independently requested canonical movement, jump/flight, combat, hero switch, station, lift or mission effects remain valid.",
+        "Independent editor approves actual matched baseline/candidate views and motion at 844x390, 667x375 and desktop, including a manual orbit, for legibility and a visibly distinct service action.",
+        "Animated geometry stays within the existing repair-arm volume; no new mesh, texture or draw-call growth. Measure ship streamBytes and draw calls rather than assuming mission-cache coverage.",
+        "Existing ship, camera/input, six-hero and campaign gates pass without relaxed assertions; release and public-byte verification precede live status."
+      ],
+      "dependencies": [
+        "Integration provides serialized assembly and spaceship context/update/interact/draw hooks, an interaction sight contract respecting all solids except the target collider, and query-gated verification observations.",
+        "World Art and the independent Spaceship editor review the bounded arm motion and state treatment."
+      ],
+      "source_paths": [
+        "spaceship-hub.js",
+        "apply-spaceship.py",
+        "game-input.js",
+        "ship-atmosphere.js",
+        "rpg-verify.js",
+        "spaceship-verify.cjs",
+        "ship-visual-smoke.cjs",
+        "cargo-prompt-verify.cjs"
+      ]
+    },
+    {
+      "id": "SHIP-002",
+      "title": "Make two crew roles react to an established campaign milestone",
+      "priority": 2,
+      "state": "queued",
+      "scope": [
+        "After the service-bay slice is accepted, select two existing crew roles and one established completed-chapter milestone with Missions and Progression.",
+        "Add short optional responses and bounded work/idle state using read-only campaign data; keep pre-milestone and replay behavior explicit.",
+        "Do not add quest gates, unlocks, reward grants, new canon or a second progression/save model."
+      ],
+      "acceptance": [
+        "Missions approves every line against the shipped chapter outcome; proposed lines remain labeled until accepted.",
+        "New, milestone-complete, replay and malformed/missing optional-data scenarios select the correct response without mutating canonical saves.",
+        "Neither crew role intercepts station/lift/cargo actions or blocks controls; editor reviews actual phone-size approach and response sequences.",
+        "All six heroes can use the activities and retain existing stations, gates, training, camera and save behavior."
+      ],
+      "dependencies": [
+        "SHIP-001 accepted and integrated.",
+        "Missions owns the exact canon/milestone contract; Progression approves authoritative read-only state access.",
+        "Coordinator serializes any shared source changes."
+      ],
+      "source_paths": [
+        "spaceship-hub.js",
+        "build-parts/part-013.txt",
+        "rpg-combat.js",
+        "rpg-verify.js",
+        "spaceship-verify.cjs",
+        "gameplay-smoke.cjs"
+      ]
+    },
+    {
+      "id": "SHIP-003",
+      "title": "Give one additional existing room a coherent optional activity",
+      "priority": 3,
+      "state": "queued",
+      "scope": [
+        "Use the accepted first activity as evidence to select one additional room; the operations galley is the proposed candidate.",
+        "Prepare and independently edit a bounded room-use brief before implementation, combining a clear crew purpose with restrained visual response.",
+        "Coordinate any dressing with World Art; preserve open travel lanes, room identity and optional participation."
+      ],
+      "acceptance": [
+        "An editor approves a player-observable outcome and exact lifecycle; static decorative relabeling does not satisfy the ticket.",
+        "Ground reachability and existing station/lift routes pass for all heroes; any geometry change updates and validates authoritative player/camera bounds together.",
+        "Matched native-size renders show readable action, useful floor area and no crowding or camera obstruction; measured ship resource budget is approved.",
+        "Input interruption, reload, mission return and save/reward preservation pass against the agreed room contract."
+      ],
+      "dependencies": [
+        "SHIP-001 and SHIP-002 accepted; use their actual playtest/editor findings.",
+        "World Art agrees room dressing/material ownership and resource budget.",
+        "Any reward proposal requires Progression review and a separate bounded change; no reward is authorized by this room ticket."
+      ],
+      "source_paths": [
+        "spaceship-hub.js",
+        "ship-atmosphere.js",
+        "game-performance.js",
+        "spaceship-verify.cjs",
+        "ship-visual-smoke.cjs"
+      ]
+    },
+    {
+      "id": "SHIP-004",
+      "title": "Audit the integrated living ship for interruption, density and accessibility",
+      "priority": 4,
+      "state": "queued",
+      "scope": [
+        "Exercise accepted activities together across all three decks with canonical stations, lifts, cargo, training and campaign return.",
+        "Resolve concrete activity conflicts and awkward approaches found through real input and rendered review; do not expand NPC counts indiscriminately.",
+        "Produce an exact candidate evidence ledger for integration and the independent editor."
+      ],
+      "acceptance": [
+        "No simultaneous or stale interaction prompt, double activation, leaked input, blocked passage or cross-deck activity survives the combined interruption matrix.",
+        "Six-hero routes, five station actions, eight gates, both lift roundtrips and canonical save checks pass on the integrated candidate.",
+        "Editor reviews room, doorway, corridor and activity views on both phone layouts plus desktop; retain manual camera, charged jump and flight coverage.",
+        "Report exact build, artifacts and limitations; emulated touch and software rendering do not certify physical phone acceptance.",
+        "Existing release gates and live commit/byte checks pass before any ticket is marked live."
+      ],
+      "dependencies": [
+        "SHIP-001, SHIP-002 and SHIP-003 integrated and independently reviewed.",
+        "Coordinator provides the combined candidate and serializes shared-file conflict fixes."
+      ],
+      "source_paths": [
+        "spaceship-verify.cjs",
+        "ship-visual-smoke.cjs",
+        "ship-input-verify.cjs",
+        "manual-camera-verify.cjs",
+        "hero-route-verify.cjs",
+        "rpg-smoke.cjs",
+        "gameplay-smoke.cjs",
+        ".github/workflows/pages.yml"
+      ]
+    }
+  ]
+}
