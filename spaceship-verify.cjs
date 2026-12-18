@@ -81,6 +81,12 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
   async function home(){await release();await run();await page.locator('#pause').click();await page.locator('#home').click();return ship();}
   try{
    await page.addInitScript(()=>{
+    window.__wcShipPointerTrace=[];
+    for(const type of ['pointerdown','pointerup','pointercancel','mousedown','mouseup','click'])window.addEventListener(type,event=>{
+     const target=event.target.closest?.('#actions button,#panel button,#heroes,#missions,#pause,#stick');if(!target)return;
+     const item={type,target:target.id||target.getAttribute('data-wc-tab')||target.getAttribute('data-hero'),pointerId:event.pointerId,pointerType:event.pointerType,detail:event.detail,trusted:event.isTrusted,fromTouch:event.sourceCapabilities?.firesTouchEvents,screen:document.documentElement.dataset.wcScreen,overlayOpen:document.getElementById('overlay')?.classList.contains('open')};
+     __wcShipPointerTrace.push(item);if(__wcShipPointerTrace.length>60)__wcShipPointerTrace.shift();queueMicrotask(()=>{item.prevented=event.defaultPrevented;});
+    },true);
     if(localStorage.getItem('wc-ship-qa-seeded'))return;
     localStorage.setItem('worlds-collide-v1',JSON.stringify({unlocked:4,completed:[0,1,2],hero:0,fragments:71}));
     localStorage.setItem('worlds-collide-v10-station-discoveries',JSON.stringify(['east','west','south','north','observatory']));
@@ -190,7 +196,8 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
    assert.deepEqual(errors,[],'No spaceship runtime errors');
    pass('The hull contains charged leaps, sustained flight and bursts; ship state survives reload on '+mode,evidence.boundaries.filter(a=>a.mode===mode));
   }catch(error){
-   evidence.failure={mode,error:String(error),state:await ship().catch(()=>null),errors};report.spaceshipFailure=evidence.failure;
+   const ui=await page.evaluate(()=>({screen:document.documentElement.dataset.wcScreen,overlayOpen:document.getElementById('overlay').classList.contains('open'),input:__wcRPG.input(),events:window.__wcShipPointerTrace||[]})).catch(()=>null);
+   evidence.failure={mode,error:String(error),state:await ship().catch(()=>null),ui,errors};report.spaceshipFailure=evidence.failure;
    const file=prefix+'-spaceship-failure-'+mode+'.png';await page.screenshot({path:file}).then(()=>report.screens.push(file)).catch(()=>{});throw error;
   }finally{await release().catch(()=>{});await context.close();fs.writeFileSync(prefix+'-spaceship-report.json',JSON.stringify(evidence,null,2));}
  }

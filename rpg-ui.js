@@ -44,13 +44,30 @@ function wcSetScreen(name) { wcUI.screen = name; $('panel').className = name ? `
 const wcBaseModal = modal, wcBaseClose = close;
 let wcModalFocusTicket=0, wcMenuChanging=false, wcRosterActive=save.hero;
 const wcViewScroll=new Map(), wcHeroSelection=new Map();
+const wcMenuPointerStarts=new Set();
+// A field tap can reveal a menu before the browser sends its compatibility
+// click. Menu pointer clicks must begin inside this instance of the menu.
+document.addEventListener('pointerdown',event=>{
+  wcMenuPointerStarts.clear();
+  const overlay=$('overlay');
+  if(overlay.classList.contains('open')&&overlay.contains(event.target))wcMenuPointerStarts.add(event.pointerId);
+},true);
+document.addEventListener('pointercancel',event=>wcMenuPointerStarts.delete(event.pointerId),true);
+document.addEventListener('click',event=>{
+  const overlay=$('overlay');
+  if(!overlay.classList.contains('open')||!overlay.contains(event.target))return;
+  if(event.detail===0){wcMenuPointerStarts.clear();return;}
+  const beganHere=typeof event.pointerId==='number'?wcMenuPointerStarts.has(event.pointerId):wcMenuPointerStarts.size>0;
+  wcMenuPointerStarts.clear();
+  if(!beganHere){event.preventDefault();event.stopImmediatePropagation();}
+},true);
 const wcFocusables=()=>Array.from($('panel').querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled),textarea:not(:disabled),summary,a[href],[tabindex="0"]')).filter(el=>!el.hidden&&el.getClientRects().length);
 function wcClearMenuInput(){ keys={};attacking=false;joy.x=joy.y=0;WC.input?.clear();WC.clearInput?.(); }
 function wcFocusMenu(){const ticket=++wcModalFocusTicket;queueMicrotask(()=>{if(ticket!==wcModalFocusTicket||!$('overlay').classList.contains('open')||$('panel').contains(document.activeElement))return;($('resume')||$('play')||$('panel').querySelector('.wc-tabs .selected')||wcFocusables()[0]||$('overlay')).focus({preventScroll:true});});}
-modal = function(html) { wcClearMenuInput();wcSetScreen('');wcBaseModal(html);$('hud').inert=true;$('overlay').setAttribute('role','dialog');$('overlay').setAttribute('aria-modal','true');$('overlay').tabIndex=-1;wcFocusMenu(); };
+modal = function(html) { wcMenuPointerStarts.clear();wcClearMenuInput();wcSetScreen('');wcBaseModal(html);$('hud').inert=true;$('overlay').setAttribute('role','dialog');$('overlay').setAttribute('aria-modal','true');$('overlay').tabIndex=-1;wcFocusMenu(); };
 close = function() {
   if(!rigAssets){const message=rigError?'Character graphics failed. Reload the page.':'Loading character models…';if($('offline'))$('offline').textContent=message;if(wcUI.screen==='roster')wcNotice(message);return;}
-  wcRememberScroll();wcClearMenuInput();wcBaseClose();wcSetScreen('');$('hud').inert=false;$('overlay').removeAttribute('aria-modal');++wcModalFocusTicket;
+  wcMenuPointerStarts.clear();wcRememberScroll();wcClearMenuInput();wcBaseClose();wcSetScreen('');$('hud').inert=false;$('overlay').removeAttribute('aria-modal');++wcModalFocusTicket;
   const world=$('world');world.tabIndex=0;world.setAttribute('aria-label','Game field. Move with WASD, hold Space to attack.');world.focus({preventScroll:true});
 };
 function wcModal(html, screen) { modal(html); wcSetScreen(screen); }
