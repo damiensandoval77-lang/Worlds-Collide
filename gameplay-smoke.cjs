@@ -5,7 +5,7 @@ const http=require('node:http'),fs=require('node:fs');
 let server,browser,page;
 try{
 let url=process.env.GAME_URL;
-if(!url){server=http.createServer((req,res)=>{if(req.url.startsWith('/index.html')||req.url.startsWith('/?')||req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync('_site/index.html'));}else{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';}
+if(!url){server=require('./qa-server.cjs')();await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';}
 url+=(url.includes('?')?'&':'?')+'verify=1';
 browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 page=await browser.newPage({viewport:{width:1100,height:650},serviceWorkers:'block'});

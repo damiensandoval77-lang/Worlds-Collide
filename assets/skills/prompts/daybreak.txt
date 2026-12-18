@@ -1,0 +1,40 @@
+Use case: stylized-concept
+Asset type: production transparent PNG game skill icon atlas for the original mobile action RPG Worlds Collide, hero Daybreak.
+Create ONE square image containing exactly sixteen distinct emblems in a STRICT 4 columns × 4 rows atlas. The complete image must be square. Cell boundaries are at 0%, 25%, 50%, 75%, 100% in both directions. Centers must be exactly at 12.5%, 37.5%, 62.5%, 87.5% horizontally and vertically. Each emblem fits inside the central 72% of its own cell, leaving 14% transparent padding on EVERY side of EVERY cell. Do not vary cell sizes, center positions, scale, or padding. No glyph crosses a cell boundary. All 16 slots must be populated.
+Art direction: unified premium mobile RPG skill art. Sculpted warm gold and ivory metal, deep charcoal recesses only inside the symbol, bright solar light cores, crisp luminous edges, restrained golden glow confined to each emblem. Strong simple silhouette readable as a tiny 32-pixel game icon. Orthographic three-quarter relief, consistent upper-left studio light, controlled elegant detail. Genuine transparent alpha outside each free-standing symbol. No opaque background panels. No decorative grid or dividing lines. No circular frames, medallions, button borders or interface elements.
+The following names identify concepts ONLY and MUST NOT appear as text. Arrange these sixteen DIFFERENT motifs in the exact row-major order:
+ROW 1, left to right:
+0 Radiant Chain (basic attack): an ivory armored fist driving forward with three short stepped golden streaks.
+1 Solar Lance: one long sharp golden spear of light pointing diagonally upward-right, with a bright diamond-shaped spearhead.
+2 Radiant Nova: an eight-point ivory-gold solar bloom opening outward around a small warm core.
+3 Sunstrike: a compact golden comet arrow diving sharply downward with two swept ivory fins.
+ROW 2:
+4 Supernova (ultimate): a brilliant fractured solar core exploding into six thick bold golden rays and a few large ivory shards, no enclosing ring.
+5 Solar Circuit (passive): two interlocking angular golden energy conduits feeding one glowing diamond core; clearly mechanical conduits, not a circular frame.
+6 Solar Flight (traversal): a pair of broad elegant ivory metal wings spread upward from a narrow luminous golden spine.
+7 Block: a solid gold kite shield with an ivory horizontal sunbeam across its face.
+ROW 3:
+8 Focused Light (upgrade): a faceted ivory focusing lens prism concentrating three short gold beams into one narrow golden tip.
+9 Long Horizon (upgrade): a thin long golden horizon blade with a half-sun rising from its center and two squared ivory ends.
+10 Renewal (upgrade): a golden sprouting leaf and upward curling luminous ivory ribbon emerging from a small solar seed.
+11 Solar Reserve (upgrade): a tall faceted golden energy crystal cradled by two compact ivory braces, visibly stored light within.
+ROW 4:
+12 Falling Star (upgrade): a five-point ivory-gold star descending with three short sharp vertical golden trails above it.
+13 Critical Mass (upgrade): three large gold triangular plates compressing inward onto an intensely bright ivory core, an angular implosion.
+14 Dodge: a sweeping curved golden feather-shaped motion slash with a small offset ivory afterimage.
+15 Jump: one raised ivory armored boot with a sharp golden upward chevron-like thrust plume beneath it.
+Every motif must be recognizable and visually different; keep ample transparent separation. No text, letters, numerals, labels, watermarks, characters, scene backgrounds, interface mockups, logos, or extra cells. Output the single square 4-by-4 transparent atlas only.
+
+
+--- TARGETED EDIT PROMPT ---
+Use case: precise-object-edit.
+This is a production game texture atlas, not a presentation. Edit the supplied atlas while preserving all sixteen existing distinct motifs and their current exact row-major order, palette, sculpted materials and square 4×4 layout.
+The essential correction is SPACING AND CLEAN ALPHA. Reduce each individual emblem around its OWN cell center to about 65% of the cell width and height. Preserve the 4×4 cell boundaries; do not shrink the entire atlas as a group. Every icon including any glow must fit inside the central 68% of its own equally sized cell. Leave a completely empty transparent gutter of at least 16% on every side of EVERY cell, including the four outside canvas edges. Centers remain exactly 12.5%,37.5%,62.5%,87.5% of canvas width and height.
+Remove all smoky aura, speckled noise, spark debris, wide glow, colored halos and faint colored pixels outside the solid emblem silhouettes. Keep luminous highlights inside the emblems only, with crisp clean anti-aliased cutout edges and genuinely fully transparent empty pixels elsewhere. The empty gutters must be absolutely clear alpha, not black paint or checkerboard pixels.
+Do not add text, letters, numbers, labels, watermarks, circular frames, button outlines, background panels or grid lines. Keep exactly 16 equally centered motifs in four rows of four. Preserve each icon's distinctive silhouette and internal detail. Output one square transparent PNG atlas only.
+Hero palette: Daybreak: warm gold, ivory metal and bright solar cores. Remove especially the current yellow/red noisy haze between icons.
+
+--- FINAL ALPHA CLEANUP PROMPT ---
+Use case: background-extraction. The input is a square 4×4 production skill atlas with sixteen already finished gold-and-ivory solar emblems. Preserve the exact image size, all sixteen emblems, their identities, materials, shapes, colors, current sizes, current center coordinates and strict row-major order. Do not move, enlarge or redesign any emblem. Change ONLY the alpha cutout: remove every remaining red/yellow/gray haze pixel from all spaces between and around the sixteen solid emblems. Make these empty spaces genuinely fully transparent alpha zero. There must be no smoky glow, colored aura or faint background noise. Preserve crisp anti-aliased edges on the solid gold/ivory silhouettes and luminous golden highlights INSIDE the shapes. Do not add a black background, checkerboard background, panels, grid lines, decorative frames, text or new symbols. Output only the same square 4×4 icon atlas with a clean transparent background.
+
+SELECTION NOTE: Production daybreak.png uses the targeted spacing edit (exec-b561da7f-3f10-4075-a6ca-e96fec064e3a.png). The final alpha-cleanup candidate was discarded because it introduced broader faint background haze. No programmatic image editing was used.

@@ -1,0 +1,34 @@
+Use case: stylized-concept.
+Asset type: production mobile action-RPG skill-icon sprite atlas, original artwork for Worlds Collide.
+Create a SQUARE 1:1 transparent PNG texture containing EXACTLY SIXTEEN distinct free-standing ability emblems, arranged in a STRICT 4 by 4 equal-cell grid. There are exactly four equally spaced emblems in each row, exactly four rows. For a 1024-pixel square, cell centers would be x/y 128, 384, 640, 896; follow those exact proportional centers. Each emblem stays fully inside its own cell, with 14 percent empty transparent padding on EVERY side of that cell. Use consistent apparent size and visual weight across all 16 cells. This will be sliced by CSS with equal quarters; grid accuracy is essential.
+Style: premium sculpted luminous metallic game ability art, clean simplified graphic silhouettes and crisp beveled edges, subtly dimensional metal, strong light/dark separation readable at 32 pixels. Restrained local emissive glow, no fuzzy haze. The objects may have deep charcoal recesses inside their metallic shapes; outside each free-standing silhouette is real alpha transparency.
+Do not draw circular frames, badges, icon containers, interface panels, dividing lines, decorative grid lines, checkerboard patterns, text, lettering, numbers, labels, signatures or watermarks. Names below identify the motif only and must NOT appear as lettering. All sixteen motifs must differ.
+Read the following slot list LEFT TO RIGHT, TOP TO BOTTOM in row-major order. Do not rearrange, combine or omit cells.
+Hero theme: SILKSHIFT, agile filament controller. Palette: rich crimson, luminous rose, polished silver filaments, cool deep charcoal recesses. Use elegant taut ribbons, woven threads and precise kinetic forms; no actual character portraits or existing franchise symbols.
+ROW ONE:
+1. Silken Rhythm (basic attack): three crisp interlocking curved silver slash ribbons with a small crimson impact spark; a compact diagonal attack emblem.
+2. Filament Bind (active): four taut silver silk strands cinching a vivid rose-red faceted core, visibly binding inward.
+3. Cocoon Field (active): an upright oval cocoon woven from silver and crimson strands, with a bright central seam; compact closed silhouette.
+4. Zip Kick (active): a sculpted silver armored boot striking diagonally forward, wrapped once in a crimson filament with a short sharp kinetic trail.
+ROW TWO:
+5. Grand Weave (ultimate): a powerful symmetrical eight-point woven web-star, thick silver spokes and crimson inner lattice surrounding a rose crystal core.
+6. Caught in the Weave (passive): two hooked silver net segments closing like a precise trap around a tiny red diamond.
+7. Filament Zip (traversal): a taut silver tether terminating in a rose-red spearhead anchor, swept horizontally forward with one trailing curved thread.
+8. Block: a dense diamond-shaped woven shield of overlapping crimson and silver bands; solid defensive silhouette, no external border.
+ROW THREE:
+9. Tensile Strength (upgrade): two thick taut polished silver cords stretched through a compact crimson tension fork, showing force and resilience.
+10. Tightening Knot (upgrade): a crisp sculpted figure-eight silver knot pulled tight around a small crimson center.
+11. Woven Shelter (upgrade): an arched woven silver canopy sheltering a rose faceted crystal beneath, a clear protective arch silhouette.
+12. Spool Reserve (upgrade): one compact metallic spindle wrapped in glowing crimson thread, with a single loose silver ribbon end.
+ROW FOUR:
+13. Impact Thread (upgrade): a silver filament-wrapped fist with a pointed crimson impact burst, clearly different from the boot and slash icons.
+14. Master Weaver (upgrade): an elegant three-pronged crown formed entirely from interlacing silver threads and crimson gems, a mastery emblem.
+15. Dodge: two parallel rose-and-silver afterimage ribbons curving sharply around an empty center, compact sideways evasive motion.
+16. Jump: a single rising pointed silver chevron emerging from two upward braided crimson strands, vertical airborne motion.
+Final constraints: exactly 16 emblems in 4 equal rows and 4 equal columns, no visible grid, consistent center and scale, no cropped or overlapping motifs, real transparent background.
+
+--- FOLLOW-UP EDIT PROMPT (applied to first generated atlas) ---
+Use case: precise-object-edit.
+Edit the referenced transparent game-icon atlas. Keep the same square canvas, the same EXACT 4 by 4 equally spaced grid, the same sixteen distinct motifs in the same row-major order, the same metallic sculpted style, and the same hero palette. Change only packing and stray glow.
+Make EACH INDIVIDUAL icon 72 percent of its cell's width and height at most, centered precisely at its existing equal-grid cell center. This means a minimum14 percent TRANSPARENT EMPTY margin on every side of EACH cell, including at the outer image edges. Do NOT merely add margin around the whole sheet. Reduce each symbol inside its own cell. Preserve aspect ratio within each icon; no stretching or repositioning the grid.
+Eliminate all fog, particles, floating specks and diffuse background glow outside the clean metallic/emissive silhouette. Keep tiny crisp emissive edge accents inside or immediately against the actual symbol only. All space between the sixteen icons must be fully transparent alpha. No new symbols, no frames, no grid lines, no lettering, no text. Do not duplicate or rearrange cells. Keep all16 complete shapes without clipping. Sharpen clear silhouette edges for small32px game controls. Preserve genuine transparency.

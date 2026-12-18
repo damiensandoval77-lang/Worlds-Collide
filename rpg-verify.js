@@ -17,6 +17,8 @@ if (new URLSearchParams(location.search).has('verify')) {
   window.__wcRPG = {
     snapshot: wcTestSnapshot,
     kits: () => JSON.parse(JSON.stringify(WC.kits)),
+    art: () => ({catalog: WC.art.catalog(), status: WC.art.status()}),
+    loadArt: hero => WC.art.load(hero),
     progress: i => WC.getProgress(i),
     setup(i, options = {}) {
       hub(); WC.switchHero(i); close();

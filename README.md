@@ -4,7 +4,11 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
-## Version 0.20
+## Version 0.21 — original skill artwork
+
+Six transparent hero atlases provide 96 original image-generated emblems: 18 active abilities, six ultimates, six basic chains, six passives, six traversal abilities, 36 tree upgrades and 18 block/dodge/jump controls. Each hero has a consistent palette and distinct silhouettes. All existing skills and upgrades retain their names and gameplay/save IDs.
+
+The artwork appears in Overview, Abilities, Skill Tree, Loadout and combat controls. Locked nodes retain their art with a separate lock badge. Text labels, costs, cooldowns and rank badges remain HTML. Textures load per hero, use content-hashed URLs and preserve a readable fallback symbol if an image cannot load. See [the artwork catalog](assets/skills/README.md) and [exact generation prompts](assets/skills/prompts/).
 
 The hero interface uses a large character showcase, a compact six-hero roster and four tabs: Overview, Abilities, Skill Tree and Loadout. Selecting a portrait previews that hero; Deploy Hero equips them. Train opens the station practice deck with a charged ultimate and three practice drones.
 
@@ -32,7 +36,7 @@ Campaign progress remains in `worlds-collide-v1`; checkpoints retain their exist
 
 ## Build and verification
 
-Run `python assemble-game.py` to build `_site/index.html`. The assembler checks the original source checksum, applies the existing character mesh and edge-quality upgrade, then integrates the RPG layer. It emits a build version and SHA-256 in `_site/build.json`.
+Run `python assemble-game.py` to build `_site/index.html` and `_site/assets/skills/`. The assembler checks the original source checksum, applies the existing character mesh and edge-quality upgrade, integrates the RPG layer and copies the original generated PNGs without image manipulation. It emits a build version, HTML SHA-256 and six image hashes in `_site/build.json`.
 
 Install Playwright and Chromium, then run:
 
@@ -45,7 +49,7 @@ node rpg-smoke.cjs
 
 `CHROMIUM_EXECUTABLE` optionally selects an already-installed browser. `GAME_URL` runs the same acceptance checks against a hosted build. Verification contexts are isolated from a player's browser. Test hooks are available only with the explicit `verify` query parameter.
 
-The `rpg-refresh` branch runs candidate checks and exports screenshots without publishing. On `main`, the workflow publishes only after candidate checks pass, compares the public page bytes with the assembled build, and runs the gameplay and RPG checks against the live URL. The suites cover six visible character meshes, all 18 active skills, all six ultimates, cooldown protection, collision, tree spending and refunds, save persistence, existing campaign preservation, and 844×390 / 667×375 touch layouts. These are browser checks; they do not constitute physical-device or Safari acceptance.
+The `rpg-refresh` branch runs candidate checks and exports screenshots without publishing. On `main`, the workflow publishes only after candidate checks pass, compares the public page bytes with the assembled build, and runs the gameplay and RPG checks against the live URL. The suites cover six visible character meshes, all 18 active skills, all six ultimates, cooldown protection, collision, tree spending and refunds, save persistence, existing campaign preservation, and 844×390 / 667×375 touch layouts. Generated-art checks cover all 96 named mappings, exact image hashes, successful decoding, every menu and combat control, loadout reordering and image-load failure fallbacks. These are browser checks; they do not constitute physical-device or Safari acceptance.
 
 ## Design references
 

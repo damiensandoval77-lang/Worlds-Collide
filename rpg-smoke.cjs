@@ -10,7 +10,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
  const prefix=process.env.GAME_URL?'live':'local';
  try{
   let url=process.env.GAME_URL;
-  if(!url){server=http.createServer((req,res)=>{if(req.url==='/'||req.url.startsWith('/?')||req.url.startsWith('/index.html')){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fs.readFileSync('_site/index.html'));}else{res.statusCode=404;res.end();}});await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';}
+  if(!url){server=require('./qa-server.cjs')();await new Promise(r=>server.listen(0,'127.0.0.1',r));url='http://127.0.0.1:'+server.address().port+'/';}
   url+=(url.includes('?')?'&':'?')+'verify=1';
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const context=await browser.newContext({viewport:{width:1100,height:650},serviceWorkers:'block'});
@@ -20,7 +20,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   await page.addInitScript(()=>{if(!localStorage.getItem('wc-qa-seeded')){localStorage.setItem('worlds-collide-v1',JSON.stringify({unlocked:4,completed:[0,1,2],hero:0,fragments:71}));localStorage.setItem('wc-qa-seeded','yes');}});
   await page.goto(url,{waitUntil:'load',timeout:60000});
   await page.waitForFunction(()=>document.documentElement.dataset.heroRenderer==='portrait-v16'&&window.__wcRPG,{},{timeout:45000});
-  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.20-rpg');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.21-skill-art');
   await page.locator('#play').click();
   const kits=await page.evaluate(()=>__wcRPG.kits());
   assert.equal(kits.length,6);assert.equal(new Set(kits.flatMap(k=>k.skills.map(s=>s.id))).size,18);
@@ -86,6 +86,8 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   assert(xp.after.xp>xp.before.xp);assert.equal(xp.practice.xp,xp.after.xp);
   pass('Real enemies award mastery; practice drones do not');
 
+  await require('./skill-art-verify.cjs')({page,context,browser,url,kits,prefix,report,pass});
+
   await page.evaluate(()=>{__wcRPG.setup(0);__wcRPG.resume();});
   await page.locator('#heroes').click();
   await page.locator('[data-hero="2"]').click();
@@ -122,6 +124,10 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
     await mobile.locator('[data-wc-tab]').filter({hasText:text}).tap();
     const bounds=await mobile.locator('#panel').boundingBox();assert(bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=width+1,'Menu stays inside viewport');
     assert(await mobile.locator('#deployHero').isVisible(),'Deploy remains reachable');
+    if(/abilities/.test(text.source)){
+     await mobile.evaluate(()=>__wcRPG.loadArt('daybreak'));
+     const artFile=prefix+'-rpg-abilities-'+width+'.png';await mobile.screenshot({path:artFile});report.screens.push(artFile);
+    }
     if(/skill/.test(text.source)){
      const clip=await mobile.locator('#wcTabContent').boundingBox();
      for(const node of await mobile.locator('[data-node]').all()){const b=await node.boundingBox();assert(b.y>=clip.y-1&&b.y+b.height<=clip.y+clip.height+1,'Every skill node fits above the roster footer');}
@@ -131,6 +137,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
      }
      await mobile.locator('[data-node]').first().tap();
      await mobile.locator('#unlockNode').tap();assert.equal((await mobile.evaluate(()=>__wcRPG.progress(1))).spent,1,'Phone tree upgrade works with touch');
+     await mobile.locator('#wcNotice.show').waitFor({state:'hidden',timeout:5000});
      const file=prefix+'-rpg-tree-'+width+'.png';await mobile.screenshot({path:file});report.screens.push(file);
     }
    }
@@ -140,6 +147,8 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
    const ids=['attack','special','skill2','skill3','ultimate','dash','jump','guard','interact'];
    const boxes=[];for(const id of ids){const loc=mobile.locator('#'+id),box=await loc.boundingBox();assert(box,'Visible control '+id);assert(box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<= (width===844?390:375)+1,'Control '+id+' stays onscreen');assert(box.width>=40&&box.height>=38,'Touch control '+id+' large enough');boxes.push({id,...box});}
    for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j],overlapX=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x),overlapY=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);assert(overlapX<=1||overlapY<=1,'Touch controls overlap: '+a.id+' '+b.id);}
+   const labels=await mobile.locator('#actions .wc-action-label').evaluateAll(elements=>elements.map(el=>({text:el.textContent,height:el.getBoundingClientRect().height,lineHeight:parseFloat(getComputedStyle(el).lineHeight),bottom:el.getBoundingClientRect().bottom,controlBottom:el.parentElement.getBoundingClientRect().bottom})));
+   for(const label of labels){assert(label.height+.5>=label.lineHeight,'Full label height for '+label.text);assert(label.bottom<=label.controlBottom+1,'Label remains inside '+label.text+' control');}
    await mobile.locator('#skill2').tap();await mobile.locator('#attack').tap();
    const hud=prefix+'-rpg-hud-'+width+'.png';await mobile.screenshot({path:hud});report.screens.push(hud);
    await mobile.setViewportSize({width:390,height:844});assert(await mobile.locator('#rotateNotice').isVisible());
