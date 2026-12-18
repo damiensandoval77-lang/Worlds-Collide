@@ -1,0 +1,41 @@
+/* Actual foreground occlusion, before/after pixels, with the same collision geometry. */
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+module.exports=async function verifyCamera({page,prefix='local',report,pass}){
+  await page.waitForFunction(()=>window.__wcVisibility&&window.__wcRPG?.cameraScene);
+  const checks=[];
+  try{
+    for(const kind of ['hubSouth','mission']){
+      const scene=await page.evaluate(kind=>__wcRPG.cameraScene(kind,{hero:0,lift:0}),kind);
+      assert(scene.walkable,'Camera fixture is a real walkable position');
+      if(kind==='hubSouth'){assert.equal(scene.game.player.x,0);assert.equal(scene.game.player.y,600,'Keep the actual south-boundary position that exposed the bug');}
+      else assert(scene.building,'Mission fixture uses an actual foreground building');
+      const saved=await page.evaluate(()=>localStorage.getItem('worlds-collide-v1'));
+      const off=await page.evaluate(()=>{__wcVisibility.enable(false);return __wcVerifyPixels();});
+      const offFile=prefix+'-camera-'+kind+'-cutaway-off.png';await page.screenshot({path:offFile});report.screens.push(offFile);
+      const on=await page.evaluate(()=>{__wcVisibility.enable(true);return __wcVerifyPixels();});
+      const onFile=prefix+'-camera-'+kind+'-cutaway-on.png';await page.screenshot({path:onFile});report.screens.push(onFile);
+      assert.equal(off.glError,0);assert.equal(on.glError,0);
+      assert(on.pixels>1000,kind+' hero remains clearly rendered in the complete scene');
+      assert(off.pixels<on.pixels*.35,kind+' disabled cutaway reproduces the original foreground occlusion');
+      assert.equal(on.triangles,off.triangles,'Cutaway retains the same hero mesh');
+      const after=await page.evaluate(()=>({game:__wcRPG.snapshot(),visibility:__wcVisibility.snapshot(),save:localStorage.getItem('worlds-collide-v1')}));
+      assert.equal(after.game.player.x,scene.game.player.x);assert.equal(after.game.player.y,scene.game.player.y,'Visibility does not move the hero');
+      assert.equal(after.save,saved,'Visibility does not change campaign saves');
+      checks.push({kind,position:[after.game.player.x,after.game.player.y],offPixels:off.pixels,onPixels:on.pixels,triangles:on.triangles,focus:after.visibility.focus});
+    }
+    // Both jump and flight use the same lifted body center. Verify it with actual airborne poses.
+    for(const [hero,lift]of [[0,32],[1,68]]){
+      const scene=await page.evaluate(({hero,lift})=>__wcRPG.cameraScene('hubSouth',{hero,lift}),{hero,lift});
+      const result=await page.evaluate(()=>({pixels:__wcVerifyPixels(),visibility:__wcVisibility.snapshot()}));
+      assert.equal(result.pixels.glError,0);assert(result.pixels.pixels>1000,'Airborne hero remains visible beside the foreground wall');
+      const scale=hero===0?1.28:1;
+      assert(Math.abs(result.visibility.focus.y-(lift+32.5*scale))<.001,'Cutaway center follows the actual jump or flight lift');
+      assert.equal(scene.game.player.y,600);
+      const file=prefix+'-camera-hubSouth-'+(hero===0?'jump':'flight')+'.png';await page.screenshot({path:file});report.screens.push(file);
+      checks.push({kind:hero===0?'jump':'flight',lift,onPixels:result.pixels.pixels,focus:result.visibility.focus});
+    }
+    report.camera=checks;fs.writeFileSync(prefix+'-camera-report.json',JSON.stringify(checks,null,2));
+    pass('Full-scene hero visibility at the real hub boundary and behind a mission building',checks);
+  }finally{await page.evaluate(()=>{__wcVisibility.enable(true);__wcRPG.setup(0);__wcRPG.resume();});}
+};

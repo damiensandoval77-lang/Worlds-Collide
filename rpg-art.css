@@ -1,0 +1,43 @@
+/* Each texture contains sixteen original emblems. Keep labels in HTML and controls sharp. */
+.wc-icon.wc-skill-art{position:relative;display:inline-block;overflow:hidden;isolation:isolate;flex-shrink:0;pointer-events:none}
+.wc-skill-art .wc-art-paint,.wc-skill-art .wc-art-fallback{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.wc-skill-art .wc-art-paint{opacity:0;background-repeat:no-repeat;background-size:400% 400%;image-rendering:auto}
+.wc-skill-art .wc-art-fallback{padding:15%;box-sizing:border-box}
+html[data-wc-art-faultline="ready"] .wc-art-faultline .wc-art-paint,
+html[data-wc-art-daybreak="ready"] .wc-art-daybreak .wc-art-paint,
+html[data-wc-art-stormwright="ready"] .wc-art-stormwright .wc-art-paint,
+html[data-wc-art-nightglass="ready"] .wc-art-nightglass .wc-art-paint,
+html[data-wc-art-silkshift="ready"] .wc-art-silkshift .wc-art-paint,
+html[data-wc-art-aegis="ready"] .wc-art-aegis .wc-art-paint{opacity:1}
+html[data-wc-art-faultline="ready"] .wc-art-faultline .wc-art-fallback,
+html[data-wc-art-daybreak="ready"] .wc-art-daybreak .wc-art-fallback,
+html[data-wc-art-stormwright="ready"] .wc-art-stormwright .wc-art-fallback,
+html[data-wc-art-nightglass="ready"] .wc-art-nightglass .wc-art-fallback,
+html[data-wc-art-silkshift="ready"] .wc-art-silkshift .wc-art-fallback,
+html[data-wc-art-aegis="ready"] .wc-art-aegis .wc-art-fallback{opacity:0}
+.wc-trait-icon .wc-skill-art{width:36px;height:36px;margin:-5px -4px -5px -6px}
+.wc-ability-tabs .wc-skill-art{width:42px;height:42px;margin:-5px 0}
+.wc-ability-emblem .wc-skill-art{width:60px;height:60px}
+.wc-node-shape .wc-skill-art,.wc-node.locked .wc-node-shape .wc-skill-art{width:100%;height:100%}
+.wc-node.locked .wc-skill-art{opacity:.5;filter:saturate(.45)}
+.wc-node-lock{position:absolute;right:-5px;top:-5px;width:18px;height:18px;display:grid;place-items:center;border:1px solid #718094;border-radius:4px;background:#111923;z-index:3}
+.wc-node.locked .wc-node-lock .wc-icon{width:11px;height:11px;color:#d5dfeb}
+.wc-node-detail .wc-detail-icon .wc-skill-art{width:64px;height:64px}
+.wc-slot-icon .wc-skill-art,.wc-ultimate-loadout>.wc-skill-art{width:40px;height:40px}
+.wc-ultimate-loadout>.wc-skill-art{margin-left:0}
+#actions .wc-action>.wc-skill-art{width:36px;height:36px;margin:-5px 0 -4px}
+#actions #attack>.wc-skill-art{width:56px;height:56px;margin:-6px 0 -5px}
+#actions .wc-action.wc-not-ready>.wc-skill-art{opacity:.58}
+#actions .wc-action-label{flex-shrink:0;line-height:1.25;min-height:1.25em}
+@media(max-width:900px),(max-height:520px){
+ .wc-trait-icon .wc-skill-art{width:30px;height:30px;margin:-4px -4px -4px -5px}
+ .wc-ability-tabs .wc-skill-art{width:35px;height:35px;margin:-4px 0}
+ .wc-ability-emblem .wc-skill-art{width:46px;height:46px}
+ .wc-slot-icon .wc-skill-art,.wc-ultimate-loadout>.wc-skill-art{width:33px;height:33px}
+ #actions .wc-action>.wc-skill-art{width:33px;height:33px;margin:-4px 0 -4px}
+ #actions #attack>.wc-skill-art{width:50px;height:50px;margin:-6px 0 -5px}
+}
+@media(max-height:430px){
+ .wc-node-lock{width:14px;height:14px;right:-4px;top:-4px}
+ .wc-node.locked .wc-node-lock .wc-icon{width:9px;height:9px}
+}
