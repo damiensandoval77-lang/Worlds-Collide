@@ -79,11 +79,13 @@ function wcMakeInteriorCamera(){
       const viewEye=point(anchor,requestedEye,collision.length?collision.distance/collision.length:0);
       const breadth=viewBreadth(geometry,viewEye,anchor);
       const axisBonus=(lateral&&quarter%2===1)||(longitudinal&&quarter%2===0)?40:0;
-      const score=collision.distance+ahead*.55+breadth+axisBonus+(quarter===0?12:0)+(quarter===previous?24:0);
+      const score=collision.distance+ahead*.55+breadth*clamp((collision.distance-26)/60,0,1)+axisBonus+(quarter===0?12:0)+(quarter===previous?24:0);
       return {quarter,s,c,requestedEye,collision,ahead,breadth,score};
     });
-    let selected=choices[previous],best=choices.reduce((a,b)=>b.score>a.score?b:a);
-    if(best.quarter!==previous&&(selected.collision.distance<115||selected.ahead<90||selected.breadth<110||lateral&&previous%2===0||longitudinal&&previous%2===1)&&best.score>selected.score+8)selected=best;
+    const opaqueChoices=choices.filter(choice=>choice.collision.distance>=56);
+    let selected=choices[previous],best=(opaqueChoices.length?opaqueChoices:choices).reduce((a,b)=>b.score>a.score?b:a);
+    const restoreBody=selected.collision.distance<56&&best.collision.distance>=56;
+    if(best.quarter!==previous&&(restoreBody||((selected.collision.distance<115||selected.ahead<90||selected.breadth<110||lateral&&previous%2===0||longitudinal&&previous%2===1)&&best.score>selected.score+8)))selected=best;
     const {quarter,s,c,requestedEye,collision}=selected,turned=!reset&&quarter!==state.quarter;
     let boom=collision.distance,recoveryFrom=collision.blockedBy;
     if(!reset&&!turned){

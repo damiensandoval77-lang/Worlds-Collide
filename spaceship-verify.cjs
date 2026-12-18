@@ -122,9 +122,15 @@ module.exports=async function verifySpaceship({browser,url,prefix='local',report
    assert(offered.available&&offered.kind==='lift'&&offered.to===to,'Real '+mode+' movement reaches the correct lift');
    // Simulation stepping is faster than the wall-clock HUD throttle. Allow a
    // normal rendered refresh before inspecting or tapping its visible control.
-   await page.waitForFunction(direction=>{__wcRPG.render();const use=document.getElementById('interact');
-    return !use.hidden&&use.querySelector('.wc-action-label')?.textContent===direction;
-   },lift.direction,{polling:100,timeout:5000});
+   let liftControlReady=false;
+   for(let refresh=0;refresh<3&&!liftControlReady;refresh++){
+    await page.evaluate(()=>__wcRPG.render());
+    liftControlReady=await page.evaluate(direction=>{const use=document.getElementById('interact');
+     return !use.hidden&&use.querySelector('.wc-action-label')?.textContent===direction;
+    },lift.direction);
+    if(!liftControlReady)await page.waitForTimeout(110);
+   }
+   assert(liftControlReady,'A normally rendered lift control shows its exact destination direction');
    assert.match(await page.locator('#interact').textContent(),/UP|DOWN/i,'The existing Use control describes the lift direction');
    await page.evaluate(()=>{__wcRPG.configure({energy:73});__wcRPG.hit(7);});
    const before=await ship(),progress=await page.evaluate(()=>__wcRPG.progress(0));
