@@ -16,7 +16,7 @@ await page.locator('#play').click();
 const names=['Faultline','Daybreak','Stormwright','Nightglass','Silkshift','Aegis'];
 for(let i=0;i<6;i++){
  await page.locator('#heroes').click();await page.locator('[data-hero="'+i+'"]').click();await page.waitForFunction(n=>document.documentElement.dataset.drawnHero===n,names[i]);
- const result=await page.evaluate(()=>window.__wcVerifyPixels());console.log('MODEL PIXEL TEST',JSON.stringify(result));assert.equal(result.hero,names[i]);assert(result.pixels>150,'Character not visibly rendered');assert.equal(result.glError,0);
+ await page.keyboard.press('Escape');await page.locator('#home').click();await page.waitForFunction(n=>document.documentElement.dataset.drawnHero===n,names[i]);const result=await page.evaluate(()=>window.__wcVerifyPixels());console.log('MODEL PIXEL TEST',JSON.stringify(result));assert.equal(result.hero,names[i]);assert(result.pixels>1000,'Character not visibly rendered');assert.equal(result.glError,0);
  const before=await page.evaluate(()=>+document.documentElement.dataset.rigDraws);
  await page.keyboard.down('w');await page.waitForTimeout(250);await page.keyboard.up('w');await page.keyboard.press('Space');await page.waitForTimeout(300);
  assert(await page.evaluate(()=>+document.documentElement.dataset.rigDraws)>before);assert.equal(await page.evaluate(()=>document.documentElement.dataset.rigGlError),undefined);
