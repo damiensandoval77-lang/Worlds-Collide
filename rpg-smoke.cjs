@@ -14,6 +14,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   url+=(url.includes('?')?'&':'?')+'verify=1';
   browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   await require('./controls-feel-verify.cjs')({browser,url,prefix,report,pass});
+  await require('./hero-route-verify.cjs')({browser,url,prefix,report,pass});
   const context=await browser.newContext({viewport:{width:1100,height:650},serviceWorkers:'block'});
   page=await context.newPage();
   const errors=[];

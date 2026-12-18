@@ -12,7 +12,7 @@ function wcHTML(id,value){const node=wcNode(id);if(node&&node.wcLastHTML!==value
 WC.contextInteraction=function(){
  const none={available:false,label:'USE',prompt:'',kind:'none',targetName:''};
  if(p.carry)return {available:true,label:'THROW',prompt:'THROW · VEHICLE',kind:'throw',targetName:'Carried vehicle'};
- if(WC.movement?.routeSnapshot().active){
+ if(WC.movement?.isTraining()){
   const heavy=props.find(a=>a.hp>0&&a.type==='car'&&distance(p,a)<90);
   return heavy&&save.hero===0?{available:true,label:'LIFT',prompt:'LIFT · HEAVY CARGO',kind:'vehicle',targetName:'Heavy cargo'}:none;
  }
@@ -47,9 +47,10 @@ function wcDrawStatus(){
  wcStatusKey=key;wcStatusTime=time;
  guardBtn.classList.toggle('active',guarding);
  wcText('hero',hero().name.toUpperCase());updatePortrait();
- wcHTML('zone',stage<0?'<b>ZENITH STATION</b>FREE ROAM':`<b>${missions[stage].place}</b>CHAPTER ${stage+1}`);
+ wcHTML('zone',WC.movement?.isTraining()?'<b>TRAINING DECK</b>HERO COURSE':stage<0?'<b>ZENITH STATION</b>FREE ROAM':`<b>${missions[stage].place}</b>CHAPTER ${stage+1}`);
  let objective;
- if(stage<0)objective=districtAt(p.x,p.y)+' · '+hubClaims.length+'/'+hubSites.length+' stations discovered';
+ if(WC.movement?.isTraining())objective=WC.movement.profile().signature;
+ else if(stage<0)objective=districtAt(p.x,p.y)+' · '+hubClaims.length+'/'+hubSites.length+' stations discovered';
  else if(phase==='task'){const site=routeSite();objective=site.task+(site.kind==='destroy'?' · '+siteHp+'/3':siteHold>0?' · decoding…':'');}
  else if(phase==='fight2')objective='Defeat '+routeSite().second+' · '+enemies.filter(e=>e.hp>0).length+' left';
  else if(phase==='boss')objective='Defeat '+missions[stage].boss;

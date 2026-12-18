@@ -42,6 +42,8 @@ jobs:
             *gameplay-*.png
             *rpg-*.png
             *controls-feel-*.png
+            *identity-*.png
+            *identity-report.json
             *camera-*.png
             *camera-report.json
             *performance-report.json
@@ -102,6 +104,8 @@ jobs:
             *gameplay-*.png
             *rpg-*.png
             *controls-feel-*.png
+            *identity-*.png
+            *identity-report.json
             *camera-*.png
             *camera-report.json
             *performance-report.json

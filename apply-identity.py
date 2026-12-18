@@ -26,6 +26,7 @@ replace_once('let follow=1-Math.exp(-dt*(p.dash>0?18:11));cam.x+=(p.x+(p.moveX||
              'WC.movement.camera(dt);')
 
 replace_once("let i=0;if(stage<0)for(let a of hubSites)labelAt", "let i=WC.movement.drawLabels(0);if(stage<0&&!WC.movement.isTraining())for(let a of hubSites)labelAt")
+replace_once('if(stage<0)wcDrawHubConsoles();', 'if(stage<0)wcDrawHubConsoles();else WC.movement.drawLedges();')
 
 path.write_text(source)
 build=json.loads(Path('_site/build.json').read_text())

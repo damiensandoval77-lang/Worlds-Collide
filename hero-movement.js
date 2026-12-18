@@ -33,7 +33,7 @@ WC.movement = (() => {
     if(state.hero===save.hero&&state.world===buildings)return;
     state.hero=save.hero;state.world=buildings;clearHeld();state.zip=null;state.wallKicked=false;state.diving=false;
     state.leapUntil=0;state.landingPower=0;state.dashReady=0;state.zipReady=0;state.lastGrounded=-100;
-    state.lastX=p.x;state.lastY=p.y;state.lastSafe={x:p.x,y:p.y};state.distance=0;
+    state.lastX=p.x;state.lastY=p.y;state.lastSafe={x:p.x,y:p.y};state.distance=0;state.lastLanding=null;state.lastSignature=null;
   }
   function floorAt(x=p.x,y=p.y,foot=p.jumpHeight||0){
     let floor=0;
@@ -168,7 +168,11 @@ WC.movement = (() => {
       p.jumpHeight=z.from.z+(z.target.z-z.from.z)*ease+Math.sin(Math.PI*u)*74;
       const xx=z.from.x+(z.target.x-z.from.x)*ease,yy=z.from.y+(z.target.y-z.from.y)*ease;
       move(p,xx-p.x,yy-p.y);p.vJump=0;
-      if(u>=1){p.x=z.target.x;p.y=z.target.y;p.jumpHeight=z.target.z;state.zip=null;state.lastGrounded=time;}
+      if(u>=1){
+        // A blocked arc may stop beside a wall; never teleport the final distance.
+        if(distance(p,z.target)<8&&clearPathAt(z.target.x,z.target.y,z.target.z)){p.x=z.target.x;p.y=z.target.y;p.jumpHeight=z.target.z;state.lastGrounded=time;}
+        state.zip=null;p.vJump=0;
+      }
       return;
     }
     const floor=floorAt();
@@ -249,6 +253,24 @@ WC.movement = (() => {
     if(result.ok){p.jumpHeight=Math.max(0,previousHeight);p.vJump=0;}
     state.hero=-1;sync();return result;
   };
+  const oldInteract=interact;interact=function(){
+    if(!activeCourse())return oldInteract();
+    if(paused)return false;
+    if(p.carry){throwCar();return true;}
+    if(save.hero!==0)return false;
+    const cargo=props.filter(a=>a.hp>0&&a.type==='car'&&distance(p,a)<90).sort((a,b)=>distance(p,a)-distance(p,b))[0];
+    if(!cargo)return false;
+    cargo.hp=0;p.carry=cargo;state.lastSignature='heavy-lift';say('HEAVY LIFT · Use again to throw.',1.8);return true;
+  };
+  function drawLedges(){
+    if(save.hero!==4&&!activeCourse())return;
+    for(const b of markedLedges()){
+      const x=b.x+b.w/2,y=b.y+b.d/2;
+      if(Math.hypot(x-p.x,y-p.y)>280)continue;
+      hoop(x,b.h+1.5,y,13,1.5,'#d7baff',.55);
+      limb([x-6,b.h+2,y],[x,b.h+9,y],1,1,'#d7baff',.6,4);limb([x,b.h+9,y],[x+6,b.h+2,y],1,1,'#d7baff',.6,4);
+    }
+  }
   function drawRoute(){
     const c='#6ca9bf';
     // Thin inlaid strips keep the route legible without large screen-space signboards.
@@ -256,10 +278,7 @@ WC.movement = (() => {
     const g=route.gap;box(g.x+g.w/2,2.8,g.y+g.d/2,g.w,1,g.d,'#07101a');
     for(const y of [g.y,g.y+g.d])box(g.x+g.w/2,3.4,y,g.w+8,1,4,'#efb56a',.45);
     box(-320,3,-240,4,1,320,'#87b5a4',.3);box(-270,3,-400,104,1,4,'#87b5a4',.3);
-    for(const b of markedLedges()){
-      const x=b.x+b.w/2,y=b.y+b.d/2;hoop(x,b.h+1.5,y,13,1.5,'#d7baff',.55);
-      limb([x-6,b.h+2,y],[x,b.h+9,y],1,1,'#d7baff',.6,4);limb([x,b.h+9,y],[x+6,b.h+2,y],1,1,'#d7baff',.6,4);
-    }
+    drawLedges();
     hoop(route.encounter.x,3,route.encounter.y,115,1.2,'#c18469',.3);
     hoop(route.heavy.x,3,route.heavy.y,55,1.2,'#dca86b',.3);
   }
@@ -279,9 +298,10 @@ WC.movement = (() => {
       lastLanding:state.lastLanding,lastSignature:state.lastSignature,course:activeCourse(),
       jumpLabel:save.hero===1&&p.flight?'LAND':save.hero===0&&state.held?'RELEASE':save.hero===4&&zipTarget()?'ZIP':save.hero===4?'JUMP':profile().jumpLabel};
   }
-  const api={profiles,profile,jumpPress,jumpRelease,clearHeld,snapshot,update,vertical,camera,trainingRoute,routeSnapshot,isTraining:activeCourse,drawRoute,drawLabels,dive,grounded,floorAt,clearPathAt};
+  const api={profiles,profile,jumpPress,jumpRelease,clearHeld,snapshot,update,vertical,camera,trainingRoute,routeSnapshot,isTraining:activeCourse,drawRoute,drawLedges,drawLabels,dive,grounded,floorAt,clearPathAt};
   if(new URLSearchParams(location.search).has('verify'))api.placeForVerification=function(point){
     clearHeld();state.zip=null;state.zipReady=state.dashReady=0;state.leapUntil=0;state.landingPower=0;state.diving=false;state.wallKicked=false;
+    state.lastLanding=null;state.lastSignature=null;
     p.x=point.x;p.y=point.y;p.jumpHeight=point.z||0;p.vJump=0;p.flight=0;p.dash=p.attack=0;p.moveX=p.moveY=0;
     p.dx=point.dx??0;p.dy=point.dy??-1;state.lastGrounded=time;state.lastSafe={x:p.x,y:p.y};state.distance=0;
     cam.x=p.x;cam.y=p.y;pausedRender=false;return snapshot();

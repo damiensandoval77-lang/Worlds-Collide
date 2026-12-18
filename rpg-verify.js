@@ -2,7 +2,7 @@
 if (new URLSearchParams(location.search).has('verify')) {
   const wcTestSnapshot = () => ({
     version: document.documentElement.dataset.gameVersion,
-    hero: save.hero, name: hero().name, paused, stage, phase, time,
+    hero: save.hero, name: hero().name, paused, stage, phase, time, carrying:!!p.carry,
     player: JSON.parse(JSON.stringify(p, (k, v) => k === 'carry' ? null : v)),
     enemies: enemies.map(e => ({...e})),
     state: WC.getState(), progress: WC.getProgress(save.hero),
@@ -29,7 +29,7 @@ if (new URLSearchParams(location.search).has('verify')) {
       if(options.enemyPositions)options.enemyPositions.forEach((point,index)=>{if(enemies[index]){enemies[index].x=point.x;enemies[index].y=point.y;}});
       if(Number.isFinite(options.energy))p.energy=options.energy;
       if(Number.isFinite(options.charge))WC.runtime[save.hero].charge=options.charge;
-      if(typeof options.guard==='boolean')setGuard(options.guard);
+      if(typeof options.guard==='boolean')wcTestRun(()=>setGuard(options.guard));
       if(typeof options.heldAttack==='boolean')attacking=options.heldAttack;
       if(typeof options.running==='boolean'){paused=!options.running;pausedRender=false;last=performance.now();}
       return wcTestSnapshot();
@@ -67,7 +67,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     routeSetup(i,part='sprint') {
       WC.switchHero(i);WC.training();WC.input.clear();
       const course=WC.movement.routeSnapshot();
-      const points={sprint:course.spawn,reversal:course.reversal,ledge:{x:course.ledge.x+course.ledge.w/2,y:course.ledge.y+course.ledge.d+65},gap:course.gapTakeoff,vertical:{x:course.zipLedges[0].x-58,y:course.zipLedges[0].y+course.zipLedges[0].d/2},encounter:{x:course.encounter.x-60,y:course.encounter.y},heavy:{x:course.heavy.x-45,y:course.heavy.y},bypass:{x:course.bypass.x,y:course.gapTakeoff.y}};
+      const points={sprint:course.spawn,reversal:course.reversal,ledge:{x:course.ledge.x+course.ledge.w/2,y:course.ledge.y+course.ledge.d+30},gap:course.gapTakeoff,vertical:{x:course.zipLedges[0].x-58,y:course.zipLedges[0].y+course.zipLedges[0].d/2},encounter:{x:course.encounter.x-60,y:course.encounter.y},heavy:{x:course.heavy.x-45,y:course.heavy.y},bypass:{x:course.bypass.x,y:course.gapTakeoff.y}};
       const point=points[part];if(!point)throw Error('Unknown route section '+part);
       WC.movement.placeForVerification(point);
       p.energy=100;p.hp=hero().hp;WC.runtime[save.hero].charge=100;
@@ -129,7 +129,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     advance(seconds) {
       return wcTestRun(() => {for(let t=0;t<seconds;t+=1/60) update(Math.min(1/60,seconds-t));return wcTestSnapshot();});
     },
-    hit(amount=20) {return wcTestRun(()=>{p.inv=0;p.jumpHeight=0;damagePlayer(amount,.2);return wcTestSnapshot();});},
+    hit(amount=20) {return wcTestRun(()=>{p.inv=0;damagePlayer(amount,.2);return wcTestSnapshot();});},
     defeatOne() {return wcTestRun(()=>{const e=enemies.find(e=>e.hp>0);if(e)hurt(e,e.hp+1,0);return wcTestSnapshot();});},
     switch(i) {WC.switchHero(i);return wcTestSnapshot();},
     unlock(i,id) {return WC.unlock(i,id);},
