@@ -30,6 +30,7 @@ if (new URLSearchParams(location.search).has('verify')) {
       if(Number.isFinite(options.charge))WC.runtime[save.hero].charge=options.charge;
       if(typeof options.guard==='boolean')guarding=options.guard;
       if(typeof options.heldAttack==='boolean')attacking=options.heldAttack;
+      if(typeof options.running==='boolean'){paused=!options.running;pausedRender=false;last=performance.now();}
       return wcTestSnapshot();
     },
     placeInteraction(near=true) {

@@ -121,9 +121,18 @@ module.exports = async function verifyCombatFeel({page, pass = name => console.l
   assert(shield.damaged.feedback.hurtUntil > shield.damaged.time, 'Actual HP damage still produces hurt feedback');
   pass('Barrier absorbs use shield feedback while retaining block cost, charge and invulnerability');
 
-  await page.evaluate(() => {__wcRPG.setup(0); __wcRPG.action('attack'); __wcRPG.advance(.1); __wcRPG.action('attack');});
+  const beforePause = await page.evaluate(() => {
+    __wcRPG.setup(0); __wcRPG.action('attack'); __wcRPG.advance(.1); __wcRPG.action('attack');
+    // The deterministic action helper freezes simulation; return this prepared scene
+    // to active play before using the real Pause control, without closing a menu.
+    return __wcRPG.configure({running:true});
+  });
+  assert.equal(beforePause.paused,false);
+  assert.equal(beforePause.pending?.kind,'attack','Pause scenario starts with a real queued follow-up');
   await page.locator('#pause').click();
-  assert.equal((await page.evaluate(() => __wcRPG.snapshot())).pending, null, 'Opening pause clears buffered input');
+  const afterPause = await page.evaluate(() => __wcRPG.snapshot());
+  assert.equal(afterPause.paused,true,'Pause opens from active gameplay');
+  assert.equal(afterPause.pending, null, 'Opening pause clears buffered input');
   await page.locator('#resume').click();
   const cancellation = await page.evaluate(() => {
     __wcRPG.setup(0); __wcRPG.action('skill', 0); __wcRPG.action('skill', 1);
