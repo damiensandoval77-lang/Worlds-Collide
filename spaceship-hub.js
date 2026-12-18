@@ -278,14 +278,19 @@ WC.spaceship=(()=>{
    panel((e.start+e.end)/2,38,length,4,'#e0cf9d',.38);panel((e.start+e.end)/2,270,length,4,'#8fcad0',.32);
    return;
   }
-  box(x,0,z,...dims(CEILING),'#283941');
+  const finish={command:{base:'#273744',lower:'#354957',upper:'#c4c8bd',inset:'#728894',rail:'#a3a9a4',ceiling:'#5b707c'},operations:{base:'#1d303b',lower:'#294652',upper:'#a1b8b8',inset:'#416c79',rail:'#739699',ceiling:'#45656f'},engineering:{base:'#252d32',lower:'#3b4448',upper:'#858e8d',inset:'#4b545b',rail:'#857b68',ceiling:'#505960'}}[currentId];
+  box(x,0,z,...dims(CEILING),finish.base);
   const count=Math.max(1,Math.ceil(length/110)),span=length/count;
   for(let n=0;n<count;n++){
    const q=e.start+(n+.5)*span;
-   panel(q,15,span-7,69,'#40535a');panel(q,96,span-9,155,spec().wall);
-   panel(q,105,span*.68,6,'#778b8e',0,true);panel(q,151,Math.min(35,span*.45),55,'#5d737a',0,true);
+   panel(q,15,span-7,69,finish.lower);panel(q,96,span-9,155,finish.upper);
+   panel(q,105,span*.68,6,finish.rail,0,true);panel(q,151,Math.min(35,span*.45),55,finish.inset,0,true);
+   // Keep decorative geometry within existing cladding thickness; no new collision.
+   if(currentId==='engineering'&&span>48){for(let k=0;k<3;k++)panel(q,42+k*9,span*.45,2,finish.base,0,true);}
+   if(currentId==='operations'&&n%2===0){panel(q,196,span*.52,3,'#80c4cf',.27,true);}
+   if(currentId==='command'&&n%2===0){panel(q,64,span*.55,2,'#b1a68c',0,true);}
    panel(q,224,span*.75,4,'#e0d3b2',.2,true);panel(q,260,span-5,20,'#344c57');
-   panel(q,284,span-4,16,'#6d8386');
+   panel(q,284,span-4,16,finish.ceiling);
    if(n%3===1){panel(q,131,Math.min(13,span*.3),10,spec().accent,.4,true);panel(q,122,Math.min(13,span*.3),3,'#293f4a',0,true);}
   }
   panel((e.start+e.end)/2,7,length,4,'#8b9690');panel((e.start+e.end)/2,87,length,3,spec().accent,.22);
@@ -311,7 +316,7 @@ WC.spaceship=(()=>{
   }
   let layer=0;
   for(const z of spec().zones){
-   const h=.7+(layer++)*.009,room=z.kind==='room',color=room?(z.id.includes('medical')?'#435a5c':z.id.includes('quarters')?'#47494d':z.id.includes('hangar')?'#293b46':'#344850'):'#293d49';
+   const h=.7+(layer++)*.009,room=z.kind==='room',color=room?(z.id.includes('medical')?'#435a5c':z.id.includes('quarters')?'#47494d':z.id.includes('hangar')?'#29353b':currentId==='command'?'#3d4955':currentId==='operations'?'#314951':'#3b4144'):(currentId==='command'?'#303f4d':currentId==='operations'?'#253f49':'#30383d');
    surface(outline(z.cx,z.cy,z.w-16,z.d-16,room?20:8),h,color);border(outline(z.cx,z.cy,z.w-23,z.d-23,12),h+.05,1.2,'#7f928f');
    if(!room){
     const vertical=z.d>=z.w,span=vertical?z.d:z.w;
