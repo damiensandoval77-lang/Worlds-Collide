@@ -7,7 +7,7 @@ const dot=(a,b)=>a.x*b.x+a.y*b.y;
 const overlap=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
 
 module.exports=async function verifyJoystickPrecision({browser,url,prefix='local',report,pass,settingsOnly=false}){
- const evidence={browser:browser.version(),scope:settingsOnly?'settings':'all',directions:[],steering:[],sizes:[],resizes:[],preferences:[],pointerDeliveries:[],screens:[]};
+ const evidence={browser:browser.version(),scope:settingsOnly?'settings':'all',directions:[],steering:[],sizes:[],resizes:[],preferences:[],pointerDeliveries:[],pointerReleases:[],uiTransitions:[],editorDrags:[],screens:[]};
  const context=await browser.newContext({viewport:{width:844,height:390},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:'block'});
  const page=await context.newPage(),cdp=await context.newCDPSession(page),errors=[],contacts=new Map(),contactStarts=new Map();
  page.on('pageerror',error=>errors.push(error.message));
@@ -47,7 +47,7 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   const acknowledged=await waitPointer('pointermove',f,after,origin.pointerId);
   evidence.pointerDeliveries.push({name,dispatched:f,after,origin,immediate,acknowledged});return f;
  }
- async function end(name){const f=contacts.get(name);if(f){await touch('touchEnd',[f]);contacts.delete(name);contactStarts.delete(name);}}
+ async function end(name){const f=contacts.get(name);if(f){const origin=contactStarts.get(name),after=await pointerCursor();await touch('touchEnd',[f]);const acknowledged=await waitPointer('pointerup',f,after,origin.pointerId);evidence.pointerReleases.push({name,dispatched:f,after,acknowledged});contacts.delete(name);contactStarts.delete(name);}}
  async function cancelAll(){if(contacts.size)await touch('touchCancel',[]);contacts.clear();contactStarts.clear();}
  async function setup(hero=3){await cancelAll();await page.evaluate(hero=>{__wcRPG.setup(hero);__wcRPG.configure({running:true});__wcRPG.render();},hero);await page.keyboard.press('c');return frame(0);}
  async function stickPoint(vector){const b=await center('#stick');return {x:b.x+vector.x*b.width*.33,y:b.y+vector.y*b.height*.33};}
@@ -70,8 +70,25 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   return unit({x:back.y*vector.x+back.x*vector.y,y:-back.x*vector.x+back.y*vector.y});
  }
  async function screenshot(label){const file=prefix+'-controls-precision-'+label+'.png';await page.screenshot({path:file});report.screens.push(file);evidence.screens.push(file);}
- async function openControls(){await cancelAll();await run();await page.locator('#pause').tap();await page.locator('#controlSettings').tap();await page.locator('#wcButtonScale').waitFor({state:'visible'});}
- async function closeControls(){await page.locator('#back').tap();await page.locator('#resume').tap();await run();return frame(0);}
+ const uiState=()=>page.evaluate(()=>({screen:document.documentElement.dataset.wcScreen,overlayOpen:document.getElementById('overlay').classList.contains('open'),editing:__wcRPG.controls().editing,paused:__wcRPG.snapshot().paused,clickEvents:(window.__wcPrecisionClickEvents||[]).slice(-6)}));
+ async function waitScreen(screen){
+  await page.waitForFunction(screen=>document.documentElement.dataset.wcScreen===screen&&(screen?document.getElementById('overlay').classList.contains('open'):!document.getElementById('overlay').classList.contains('open')&&!document.getElementById('hud').inert&&!__wcRPG.snapshot().paused),screen,{polling:'raf',timeout:10000});
+  if(screen==='control-settings'){await page.locator('#wcButtonScale').waitFor({state:'visible'});await page.locator('#wcEdit-stick').waitFor({state:'detached'});}
+  if(screen==='control-layout')await page.locator('#wcEdit-stick').waitFor({state:'visible'});
+ }
+ async function tapUI(selector,screen,replacesPanel=false){
+  const previous=replacesPanel?await page.locator('#panel').evaluateHandle(el=>el.firstElementChild):null;
+  const transition={selector,expectedScreen:screen,before:await uiState()};evidence.uiTransitions.push(transition);
+  try{await page.locator(selector).tap();transition.immediate=await uiState();if(previous)await page.waitForFunction(node=>!node.isConnected,previous,{polling:'raf',timeout:10000});await waitScreen(screen);transition.completed=await uiState();}
+  finally{if(previous)await previous.dispose();}
+ }
+ async function openControls(){await cancelAll();await run();await tapUI('#pause','pause');await tapUI('#controlSettings','control-settings');}
+ async function closeControls(){await tapUI('#back','pause');await tapUI('#resume','');await run();return frame(0);}
+ async function dragEditorStick(){
+  const before=await center('#wcEdit-stick'),requested={x:before.x+18,y:before.y-18};
+  await begin('edit',{x:before.x,y:before.y},false);await move('edit',requested);const moved=await center('#wcEdit-stick');
+  evidence.editorDrags.push({before,requested,moved});assert(Math.hypot(moved.x-requested.x,moved.y-requested.y)<1,'The actual editor handle follows the requested 18px drag');await end('edit');
+ }
  async function slider(selector,value){
   const range=page.locator(selector),limits=await range.evaluate(el=>({min:Number(el.min),max:Number(el.max),step:Number(el.step)||1}));
   assert(value>=limits.min&&value<=limits.max,'Requested setting lies in its usable range');
@@ -102,18 +119,22 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
  }
  try{
   await page.addInitScript(()=>{
-   let sequence=0;window.__wcPrecisionPointerEvents=[];
+   let sequence=0,clickSequence=0;window.__wcPrecisionPointerEvents=[];window.__wcPrecisionClickEvents=[];
+   for(const capture of [true,false])document.addEventListener('click',event=>{
+    const entry={sequence:++clickSequence,phase:capture?'capture':'bubble',target:event.target.id,control:event.target.closest?.('button,#stick')?.id||null,pointerId:event.pointerId,pointerType:event.pointerType,trusted:event.isTrusted,defaultPrevented:event.defaultPrevented,screen:document.documentElement.dataset.wcScreen,observedAt:performance.now()};
+    window.__wcPrecisionClickEvents.push(entry);setTimeout(()=>{entry.defaultPreventedAfter=event.defaultPrevented;entry.screenAfter=document.documentElement.dataset.wcScreen;},0);
+   },capture);
    for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,event=>{
     if(event.pointerType!=='touch')return;
     const trace=window.__wcPrecisionPointerEvents;
     const rect=document.getElementById('stick')?.getBoundingClientRect(),stickBounds=rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null;
-    trace.push({sequence:++sequence,type,target:event.target.id,pointerId:event.pointerId,x:event.clientX,y:event.clientY,buttons:event.buttons,trusted:event.isTrusted,timeStamp:event.timeStamp,observedAt:performance.now(),stickBounds,joy:window.__wcRPG?.input().joy||null});
+    trace.push({sequence:++sequence,type,target:event.target.id,control:event.target.closest?.('button,#stick')?.id||null,pointerId:event.pointerId,x:event.clientX,y:event.clientY,buttons:event.buttons,trusted:event.isTrusted,timeStamp:event.timeStamp,observedAt:performance.now(),stickBounds,joy:window.__wcRPG?.input().joy||null});
     if(trace.length>512)trace.shift();
    });
   });
   await page.goto(url,{waitUntil:'load',timeout:60000});
   await page.waitForFunction(()=>window.__wcRPG?.controls&&document.documentElement.dataset.heroRenderer==='portrait-v16',{},{timeout:45000});
-  await page.evaluate(()=>__wcRPG.freezeClock(true));await page.locator('#play').tap();
+  await page.evaluate(()=>__wcRPG.freezeClock(true));await tapUI('#play','');
   await setup();
   if(!settingsOnly){
   // These actual contacts check the radial input independently of the movement
@@ -223,28 +244,26 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   await openControls();await slider('#wcButtonScale',1.15);await slider('#wcJoystickSensitivity',1.2);await slider('#wcCameraSensitivity',1.3);await closeControls();
   const customized=(await read()).controls.prefs;assert.equal(customized.buttonScale,1.15);assert.equal(customized.joystickSensitivity,1.2);assert.equal(customized.cameraSensitivity,1.3);
   assert.deepEqual(await saved(),protectedSave,'Changing control preferences leaves campaign, mastery, discoveries and checkpoints unchanged');
-  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>window.__wcRPG?.controls,{},{timeout:45000});await page.evaluate(()=>__wcRPG.freezeClock(true));await page.locator('#play').tap();
+  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>window.__wcRPG?.controls,{},{timeout:45000});await page.evaluate(()=>__wcRPG.freezeClock(true));await tapUI('#play','');
   const reloaded=(await read()).controls.prefs;assert.deepEqual(reloaded,customized,'Button size and both sensitivities persist through an actual page reload');
   assert.deepEqual(await saved(),protectedSave,'Reloading control preferences preserves the existing game save');
   evidence.preferences.push({customized,reloaded,sensitivity,cameraSensitivity});
   pass('Button sizing remains usable at both landscape sizes; real sensitivity changes preserve direction/full speed and survive reload without touching saves');
 
-  await openControls();const editorBaseline=(await read()).controls.prefs;await page.locator('#wcEditLayout').tap();
-  await page.locator('#wcEdit-stick').waitFor({state:'visible'});let handle=await center('#wcEdit-stick');
-  await begin('edit',{x:handle.x,y:handle.y},false);await move('edit',{x:handle.x+18,y:handle.y-18});await end('edit');await page.locator('#wcLayoutCancel').tap();
+  await openControls();const editorBaseline=(await read()).controls.prefs;await tapUI('#wcEditLayout','control-layout');
+  await dragEditorStick();await tapUI('#wcLayoutCancel','control-settings');
   assert.deepEqual((await read()).controls.prefs,editorBaseline,'Cancelling layout editing leaves stored controls unchanged');
-  await page.locator('#wcEditLayout').tap();await page.locator('#wcEdit-stick').waitFor({state:'visible'});handle=await center('#wcEdit-stick');
-  await begin('edit',{x:handle.x,y:handle.y},false);await move('edit',{x:handle.x+18,y:handle.y-18});await end('edit');
+  await tapUI('#wcEditLayout','control-layout');await dragEditorStick();
   const editing=await read();assert(editing.game.paused,'Moving layout handles never resumes combat');assert.equal(editing.input.joyId,null,'The editor handle is independent of the gameplay joystick');
-  await page.locator('#wcLayoutSave').tap();const committed=(await read()).controls.prefs;
+  await tapUI('#wcLayoutSave','control-settings');const committed=(await read()).controls.prefs;
   assert.notDeepEqual(committed.positions,editorBaseline.positions,'Saving a dragged control records a custom position');
   await closeControls();const moved=await page.locator('#stick').boundingBox();
-  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>window.__wcRPG?.controls,{},{timeout:45000});await page.evaluate(()=>__wcRPG.freezeClock(true));await page.locator('#play').tap();
+  await page.reload({waitUntil:'load'});await page.waitForFunction(()=>window.__wcRPG?.controls,{},{timeout:45000});await page.evaluate(()=>__wcRPG.freezeClock(true));await tapUI('#play','');
   assert.deepEqual((await read()).controls.prefs,committed,'Custom positions persist through reload');
   const restored=await page.locator('#stick').boundingBox();assert(Math.hypot(moved.x-restored.x,moved.y-restored.y)<1,'The saved joystick position is restored visually');
   await resize({width:667,height:375});await run();
   const resized=(await read()).controls;for(const id of ['stick','attack','jump','dash','guard','special','skill2','skill3','ultimate']){const b=await page.locator('#'+id).boundingBox();assert(b&&b.x>=0&&b.y>=0&&b.x+b.width<=667+.5&&b.y+b.height<=375+.5,'Saved '+id+' stays reachable after a viewport resize');}
-  await openControls();await page.locator('#wcResetControls').tap();await closeControls();
+  await openControls();await tapUI('#wcResetControls','control-settings',true);await closeControls();
   const defaults=(await read()).controls.prefs;assert.equal(defaults.buttonScale,1);assert.equal(defaults.joystickSensitivity,1);assert.equal(defaults.cameraSensitivity,1);assert.deepEqual(defaults.positions,{},'Reset removes custom positions');
   await layout(667,375,1);await screenshot('reset-defaults');assert.deepEqual(await saved(),protectedSave,'Layout editing and reset preserve game progress');
   evidence.editor={committed,resized,defaults};
@@ -255,6 +274,7 @@ module.exports=async function verifyJoystickPrecision({browser,url,prefix='local
   await screenshot('failure').catch(()=>{});throw error;
  }finally{
   evidence.pointerEvents=await page.evaluate(()=>window.__wcPrecisionPointerEvents||[]).catch(()=>[]);
+  evidence.clickEvents=await page.evaluate(()=>window.__wcPrecisionClickEvents||[]).catch(()=>[]);
   await cancelAll().catch(()=>{});await context.close();report.joystickPrecision=evidence;
   fs.writeFileSync(prefix+'-joystick-precision-report.json',JSON.stringify(evidence,null,2));
  }
