@@ -1,0 +1,28 @@
+"""Integrate reference-led ship architecture, original vista, and readable hero materials."""
+from pathlib import Path
+import base64,hashlib,json,re
+
+path=Path('_site/index.html');source=path.read_text()
+def once(old,new):
+    global source
+    assert source.count(old)==1,f'Art integration expected one match: {old[:100]}'
+    source=source.replace(old,new)
+
+visibility=Path('game-visibility.js').read_text()
+cutaway=visibility.split('WC_VISIBILITY_FRAGMENT_BEGIN\n',1)[1].split('\nWC_VISIBILITY_FRAGMENT_END',1)[0]
+fragment=Path('ship-atmosphere.frag').read_text().replace('/* WC_CAMERA_CUTAWAY */',cutaway)
+source,count=re.subn(r'const FSH=`[\s\S]*?`;',lambda _: 'const FSH=`'+fragment+'`;',source,count=1)
+assert count==1,'Expected shared world and hero shader'
+runtime=Path('ship-atmosphere.js').read_text().replace('@@SHIP_VISTA@@',base64.b64encode(Path('assets/environment/zenith-vista.webp').read_bytes()).decode())
+marker='// Available only in explicitly requested verification sessions.'
+once(marker,runtime+'\n'+marker)
+once('</head>','<style>'+Path('art-direction.css').read_text()+'</style></head>')
+once('eye=[cam.x+Math.sin(time*47)*wob,150*zoom,cam.y+194*zoom];let target=[cam.x,30,cam.y-49];vpMatrix=matmul(perspective(59*Math.PI/180,asp,2,1800),view(eye,target));',
+     'let shipView=wcShipInterior();eye=[cam.x+Math.sin(time*47)*wob,(shipView?138:150)*zoom,cam.y+(shipView?180:194)*zoom];let target=[cam.x,shipView?35:30,cam.y-(shipView?42:49)];vpMatrix=matmul(perspective((shipView?57:59)*Math.PI/180,asp,2,shipView?3200:1800),view(eye,target));')
+once("dataset.gameVersion='0.24-zenith-starship'","dataset.gameVersion='0.25-ship-art-direction'")
+path.write_text(source)
+build=json.loads(Path('_site/build.json').read_text())
+build.update(version='0.25-ship-art-direction',sha256=hashlib.sha256(source.encode()).hexdigest())
+build['artDirection']={'hull':'layered-ivory-bulkheads','heroMaterials':'rear-readable-v25','vistaSHA256':hashlib.sha256(Path('assets/environment/zenith-vista.webp').read_bytes()).hexdigest(),'embeddedVistaBytes':Path('assets/environment/zenith-vista.webp').stat().st_size,'originalArtwork':True,'camera':'closer-hub-only','preservedGameplay':True}
+Path('_site/build.json').write_text(json.dumps(build))
+print('Integrated reference-led ship art, original space vista and rear-readable hero materials')

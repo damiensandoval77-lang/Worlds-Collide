@@ -4,6 +4,18 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.25 — reference-led ship and character art
+
+Zenith now uses thick chamfered ivory bulkheads, recessed wall panels, overhead side housings and dark inset deck grates. Bridge consoles and chairs, warm lounge seating, sleeping pods, medical scanning equipment, workbenches and a few background crew give the rooms scale and an identifiable purpose. The existing central route and station actions remain intact. Small furniture collision footprints keep the new equipment grounded while preserving all 22 checked destinations.
+
+An original generated space vista is embedded in the game and rendered behind the panoramic windows. Warm-neutral key lighting and a slightly closer ship camera separate the ivory hull from the dark floor. Soft camera-side character lighting and larger rear costume color masses make each hero's gear readable during ordinary play. The campaign camera, controls, progression IDs and save format are unchanged.
+
+Actual screenshot references were inspected before this pass: [LEGO Star Wars: The Skywalker Saga — Boarding Party](https://www.gamepressure.com/lego-star-wars-the-skywalker-saga/boarding-party/zffa53) for modular architecture and readable interactables, and [Marvel's Guardians of the Galaxy — Milano](https://www.gamepressure.com/marvels-guardian-of-the-galaxy/the-ship-milano/zbf221) for furnishing clusters, warm upholstery and occupied spaces. Mass Effect's Normandy provided a supplementary reference for staffed console banks and a central command walkway. Reference pictures are research material, not shipped game assets.
+
+The six original costumes now have rear-view identity: amber fracture armor for Faultline, a cream/gold solar mantle for Daybreak, a silver/blue mantle and cyan staff for Stormwright, a violet scarf/sash for Nightglass, paired filament cartridges for Silkshift, and a gold crest and decorated shield rear for Aegis. The nineteen-bone animation rig and all six existing kits remain intact.
+
+The visual gate is a rendered comparison at landscape phone size, alongside the existing keyboard/touch, campaign-route, save, camera and performance suite. Functional test counts alone do not establish visual quality. See `assets/environment/README.md` for the original vista prompt and asset provenance.
+
 ## Version 0.24 — one Leap and a traversable command ship
 
 Faultline has one traversal Leap button. The former duplicate leap skill is now **Fault Rupture**, a grounded directional fracture that damages and staggers targets without launching or moving the hero. The saved `faultstep` skill ID, ability-slot order and learned damage ranks remain compatible. Its combat icon uses the existing fractured-stone emblem, distinct from the traversal boot.

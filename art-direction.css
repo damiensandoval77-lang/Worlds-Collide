@@ -1,0 +1,13 @@
+/* Quiet HUD surfaces leave the new environment and costume silhouettes in focus. */
+#status{background:linear-gradient(90deg,#080f19ed 0%,#080f19c4 65%,#080f1922 100%);border:0;border-left:2px solid var(--hero-accent);border-radius:3px;box-shadow:none}
+#heroPortrait{border-color:#e7dbc466;box-shadow:0 2px 8px #0006}
+#hero{letter-spacing:1.6px;text-shadow:0 1px 3px #0009}
+#objective{color:#d9dce0}#progressnote{color:#a6b1bd}
+#topright button{background:#0b1420c9;border-color:#d4dfeb26;box-shadow:0 2px 8px #0003}
+#zone{color:#f1e7d5;text-shadow:0 2px 4px #000b}
+#actions .wc-action{background:radial-gradient(ellipse at 35% 16%,#263345de,#0a121dd9 75%);box-shadow:0 3px 9px #0005,inset 0 1px 0 #f1dec41c;border-color:#d5dce75e}
+#actions #attack{background:radial-gradient(ellipse at 35% 16%,#39414bdd,#101a29ed 75%);border-color:#ead6b1}
+#actions .wc-action-label{color:#f4f0e6;text-shadow:0 1px 2px #000}
+.wc-world-label{background:#091420e6;border-color:#c8d9e324;box-shadow:0 2px 6px #0003;color:#e7e3d8}
+#radar{background:#09141cc9;border-color:#d9e4ef3d}
+@media(max-height:500px){#status{background:linear-gradient(90deg,#080f19ed,#080f19b5 74%,#080f1900);padding-right:12px}#zone{opacity:.86}#radar{opacity:.84}}
