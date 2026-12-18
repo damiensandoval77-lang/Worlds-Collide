@@ -51,9 +51,9 @@ fs.mkdirSync(output,{recursive:true});
     await page.evaluate(async()=>{__wcRPG.shipSetup(0,'spawn');await __wcRPG.loadArt('faultline');});
 
     for(const scene of [...positions.map(y=>({label:'y'+(y<0?'minus'+Math.abs(y):y),point:{x:0,y,dx:0,dy:-1}})),
-     ...[-120,-155,-200,120,155,200].map(x=>({
-      label:(x<0?'armory':'holodeck')+'-x'+(x<0?'minus'+Math.abs(x):x),
-      point:{x,y:-170,dx:Math.sign(x),dy:0}})),
+     ...[-170,270].flatMap(y=>[-120,-155,-200,120,155,200].map(x=>({
+      label:(y<0?(x<0?'armory':'holodeck'):(x<0?'medical':'engineering-door'))+'-x'+(x<0?'minus'+Math.abs(x):x),
+      point:{x,y,dx:Math.sign(x),dy:0}}))),
      {label:'engineering',named:'engineering'}]){
      const observation=await page.evaluate(scene=>{
       if(scene.named)__wcRPG.shipSetup(0,scene.named);else __wcRPG.shipPlace(scene.point);

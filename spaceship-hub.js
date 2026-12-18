@@ -28,6 +28,7 @@ WC.spaceship=(()=>{
   {id:'hangar',x:0,y:460,width:300,axis:'x',from:'concourse',to:'hangar',color:'#d3ae79'}
  ];
  const corridorFrames=[-430,20,390].map(y=>({id:'corridor-'+y,x:0,y,width:284,axis:'x',color:'#d5b573'}));
+ const spineSoffits=[-1,1].map(side=>({side,x:side*126,y:121,z:-8,w:50,h:16,d:880}));
  const sites={east:{name:'Armory · Heroes',x:-350,y:-130},west:{name:'Holodeck · Training',x:350,y:-130},south:{name:'Medical Bay',x:-350,y:300},north:{name:'Bridge · Command',x:0,y:-710},observatory:{name:'Observation Lounge',x:330,y:-540}};
  const gates=[[-285,590],[-95,590],[95,590],[285,590],[-220,735],[-75,735],[75,735],[220,735]];
  const cameraViews={briefing:{x:0,y:-760,dx:0,dy:1},boundary:{x:0,y:755,dx:0,dy:1},spawn:{x:0,y:60,dx:0,dy:-1},armory:{x:-290,y:-100,dx:0,dy:-1},holodeck:{x:290,y:-80,dx:0,dy:-1},engineering:{x:270,y:350,dx:1,dy:0},hangar:{x:0,y:540,dx:0,dy:1}};
@@ -95,12 +96,18 @@ WC.spaceship=(()=>{
   const foot=p.jumpHeight||0,candidates=[];
   const sections=buildings.filter(b=>b.shipPart==='bulkhead').map(b=>({xmin:b.x-4,zmin:b.y-4,xmax:b.x+b.w+4,zmax:b.y+b.d+4,height:b.h}));
   for(const frame of [...doors,...corridorFrames]){const half=frame.width/2+13;sections.push(frame.axis==='x'?{xmin:frame.x-half,zmin:frame.y-17,xmax:frame.x+half,zmax:frame.y+17,height:123.5}:{xmin:frame.x-17,zmin:frame.y-half,xmax:frame.x+17,zmax:frame.y+half,height:123.5});}
+  // The camera sits only one unit above the spine soffits. Their nearby side
+  // face can occupy half the screen while missing the exact center ray. Use
+  // a two-hero-radius camera corridor to select the entire overhead section;
+  // the returned clipping bounds remain the actual structure, not this margin.
+  for(const s of spineSoffits)sections.push({xmin:s.x-s.w/2-4,zmin:s.z-s.d/2-4,xmax:s.x+s.w/2+4,zmax:s.z+s.d/2+4,height:s.y+s.h,cameraMargin:34});
   for(const section of sections){
    // Intersect the actual horizontal camera segment with both slab axes.
    // Lateral follow-camera lag can cross a long side wall off its midpoint.
    // This also handles the camera being partly inside a thick door header.
    let near=2/dz,far=1-2/dz;
-   for(const [origin,delta,low,high] of [[p.x,viewEye[0]-p.x,section.xmin,section.xmax],[p.y,dz,section.zmin,section.zmax]]){
+   const margin=section.cameraMargin||0;
+   for(const [origin,delta,low,high] of [[p.x,viewEye[0]-p.x,section.xmin-margin,section.xmax+margin],[p.y,dz,section.zmin,section.zmax]]){
     if(Math.abs(delta)<.00001){if(origin<low||origin>high){far=-1;break;}}
     else{let a=(low-origin)/delta,b=(high-origin)/delta;if(a>b){const swap=a;a=b;b=swap;}near=Math.max(near,a);far=Math.min(far,b);}
    }
@@ -316,10 +323,13 @@ WC.spaceship=(()=>{
   }
   for(const b of buildings)if(b.shipPart==='bulkhead')bulkhead(b);
   for(const d of doors)arch(d);
-  // Recessed side soffits frame the spine like a ship corridor, with a clear central camera lane.
-  for(const side of[-1,1]){
-   bevelBox(side*126,121,-8,50,16,880,'#485760',8);box(side*112,120,-8,8,2,862,'#e3d6af',.28);
+  // Keep the ceiling ahead intact, but let the cached structural cut remove
+  // the full rear soffit when the follow camera passes underneath at a door.
+  for(const s of spineSoffits){
+   const firstVertex=verts.length,side=s.side;
+   bevelBox(s.x,s.y,s.z,s.w,s.h,s.d,'#485760',8);box(side*112,120,-8,8,2,862,'#e3d6af',.28);
    for(const z of[-355,-130,95,320]){box(side*132,104,z,29,17,18,'#8f9d99');box(side*111,110,z,4,6,10,'#75bdcc',.3);}
+   for(let at=firstVertex+9;at<verts.length;at+=10)verts[at]=-2-verts[at];
   }
   for(const frame of corridorFrames)arch(frame);
   for(const a of hubSites)stationConsole(a);
