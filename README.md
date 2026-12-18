@@ -4,6 +4,14 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.22 — movement and combat feel
+
+Fast attack taps, skills and ultimates can queue one follow-up during a short recovery. A queued skill takes priority over a held basic attack; costs and cooldowns start when the action executes. Dodge follows explicit movement input. Short attack-facing latches keep the character oriented through the swing, while faster movement response, a smaller camera lead and capped shake make direction changes easier to read. Barrier absorbs retain shield feedback without showing health damage.
+
+Animation changes blend briefly, walking follows actual displacement, and only real health loss triggers a hurt pose. The mobile frame scheduler targets 60 frames per second instead of the previous 32 ms cap, preserves frame-pacing remainder, and splits delayed updates into small steps. Actual frame rate still depends on the device. Static world geometry and bone-pose storage are reused, the HUD changes only when needed, and unused legacy character data is removed from the page. Mesh detail, edge quality, artwork, ability balance and saved progression are retained.
+
+Phone controls use a compact right-thumb group with traversal beside the movement stick. Use appears only beside a valid interaction. Multiple touch owners are tracked independently, and pause, lost focus and rotation clear held input. Hero menus remember their last preview/tab; selecting nodes, learning ranks and reordering abilities preserve the relevant controls, focus and scroll position.
+
 ## Version 0.21 — original skill artwork
 
 Six transparent hero atlases provide 96 original image-generated emblems: 18 active abilities, six ultimates, six basic chains, six passives, six traversal abilities, 36 tree upgrades and 18 block/dodge/jump controls. Each hero has a consistent palette and distinct silhouettes. All existing skills and upgrades retain their names and gameplay/save IDs.
@@ -45,11 +53,12 @@ npm install --no-save playwright
 npx playwright install --with-deps chromium
 node gameplay-smoke.cjs
 node rpg-smoke.cjs
+node performance-verify.cjs
 ```
 
 `CHROMIUM_EXECUTABLE` optionally selects an already-installed browser. `GAME_URL` runs the same acceptance checks against a hosted build. Verification contexts are isolated from a player's browser. Test hooks are available only with the explicit `verify` query parameter.
 
-The `rpg-refresh` branch runs candidate checks and exports screenshots without publishing. On `main`, the workflow publishes only after candidate checks pass, compares the public page bytes with the assembled build, and runs the gameplay and RPG checks against the live URL. The suites cover six visible character meshes, all 18 active skills, all six ultimates, cooldown protection, collision, tree spending and refunds, save persistence, existing campaign preservation, and 844×390 / 667×375 touch layouts. Generated-art checks cover all 96 named mappings, exact image hashes, successful decoding, every menu and combat control, loadout reordering and image-load failure fallbacks. These are browser checks; they do not constitute physical-device or Safari acceptance.
+The `rpg-refresh` branch runs candidate checks and exports screenshots without publishing. On `main`, the workflow publishes only after candidate checks pass, compares the public page bytes with the assembled build, and runs the gameplay and RPG checks against the live URL. The suites cover six visible character meshes, all 18 active skills, all six ultimates, cooldown protection, collision, tree spending and refunds, save persistence, existing campaign preservation, and 844×390 / 667×375 touch layouts. Generated-art checks cover all 96 named mappings, exact image hashes, successful decoding, every menu and combat control, loadout reordering and image-load failure fallbacks. Focused feel checks cover buffered commands, directional dodges, shield feedback, simultaneous touch input, pause cleanup, context-sensitive interactions and uninterrupted menu controls. Renderer checks compare cached and uncached geometry, poses and pixels, and measure repeated work in a moving four-enemy scene. These are browser checks; they do not constitute physical-device or Safari acceptance, and software-renderer timings are not phone FPS measurements.
 
 ## Design references
 

@@ -20,7 +20,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   await page.addInitScript(()=>{if(!localStorage.getItem('wc-qa-seeded')){localStorage.setItem('worlds-collide-v1',JSON.stringify({unlocked:4,completed:[0,1,2],hero:0,fragments:71}));localStorage.setItem('wc-qa-seeded','yes');}});
   await page.goto(url,{waitUntil:'load',timeout:60000});
   await page.waitForFunction(()=>document.documentElement.dataset.heroRenderer==='portrait-v16'&&window.__wcRPG,{},{timeout:45000});
-  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.21-skill-art');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.gameVersion),'0.22-game-feel');
   await page.locator('#play').click();
   const kits=await page.evaluate(()=>__wcRPG.kits());
   assert.equal(kits.length,6);assert.equal(new Set(kits.flatMap(k=>k.skills.map(s=>s.id))).size,18);
@@ -86,6 +86,8 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   assert(xp.after.xp>xp.before.xp);assert.equal(xp.practice.xp,xp.after.xp);
   pass('Real enemies award mastery; practice drones do not');
 
+  await require('./combat-feel-verify.cjs')({page,pass});
+  await require('./performance-verify.cjs')({page,pass,prefix,report});
   await require('./skill-art-verify.cjs')({page,context,browser,url,kits,prefix,report,pass});
 
   await page.evaluate(()=>{__wcRPG.setup(0);__wcRPG.resume();});
@@ -145,18 +147,19 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
    const rosterFile=prefix+'-rpg-roster-'+width+'.png';await mobile.screenshot({path:rosterFile});report.screens.push(rosterFile);
    await mobile.locator('#deployHero').tap();
    const ids=['attack','special','skill2','skill3','ultimate','dash','jump','guard','interact'];
-   const boxes=[];for(const id of ids){const loc=mobile.locator('#'+id),box=await loc.boundingBox();assert(box,'Visible control '+id);assert(box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<= (width===844?390:375)+1,'Control '+id+' stays onscreen');assert(box.width>=40&&box.height>=38,'Touch control '+id+' large enough');boxes.push({id,...box});}
+   const boxes=[];for(const id of ids){const loc=mobile.locator('#'+id);if(id==='interact'&&!await loc.isVisible())continue;const box=await loc.boundingBox();assert(box,'Visible control '+id);assert(box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<= (width===844?390:375)+1,'Control '+id+' stays onscreen');assert(box.width>=40&&box.height>=38,'Touch control '+id+' large enough');boxes.push({id,...box});}
    for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j],overlapX=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x),overlapY=Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y);assert(overlapX<=1||overlapY<=1,'Touch controls overlap: '+a.id+' '+b.id);}
-   const labels=await mobile.locator('#actions .wc-action-label').evaluateAll(elements=>elements.map(el=>({text:el.textContent,height:el.getBoundingClientRect().height,lineHeight:parseFloat(getComputedStyle(el).lineHeight),bottom:el.getBoundingClientRect().bottom,controlBottom:el.parentElement.getBoundingClientRect().bottom})));
+   const labels=await mobile.locator('#actions .wc-action:not([hidden]) .wc-action-label').evaluateAll(elements=>elements.map(el=>({text:el.textContent,height:el.getBoundingClientRect().height,lineHeight:parseFloat(getComputedStyle(el).lineHeight),bottom:el.getBoundingClientRect().bottom,controlBottom:el.parentElement.getBoundingClientRect().bottom})));
    for(const label of labels){assert(label.height+.5>=label.lineHeight,'Full label height for '+label.text);assert(label.bottom<=label.controlBottom+1,'Label remains inside '+label.text+' control');}
    await mobile.locator('#skill2').tap();await mobile.locator('#attack').tap();
    const hud=prefix+'-rpg-hud-'+width+'.png';await mobile.screenshot({path:hud});report.screens.push(hud);
    await mobile.setViewportSize({width:390,height:844});assert(await mobile.locator('#rotateNotice').isVisible());
    await mobile.setViewportSize({width,height:width===844?390:375});await mobile.locator('#heroes').tap();
    assert(await mobile.locator('#deployHero').isVisible());assert.deepEqual(mobileErrors,[]);
-   pass('Touch layout '+width+'px, four tabs, nine controls and rotate recovery');
+   pass('Touch layout '+width+'px, four tabs, eight persistent controls, contextual Use and rotate recovery');
    await touch.close();
   }
+  await require('./controls-feel-verify.cjs')({browser,url,prefix,report,pass});
   pass('No JavaScript errors or renderer regressions');
  }catch(error){report.failure=String(error);if(page){console.error('RPG STATE',await page.evaluate(()=>({dataset:{...document.documentElement.dataset},text:document.body.innerText.slice(0,2500)})).catch(()=>null));await page.screenshot({path:prefix+'-rpg-failure.png'}).catch(()=>{});}throw error;}
  finally{fs.writeFileSync('rpg-results.json',JSON.stringify(report,null,2));if(browser)await browser.close();if(server)await new Promise(r=>server.close(r));}

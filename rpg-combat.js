@@ -64,7 +64,7 @@ const WC = (() => {
     return {xp,level,points:available,ranks,loadout};
   });
   const runtime=kits.map(()=>({charge:0,ready:{},barrier:0,barrierUntil:0,smoke:0,conductor:0,ambush:0,counter:0,trail:0,skillLockUntil:0,dashHits:new Set(),lastHit:0}));
-  let fields=[],chargeSuppressed=false,change=null;
+  let fields=[],chargeSuppressed=false,change=null,pending=null;
   const valid=i=>Number.isInteger(i)&&i>=0&&i<6;
   const rank=(n,i=save.hero)=>progress[i].ranks[kits[i].id+'-'+suffix[n]]||0;
   const rt=()=>runtime[save.hero];
@@ -80,10 +80,47 @@ const WC = (() => {
   function getState(i=save.hero){if(!valid(i))i=save.hero;const r=runtime[i],cooldowns={};kits[i].skills.forEach(s=>cooldowns[s.id]=Math.max(0,(r.ready[s.id]||0)-time));const buffs=[];if(r.barrierUntil>time&&r.barrier>0)buffs.push('Barrier '+Math.ceil(r.barrier));if(r.smoke>time)buffs.push('Smoke Veil');if(r.conductor>time)buffs.push('Conductor');if(r.counter>time)buffs.push('Counter ready');if(r.ambush>time)buffs.push('Empowered strike');return {charge:r.charge,cooldowns,buff:buffs.join(' · '),ultimateReady:r.charge>=100,passiveLabel:kits[i].passive.name};}
   function charge(n){if(chargeSuppressed)return;const r=rt();r.charge=Math.min(100,r.charge+n*(1+.15*rank(5)));}
   function visible(radius,origin=p){return enemies.filter(e=>e.hp>0&&distance(origin,e)<=radius&&lineClear(origin,e)).sort((a,b)=>distance(origin,a)-distance(origin,b));}
-  function face(e){if(!e)return;const d=distance(p,e)||1;p.dx=(e.x-p.x)/d;p.dy=(e.y-p.y)/d;p.face=p.dx<0?-1:1;}
+  function movementIntent(){
+    const x=joy.x+(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),y=joy.y+(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0),length=Math.hypot(x,y);
+    return length>.09?{x:x/length,y:y/length,active:true}:{x:0,y:0,active:false};
+  }
+  function facingDirection(){const intent=movementIntent();if(intent.active)return intent;const length=Math.hypot(p.dx,p.dy)||1;return {x:p.dx/length,y:p.dy/length};}
+  function aimed(radius,origin=p){
+    const list=visible(radius,origin),intent=movementIntent();if(!intent.active)return list;
+    const score=e=>{const d=distance(origin,e)||1,dot=((e.x-origin.x)*intent.x+(e.y-origin.y)*intent.y)/d;return d+(1-dot)*radius*.6;};
+    return list.sort((a,b)=>score(a)-score(b));
+  }
+  function face(e,seconds=.18){
+    const d=e?distance(p,e):0,aim=d>0?{x:(e.x-p.x)/d,y:(e.y-p.y)/d}:facingDirection();
+    p.wcAimX=aim.x;p.wcAimY=aim.y;p.wcAimUntil=time+seconds;p.face=aim.x<0?-1:1;
+    return aim;
+  }
+  function clearInput(){const had=!!pending;pending=null;p.attackBufferedUntil=0;if(had)notify();}
+  function getPending(){
+    if(pending&&(pending.hero!==save.hero||time>pending.expires)){pending=null;p.attackBufferedUntil=0;}
+    return pending?{...pending}:null;
+  }
+  function queueAction(kind,slot){
+    if(paused||cleared||p.hp<=0||guarding)return false;
+    const skill=kind==='skill'?skillForSlot(slot):null;
+    const old=getPending();
+    if(old&&old.kind===kind&&(kind!=='skill'||old.skillId===skill?.id))return false;
+    const recovery=Math.max(p.dash||0,rt().skillLockUntil-time,kind==='attack'?p.attack||0:0,0);
+    if(recovery<=0)return false;
+    pending={kind,hero:save.hero,readyAt:time+recovery,expires:time+recovery+.16};
+    if(skill){pending.slot=slot;pending.skillId=skill.id;}
+    p.attackBufferedUntil=pending.expires;notify();return true;
+  }
+  function consumePending(){
+    const next=getPending();if(!next||next.kind==='attack')return false;
+    if(paused||cleared||p.hp<=0){clearInput();return false;}
+    if(!actionReady()||time+1e-7<next.readyAt)return false;
+    clearInput();
+    return next.kind==='ultimate'?ultimate():cast(progress[save.hero].loadout.indexOf(next.skillId));
+  }
   function line(a,b,color,life=.25){beams.push({x:a.x,y:a.y,tx:b.x,ty:b.y,color,life});}
   function push(e,amount,origin=p){if(e.boss)return;const d=distance(origin,e)||1,dx=(e.x-origin.x)/d*Math.sign(amount),dy=(e.y-origin.y)/d*Math.sign(amount);for(let moved=0;moved<Math.abs(amount);moved+=8){const step=Math.min(8,Math.abs(amount)-moved);move(e,dx*step,dy*step);}}
-  function slide(length,target=null,stop=38){if(target)face(target);const limit=target?Math.min(length,Math.max(0,distance(p,target)-stop)):length;for(let d=0;d<limit;d+=8){const amount=Math.min(8,limit-d),x=p.x,y=p.y;move(p,p.dx*amount,p.dy*amount);if(Math.hypot(p.x-x,p.y-y)<amount*.3)break;}p.moveX=p.moveY=0;}
+  function slide(length,target=null,stop=38){const aim=face(target,.22),limit=target?Math.min(length,Math.max(0,distance(p,target)-stop)):length;for(let d=0;d<limit;d+=8){const amount=Math.min(8,limit-d),x=p.x,y=p.y;move(p,aim.x*amount,aim.y*amount);if(Math.hypot(p.x-x,p.y-y)<amount*.3)break;}p.moveX=p.moveY=0;return aim;}
   function bind(e,duration){if(e.boss){e.stun=Math.max(e.stun,Math.min(.6,duration*.2));return;}e.wcRootUntil=Math.max(e.wcRootUntil||0,time+duration);ring(e.x,e.y,kits[4].color,24);}
   function damage(e,n,stun=0){if(e.hp<=0)return;hurt(e,n,stun);}
   function blast(origin,radius,n,stun=.25,knock=0){const list=visible(radius,origin);for(const e of list){damage(e,n,stun);if(knock)push(e,knock,origin);}ring(origin.x,origin.y,kits[save.hero].color,radius);burst(origin.x,origin.y,kits[save.hero].color,12);return list;}
@@ -91,27 +128,36 @@ const WC = (() => {
   function field(kind,x,y,radius,duration,n){fields.push({kind,x,y,radius,until:time+duration,next:time+.5,damage:n,owner:save.hero,color:kits[save.hero].color});ring(x,y,kits[save.hero].color,radius);}
   function actionReady(){return !paused&&!cleared&&p.hp>0&&!guarding&&p.dash<=0&&time>=rt().skillLockUntil;}
   function castPoint(target,range){const q=target&&distance(p,target)<range?{x:target.x,y:target.y}:{x:p.x+p.dx*80,y:p.y+p.dy*80};return !collide(q.x,q.y,2)&&lineClear(p,q)?q:{x:p.x,y:p.y};}
-  function cast(slot){const skill=skillForSlot(slot);if(!skill||!actionReady())return false;const status=skillStatus(slot);if(!status.ready){say(status.remaining>0?skill.name+' · '+status.remaining.toFixed(1)+'s':skill.name+' · need '+status.cost+' energy',1.1);return false;}
-    const i=save.hero,index=kits[i].skills.indexOf(skill),r=rt(),power=1+.15*rank(index===0?0:index===2?4:2);p.energy-=status.cost;r.ready[skill.id]=time+status.cooldown;r.skillLockUntil=time+.36;p.attack=.36;p.attackBufferedUntil=0;rigAction('power',.45);const target=visible(index===0?380:320)[0];face(target);const c=kits[i].color;
+  function cast(slot){
+    const skill=skillForSlot(slot);if(!skill||paused||cleared||p.hp<=0||guarding)return false;
+    const status=skillStatus(slot);if(!status.ready){say(status.remaining>0?skill.name+' · '+status.remaining.toFixed(1)+'s':skill.name+' · need '+status.cost+' energy',1.1);return false;}
+    if(!actionReady()){queueAction('skill',slot);return false;}
+    clearInput();
+    const i=save.hero,index=kits[i].skills.indexOf(skill),r=rt(),power=1+.15*rank(index===0?0:index===2?4:2);p.energy-=status.cost;r.ready[skill.id]=time+status.cooldown;r.skillLockUntil=time+.36;p.attack=.36;p.attackBufferedUntil=0;rigAction('power',.45);const target=aimed(index===0?380:320)[0],aim=face(target,.22);const c=kits[i].color;
     if(i===0){if(index===0){blast(p,145+15*rank(1),44*power,.65,24);smashProps(145);hitSite();}else if(index===1){barrier(60+20*rank(2),5+rank(2));blast(p,90,28,.2);}else{slide(150,target);p.inv=Math.max(p.inv,.45);blast(p,105,52*power,.8,20);rigAction('jump',.4);}}
-    else if(i===1){if(index===0){const length=340+30*rank(1),end={x:p.x+p.dx*length,y:p.y+p.dy*length};for(const e of visible(length).filter(e=>{const ex=e.x-p.x,ey=e.y-p.y;return ex*p.dx+ey*p.dy>=0&&Math.abs(ex*p.dy-ey*p.dx)<40;}).slice(0,4))damage(e,58*power,.25);line(p,end,c,.45);ring(end.x,end.y,c,35);}else if(index===1){blast(p,160,42*power,.3,10);p.hp=Math.min(hero().hp,p.hp+18+8*rank(2));}else{slide(170,target);p.inv=Math.max(p.inv,.65);blast(p,95,50*power,.5,10);rigAction('dash',.36);}}
+    else if(i===1){if(index===0){const length=340+30*rank(1),end={x:p.x+aim.x*length,y:p.y+aim.y*length};for(const e of visible(length).filter(e=>{const ex=e.x-p.x,ey=e.y-p.y;return ex*aim.x+ey*aim.y>=0&&Math.abs(ex*aim.y-ey*aim.x)<40;}).slice(0,4))damage(e,58*power,.25);line(p,end,c,.45);ring(end.x,end.y,c,35);}else if(index===1){blast(p,160,42*power,.3,10);p.hp=Math.min(hero().hp,p.hp+18+8*rank(2));}else{slide(170,target);p.inv=Math.max(p.inv,.65);blast(p,95,50*power,.5,10);rigAction('dash',.36);}}
     else if(i===2){if(index===0){const hit=new Set();let from={x:p.x,y:p.y},next=target;for(let j=0;j<5&&next;j++){line(from,next,c,.45);damage(next,48*power*Math.pow(.9,j),.35);hit.add(next);from=next;next=visible(150+20*rank(1),from).find(e=>!hit.has(e));}if(!hit.size)line(p,{x:p.x+p.dx*170,y:p.y+p.dy*170},c,.4);}else if(index===1){const q=castPoint(target,240);field('storm',q.x,q.y,130,4+rank(2),13);}else{blast(p,140,36*power,.5);r.conductor=time+6+rank(4);}}
-    else if(i===3){if(index===0){for(const e of visible(260).slice(0,3)){line(p,e,c);damage(e,32*power,1.4+.25*rank(1));}if(!target)line(p,{x:p.x+p.dx*200,y:p.y+p.dy*200},c);}else if(index===1){r.smoke=time+4+rank(2);r.ambush=time+3;blast(p,115,0,.8);burst(p.x,p.y,'#82778e',32);}else{const stunned=target&&(target.stun>0||(target.wcRootUntil||0)>time);slide(190,target);p.inv=Math.max(p.inv,.5);if(target&&distance(p,target)<92&&lineClear(p,target))damage(target,(stunned?96:64)*power,.5);else blast(p,70,64*power,.4);rigAction('punch_right',.35);}}
-    else if(i===4){if(index===0){for(const e of visible(240).slice(0,4)){line(p,e,'#f8dfe9',.45);damage(e,30*power,.15);bind(e,3+.5*rank(1));}ring(p.x,p.y,c,120);}else if(index===1){const q=castPoint(target,230);field('web',q.x,q.y,125,4+rank(2),9);}else{const trapped=target&&(target.stun>0||(target.wcRootUntil||0)>time);if(target)line(p,target,'#ffe0e9',.45);slide(200,target);p.inv=Math.max(p.inv,.45);if(target&&distance(p,target)<95&&lineClear(p,target)){damage(target,(trapped?78:52)*power,.4);push(target,25);}else blast(p,65,52*power,.3);rigAction('punch_left',.35);}}
-    else {if(index===0){const list=visible(270+25*rank(1)).slice(0,4);let from={x:p.x,y:p.y};for(const e of list){if(!lineClear(from,e))continue;line(from,e,c,.35);damage(e,42*power,.35);from=e;}line(from,p,c,.55);if(!list.length)ring(p.x+p.dx*100,p.y+p.dy*100,c,30);}else if(index===1){barrier(75+20*rank(2),5+rank(2));blast(p,120,24,.25,28);}else{r.counter=time+2.5;blast(p,100,28*power,.3);barrier(10,2.5);}}
+    else if(i===3){if(index===0){for(const e of aimed(260).slice(0,3)){line(p,e,c);damage(e,32*power,1.4+.25*rank(1));}if(!target)line(p,{x:p.x+p.dx*200,y:p.y+p.dy*200},c);}else if(index===1){r.smoke=time+4+rank(2);r.ambush=time+3;blast(p,115,0,.8);burst(p.x,p.y,'#82778e',32);}else{const stunned=target&&(target.stun>0||(target.wcRootUntil||0)>time);slide(190,target);p.inv=Math.max(p.inv,.5);if(target&&distance(p,target)<92&&lineClear(p,target))damage(target,(stunned?96:64)*power,.5);else blast(p,70,64*power,.4);rigAction('punch_right',.35);}}
+    else if(i===4){if(index===0){for(const e of aimed(240).slice(0,4)){line(p,e,'#f8dfe9',.45);damage(e,30*power,.15);bind(e,3+.5*rank(1));}ring(p.x,p.y,c,120);}else if(index===1){const q=castPoint(target,230);field('web',q.x,q.y,125,4+rank(2),9);}else{const trapped=target&&(target.stun>0||(target.wcRootUntil||0)>time);if(target)line(p,target,'#ffe0e9',.45);slide(200,target);p.inv=Math.max(p.inv,.45);if(target&&distance(p,target)<95&&lineClear(p,target)){damage(target,(trapped?78:52)*power,.4);push(target,25);}else blast(p,65,52*power,.3);rigAction('punch_left',.35);}}
+    else {if(index===0){const list=aimed(270+25*rank(1)).slice(0,4);let from={x:p.x,y:p.y};for(const e of list){if(!lineClear(from,e))continue;line(from,e,c,.35);damage(e,42*power,.35);from=e;}line(from,p,c,.55);if(!list.length)ring(p.x+p.dx*100,p.y+p.dy*100,c,30);}else if(index===1){barrier(75+20*rank(2),5+rank(2));blast(p,120,24,.25,28);}else{r.counter=time+2.5;blast(p,100,28*power,.3);barrier(10,2.5);}}
     shake=Math.max(shake,index===2?5:3);say(skill.name,1.3);notify();return true;
   }
-  function ultimate(){if(!actionReady()||rt().charge<100){if(!paused&&rt().charge<100)say('Ultimate · '+Math.floor(rt().charge)+'% charged',1.2);return false;}const i=save.hero,r=rt(),mult=1+.1*rank(5),c=kits[i].color;r.charge=0;r.skillLockUntil=time+.75;p.attack=.75;p.attackBufferedUntil=0;p.inv=Math.max(p.inv,.9);rigAction('power',.8);chargeSuppressed=true;
+  function ultimate(){
+    if(paused||cleared||p.hp<=0||guarding)return false;
+    if(rt().charge<100){say('Ultimate · '+Math.floor(rt().charge)+'% charged',1.2);return false;}
+    if(!actionReady()){queueAction('ultimate');return false;}
+    clearInput();face(null,.22);
+    const i=save.hero,r=rt(),mult=1+.1*rank(5),c=kits[i].color;r.charge=0;r.skillLockUntil=time+.75;p.attack=.75;p.attackBufferedUntil=0;p.inv=Math.max(p.inv,.9);rigAction('power',.8);chargeSuppressed=true;
     try{if(i===0){blast(p,235,55*mult,.65,24);field('quake',p.x,p.y,235,1.1,55*mult);barrier(80,5);}else if(i===1){blast(p,250,115*mult,.6,22);field('solar',p.x,p.y,230,2.1,16*mult);}else if(i===2){for(const e of visible(340)){line(p,e,c,.65);damage(e,90*mult,.6);}field('ultimateStorm',p.x,p.y,210,5.1,15*mult);}else if(i===3){for(const e of visible(300).slice(0,6)){line(p,e,c,.55);damage(e,110*mult,2);}r.smoke=time+4;r.ambush=time+3;}else if(i===4){for(const e of visible(260)){line(p,e,'#fff0f4',.7);bind(e,4);push(e,-45);damage(e,105*mult,.4);}field('ultimateWeb',p.x,p.y,230,4.1,9*mult);}else{blast(p,245,125*mult,.8,40);barrier(120,7);}}
     finally{chargeSuppressed=false;}ring(p.x,p.y,c,285);burst(p.x,p.y,c,40);shake=9;say(kits[i].ultimate.name,2);notify();return true;
   }
-  function clearTransient(){fields=[];for(const r of runtime){r.barrier=0;r.barrierUntil=r.smoke=r.conductor=r.ambush=r.counter=0;r.dashHits.clear();}for(const e of enemies){e.wcRootUntil=0;}}
-  function switchHero(i){if(!valid(i))return {ok:false,message:'Unknown hero.'};if(i===save.hero)return {ok:true,message:kits[i].name+' is ready.'};const fraction=Math.max(0,p.hp)/hero().hp;clearTransient();if(p.carry){p.carry.x=p.x+32;p.carry.y=p.y;p.carry.hp=1;p.carry=null;}save.hero=i;p.hp=Math.max(1,hero().hp*fraction);p.flight=0;p.vJump=0;p.jumpHeight=0;p.attack=p.dash=0;p.combo=0;p.attackBufferedUntil=0;p.lastAttackTime=-10;p.rigUntil=0;p.rigAction=null;p.moveX=p.moveY=0;guarding=false;persist();pausedRender=false;notify();return {ok:true,message:kits[i].name+' ready.'};}
-  function training(){hub();p.x=-420;p.y=0;p.dx=-1;p.dy=0;cam.x=p.x;cam.y=p.y;enemies=[];for(const y of [-75,0,75])enemies.push({x:-520,y,hp:500,max:500,boss:false,color:'#79bed9',face:1,stun:0,hit:0,cool:99,step:0,wind:0,kind:'brute',attackCount:0,charge:0,tx:-420,ty:0,training:true});runtime[save.hero].charge=100;close();say('TRAINING · Practice all three abilities and your ultimate. Open Heroes → Try kit to reset. No XP awarded.',7);notify();return true;}
-  function tick(dt){const r=rt();if(r.barrierUntil<=time)r.barrier=0;for(const f of fields){if(f.owner!==save.hero)continue;while(f.next<=Math.min(time,f.until)+1e-7){f.next+=.5;const ult=f.kind.startsWith('ultimate')||f.kind==='quake'||f.kind==='solar';const prior=chargeSuppressed;if(ult)chargeSuppressed=true;try{for(const e of visible(f.radius,f)){if(f.kind.includes('Web')||f.kind==='web')bind(e,.7);damage(e,f.damage,f.kind==='storm'||f.kind==='ultimateStorm'?.12:f.kind==='quake'?.35:0);}ring(f.x,f.y,f.color,f.radius);}finally{chargeSuppressed=prior;}}}fields=fields.filter(f=>f.until>time&&f.owner===save.hero);if(save.hero===5&&p.dash>0){for(const e of visible(62)){if(!r.dashHits.has(e)){r.dashHits.add(e);damage(e,18,.25);push(e,15);}}}if(stage<0)for(const e of enemies){e.stun=Math.max(0,e.stun-dt);e.hit=Math.max(0,e.hit-dt);}if((r.barrier>0||r.smoke>time||r.conductor>time)&&time>r.trail){r.trail=time+.45;ring(p.x,p.y,kits[save.hero].color,r.smoke>time?60:35);}}
-  return {kits,getProgress,getState,skillStatus,skillForSlot,unlock,respec,equip,cast,ultimate,switchHero,training,tick,gainXP,rank,runtime,
+  function clearTransient(){clearInput();p.wcAimUntil=0;p.wcHurtUntil=0;fields=[];for(const r of runtime){r.barrier=0;r.barrierUntil=r.smoke=r.conductor=r.ambush=r.counter=0;r.dashHits.clear();}for(const e of enemies){e.wcRootUntil=0;}}
+  function switchHero(i){if(!valid(i))return {ok:false,message:'Unknown hero.'};if(i===save.hero){clearInput();return {ok:true,message:kits[i].name+' is ready.'};}const fraction=Math.max(0,p.hp)/hero().hp;clearTransient();if(p.carry){p.carry.x=p.x+32;p.carry.y=p.y;p.carry.hp=1;p.carry=null;}save.hero=i;p.hp=Math.max(1,hero().hp*fraction);p.flight=0;p.vJump=0;p.jumpHeight=0;p.attack=p.dash=0;p.combo=0;p.attackBufferedUntil=0;p.lastAttackTime=-10;p.rigUntil=0;p.rigAction=null;p.moveX=p.moveY=0;guarding=false;persist();pausedRender=false;notify();return {ok:true,message:kits[i].name+' ready.'};}
+  function training(){hub();const point=freePoint(-465,-45);p.x=point.x;p.y=point.y;p.dx=-1;p.dy=0;cam.x=p.x;cam.y=p.y;props=props.filter(a=>!a.training);enemies=[];for(const y of [-90,0,90])enemies.push({x:-530,y,hp:500,max:500,boss:false,color:'#79bed9',face:1,stun:0,hit:0,cool:99,step:0,wind:0,kind:'brute',attackCount:0,charge:0,tx:p.x,ty:p.y,training:true});runtime[save.hero].charge=100;close();say('TRAINING · Practice all three abilities and your ultimate. Open Heroes → Try kit to reset. No XP awarded.',7);notify();return true;}
+  function tick(dt){getPending();const r=rt();if(r.barrierUntil<=time)r.barrier=0;for(const f of fields){if(f.owner!==save.hero)continue;while(f.next<=Math.min(time,f.until)+1e-7){f.next+=.5;const ult=f.kind.startsWith('ultimate')||f.kind==='quake'||f.kind==='solar';const prior=chargeSuppressed;if(ult)chargeSuppressed=true;try{for(const e of visible(f.radius,f)){if(f.kind.includes('Web')||f.kind==='web')bind(e,.7);damage(e,f.damage,f.kind==='storm'||f.kind==='ultimateStorm'?.12:f.kind==='quake'?.35:0);}ring(f.x,f.y,f.color,f.radius);}finally{chargeSuppressed=prior;}}}fields=fields.filter(f=>f.until>time&&f.owner===save.hero);if(save.hero===5&&p.dash>0){for(const e of visible(62)){if(!r.dashHits.has(e)){r.dashHits.add(e);damage(e,18,.25);push(e,15);}}}if(stage<0)for(const e of enemies){e.stun=Math.max(0,e.stun-dt);e.hit=Math.max(0,e.hit-dt);}if((r.barrier>0||r.smoke>time||r.conductor>time)&&time>r.trail){r.trail=time+.45;ring(p.x,p.y,kits[save.hero].color,r.smoke>time?60:35);}}
+  return {kits,getProgress,getState,skillStatus,skillForSlot,unlock,respec,equip,cast,ultimate,switchHero,training,tick,gainXP,rank,runtime,clearInput,getPending,consumePending,queueAttack:()=>queueAction('attack'),
     get onChange(){return change;},set onChange(fn){change=fn;},
-    _:{visible,face,line,push,slide,bind,damage,blast,barrier,charge,clearTransient,rt,notify},
+    _:{visible,aimed,movementIntent,face,line,push,slide,bind,damage,blast,barrier,charge,clearTransient,rt,notify},
     reset(){clearTransient();for(const r of runtime){r.ready={};r.charge=0;r.lastHit=0;r.skillLockUntil=0;}},
     get storageKey(){return key;},controlNote:'Bosses resist crowd control: stuns are shorter, roots become brief staggers, and bosses cannot be pushed or pulled.'
   };
@@ -121,21 +167,55 @@ const WC = (() => {
 const wcOriginalHurt=hurt;
 hurt=function(e,n,stun=0){if(e.hp<=0)return;const before=e.hp,pr=WC._.rt(),boost=save.hero===2&&pr.conductor>time?1.2:1;const amount=Math.max(0,Math.round(n*boost));wcOriginalHurt(e,amount,e.boss?Math.min(.45,stun*.35):stun);if(amount>0)WC._.charge(Math.min(8,Math.min(before,amount)*.12));if(before>0&&e.hp<=0){if(!e.training)WC.gainXP(e.boss?70:18);WC._.charge(e.boss?18:10);}return amount;};
 const wcOriginalDamage=damagePlayer;
-damagePlayer=function(n,inv){if(p.inv>0||p.jumpHeight>=15)return false;const r=WC._.rt(),blocked=guarding&&guardBreak<=0&&p.energy>=8,counter=save.hero===5&&r.counter>time;if(save.hero===0)n*=.9;if(save.hero===5&&blocked)n*=.6;if(r.smoke>time)n*=.5;if(counter)n*=.2;if(r.barrierUntil>time&&r.barrier>0){const absorb=Math.min(r.barrier,n);r.barrier-=absorb;n-=absorb;ring(p.x,p.y,WC.kits[save.hero].color,45);}const landed=wcOriginalDamage(n,inv);if(landed){if(save.hero===5&&blocked)WC._.charge(4);if(counter){r.counter=0;WC._.blast(p,145,64*(1+.15*WC.rank(4)),.6,25);say('COUNTER',1);}}return landed;};
+damagePlayer=function(n,inv){
+  if(p.inv>0||p.jumpHeight>=15)return false;
+  const r=WC._.rt(),blocked=guarding&&guardBreak<=0&&p.energy>=8,counter=save.hero===5&&r.counter>time;
+  if(save.hero===0)n*=.9;if(save.hero===5&&blocked)n*=.6;if(r.smoke>time)n*=.5;if(counter)n*=.2;
+  let absorbed=0;
+  if(r.barrierUntil>time&&r.barrier>0){absorbed=Math.min(r.barrier,n);r.barrier-=absorbed;n-=absorbed;ring(p.x,p.y,WC.kits[save.hero].color,45);}
+  const hpBefore=p.hp;let landed;
+  if(absorbed>0&&n<=0){
+    // Absorption still grants the original hit invulnerability and pays block energy.
+    p.inv=inv;p.wcHurtUntil=0;landed=true;
+    if(blocked){p.energy=Math.max(0,p.energy-8);ring(p.x,p.y,'#8fdcff',38);if(p.energy<8){guardBreak=1.2;guarding=false;}}
+  }else{landed=wcOriginalDamage(n,inv);if(landed&&p.hp<hpBefore)p.wcHurtUntil=time+.2;}
+  if(landed){if(save.hero===5&&blocked)WC._.charge(4);if(counter){r.counter=0;WC._.blast(p,145,64*(1+.15*WC.rank(4)),.6,25);say('COUNTER',1);}}
+  if(p.hp<=0)WC.clearInput();
+  return landed;
+};
 const wcOriginalEnemyMove=enemyMove;
 enemyMove=function(e,dx,dy,dt,speed){if(!e.boss&&(e.wcRootUntil||0)>time)return;wcOriginalEnemyMove(e,dx,dy,dt,speed);};
-attack=function(){if(paused||guarding||cleared||p.dash>0||time<WC._.rt().skillLockUntil)return;if(p.attack>0){p.attackBufferedUntil=time+.18;return;}p.attackBufferedUntil=0;const i=save.hero,k=WC.kits[i],r=WC._.rt();p.combo=(time-(p.lastAttackTime??-10)>1?0:(p.combo||0))%3+1;p.lastAttackTime=time;const step=p.combo-1;p.attack=k.basic.timing[step];p.comboSide=-(p.comboSide||1);rigAction(step===2&&i===0?'power':p.comboSide===1?'punch_right':'punch_left',p.attack);let range=i===1&&p.flight?220:k.basic.range[step];const targets=WC._.visible(range).slice(0,i===0&&step===2?4:i===3?1:2);WC._.face(targets[0]);let empowered=i===3&&r.ambush>time;for(const e of targets){const beforeStun=e.stun>0||(e.wcRootUntil||0)>time;let damage=k.basic.damage[step];if(i===3){if(beforeStun)damage*=1.35;if(empowered)damage*=1.6;}if(i===4&&beforeStun)damage*=1.3;hurt(e,damage,step===2?.35:.12);if(i===1&&(p.flight||step===2))WC._.line(p,e,k.color,.23);if(i===4&&step===2)WC._.bind(e,1);if(step===2)WC._.push(e,i===0?24:i===5?20:8);}
+attack=function(){
+  if(paused||guarding||cleared||p.hp<=0){WC.clearInput();return false;}
+  const queued=WC.getPending();
+  // The original held-attack loop also wakes a buffered request. Skills have priority.
+  if(queued&&queued.kind!=='attack'){WC.consumePending();return false;}
+  if(p.attack>0||p.dash>0||time<WC._.rt().skillLockUntil){WC.queueAttack();return false;}
+  WC.clearInput();const i=save.hero,k=WC.kits[i],r=WC._.rt();p.combo=(time-(p.lastAttackTime??-10)>1?0:(p.combo||0))%3+1;p.lastAttackTime=time;const step=p.combo-1;p.attack=k.basic.timing[step];p.comboSide=-(p.comboSide||1);rigAction(step===2&&i===0?'power':p.comboSide===1?'punch_right':'punch_left',p.attack);let range=i===1&&p.flight?220:k.basic.range[step];const targets=WC._.aimed(range).slice(0,i===0&&step===2?4:i===3?1:2),aim=WC._.face(targets[0]);let empowered=i===3&&r.ambush>time;for(const e of targets){const beforeStun=e.stun>0||(e.wcRootUntil||0)>time;let damage=k.basic.damage[step];if(i===3){if(beforeStun)damage*=1.35;if(empowered)damage*=1.6;}if(i===4&&beforeStun)damage*=1.3;hurt(e,damage,step===2?.35:.12);if(i===1&&(p.flight||step===2))WC._.line(p,e,k.color,.23);if(i===4&&step===2)WC._.bind(e,1);if(step===2)WC._.push(e,i===0?24:i===5?20:8);}
   if(targets.length){combo++;comboTime=2.5;if(i===1)p.energy=Math.min(100,p.energy+2);if(empowered)r.ambush=0;if(i===5&&step===2)WC._.barrier(15,3);if(i===2&&step===2){for(const e of WC._.visible(135,targets[0]).filter(e=>!targets.includes(e)).slice(0,2)){WC._.line(targets[0],e,k.color,.35);hurt(e,18,.2);}}burst(targets[0].x,targets[0].y,k.color,step===2?14:6);}
-  ring(p.x+p.dx*32,p.y+p.dy*32,k.color,step===2?range*.7:range*.45);smashProps(Math.min(range,110));hitSite();shake=targets.length?(step===2?4:1.7):.3;
+  ring(p.x+aim.x*32,p.y+aim.y*32,k.color,step===2?range*.7:range*.45);smashProps(Math.min(range,110));hitSite();shake=targets.length?(step===2?4:1.7):.3;return true;
 };
 special=function(){return WC.cast(0);};
 const wcOriginalDash=dash;
-dash=function(){if(paused||p.dash>0||p.energy<10||cleared)return;wcOriginalDash();const i=save.hero,r=WC._.rt();r.dashHits.clear();const target=WC._.visible(270)[0];if(i===2){WC._.slide(110);p.dash=.06;WC._.line({x:p.x-p.dx*60,y:p.y-p.dy*60},p,WC.kits[i].color,.3);}else if(i===3){WC._.slide(140,target,50);p.dash=.08;r.ambush=time+3;}else if(i===4){if(target)WC._.line(p,target,'#ffe6ee',.35);WC._.slide(180,target,45);p.dash=.06;}else if(i===5){p.dash=.27;}else if(i===0){p.dash=.22;}else{p.dash=.28;}p.inv=Math.max(p.inv,.35);};
+dash=function(){
+  if(paused||p.dash>0||p.energy<10||cleared||p.hp<=0)return false;
+  WC.clearInput();const intent=WC._.movementIntent();
+  if(intent.active){p.dx=intent.x;p.dy=intent.y;}
+  wcOriginalDash();const i=save.hero,r=WC._.rt();r.dashHits.clear();
+  const target=intent.active?null:WC._.visible(270)[0];
+  if(i===2){const origin={x:p.x,y:p.y};WC._.slide(110);p.dash=.06;WC._.line(origin,p,WC.kits[i].color,.3);}
+  else if(i===3){const aim=WC._.slide(140,target,50);p.dx=aim.x;p.dy=aim.y;p.dash=.08;r.ambush=time+3;}
+  else if(i===4){if(target)WC._.line(p,target,'#ffe6ee',.35);const aim=WC._.slide(180,target,45);p.dx=aim.x;p.dy=aim.y;p.dash=.06;}
+  else if(i===5){p.dash=.27;WC._.face(null,.18);}
+  else if(i===0){p.dash=.22;WC._.face(null,.18);}
+  else{p.dash=.28;WC._.face(null,.18);}
+  p.inv=Math.max(p.inv,.35);return true;
+};
 const wcOriginalReset=resetPlayer;
 resetPlayer=function(){wcOriginalReset();WC.reset();};
 const wcOriginalFinish=finish;
-finish=function(){if(cleared)return;WC.gainXP(90);wcOriginalFinish();};
+finish=function(){if(cleared)return;WC.clearInput();WC.gainXP(90);wcOriginalFinish();};
 const wcOriginalUpdate=update;
-update=function(dt){wcOriginalUpdate(dt);if(!paused&&!cleared)WC.tick(dt);};
+update=function(dt){if(guarding)WC.clearInput();wcOriginalUpdate(dt);if(!paused&&!cleared&&p.hp>0)WC.tick(dt);else WC.clearInput();};
 const wcOriginalTraining=resetTraining;
 resetTraining=function(notify=true){if(notify===false)return wcOriginalTraining(false);return WC.training();};

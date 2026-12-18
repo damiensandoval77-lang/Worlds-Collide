@@ -1,0 +1,183 @@
+/* Responsive input, bounded frame pacing and a small, change-driven status HUD. */
+const stick=$('stick'),knob=$('knob'),guardBtn=$('guard'),attackBtn=$('attack');
+let joyId=null,stickBounds=null,attackPointer=null,guardPointer=null;
+let lastDraw=0,frameInterval=1000/60,frameDebt=0,wasPortrait=false;
+const wcInputState={lastAction:'',accepted:false,frames:0,simulationSteps:0};
+const wcNodeCache=new Map();
+function wcNode(id){let node=wcNodeCache.get(id);if(!node||!node.isConnected){node=$(id);if(node)wcNodeCache.set(id,node);}return node;}
+function wcText(id,value){const node=wcNode(id),text=String(value);if(node&&node.textContent!==text)node.textContent=text;}
+function wcStyle(id,key,value){const node=wcNode(id);if(node&&node.style[key]!==value)node.style[key]=value;}
+function wcHTML(id,value){const node=wcNode(id);if(node&&node.wcLastHTML!==value){node.innerHTML=value;node.wcLastHTML=value;}}
+
+WC.contextInteraction=function(){
+ const none={available:false,label:'USE',prompt:'',kind:'none',targetName:''};
+ if(p.carry)return {available:true,label:'THROW',prompt:'THROW · VEHICLE',kind:'throw',targetName:'Carried vehicle'};
+ if(stage<0){
+  const station=hubSites.find(a=>distance(p,a)<85);
+  if(station){const locked=station.requires&&!save.completed.includes(0);return {available:!locked,label:'USE',prompt:locked?'Complete the first chapter to unlock '+station.name:'USE · '+station.name,kind:'station',targetName:station.name};}
+ }
+ if(stage>=0&&phase==='task'){
+  const site=routeSite();
+  if(distance(p,site)<85){
+   if(site.kind==='destroy')return {...none,prompt:'ATTACK · DESTROY CORE',kind:'destroy',targetName:site.task};
+   if(siteHold>0)return {...none,prompt:'DECODING · STAY NEARBY',kind:'decoding',targetName:site.task};
+   return {available:true,label:'USE',prompt:'USE · '+site.task,kind:site.kind,targetName:site.task};
+  }
+ }
+ if(stage<0){
+  const gate=portals.filter(g=>distance(p,g)<100).sort((a,b)=>distance(p,a)-distance(p,b))[0];
+  if(gate){const unlocked=gate.i<save.unlocked;return {available:unlocked,label:'ENTER',prompt:unlocked?'ENTER · '+missions[gate.i].title:'LOCKED · Complete the previous chapter',kind:'gate',targetName:missions[gate.i].title};}
+ }
+ if(stage>=0&&phase==='relay'&&distance(p,{x:0,y:-180})<95)return {available:true,label:'USE',prompt:'USE · ACTIVATE RELAY',kind:'relay',targetName:'Rift relay'};
+ if(hero().name==='Faultline'&&props.some(a=>a.hp>0&&a.type==='car'&&distance(p,a)<90))return {available:true,label:'GRAB',prompt:'GRAB · VEHICLE',kind:'vehicle',targetName:'Nearby vehicle'};
+ return none;
+};
+
+let wcStatusTime=-1,wcStatusKey='';
+function wcDrawStatus(){
+ // Quantized bars stay responsive without writing an identical style on every frame.
+ wcStyle('hp','width',(Math.round(clamp(p.hp/hero().hp*100,0,100)*2)/2)+'%');
+ wcStyle('energy','width',(Math.round(p.energy*2)/2)+'%');
+ const key=save.hero+'|'+stage+'|'+phase+'|'+guarding;
+ if(key===wcStatusKey&&time-wcStatusTime<.08)return;
+ wcStatusKey=key;wcStatusTime=time;
+ guardBtn.classList.toggle('active',guarding);
+ wcText('hero',hero().name.toUpperCase());updatePortrait();
+ wcHTML('zone',stage<0?'<b>ZENITH STATION</b>FREE ROAM':`<b>${missions[stage].place}</b>CHAPTER ${stage+1}`);
+ let objective;
+ if(stage<0)objective=districtAt(p.x,p.y)+' · '+hubClaims.length+'/'+hubSites.length+' stations discovered';
+ else if(phase==='task'){const site=routeSite();objective=site.task+(site.kind==='destroy'?' · '+siteHp+'/3':siteHold>0?' · decoding…':'');}
+ else if(phase==='fight2')objective='Defeat '+routeSite().second+' · '+enemies.filter(e=>e.hp>0).length+' left';
+ else if(phase==='boss')objective='Defeat '+missions[stage].boss;
+ else if(phase==='relay')objective='Reach the relay and press USE';
+ else if(phase==='complete')objective='Chapter complete';
+ else objective='Secure the opening area · '+enemies.filter(e=>e.hp>0).length+' enemies left';
+ wcText('objective',objective);
+ const boss=enemies.find(e=>e.boss&&e.hp>0);
+ wcStyle('bossHUD','display',boss?'block':'none');
+ if(boss){wcText('bossName',missions[stage].boss.toUpperCase());wcStyle('bossHealth','width',(Math.round(clamp(boss.hp/boss.max*100,0,100)*2)/2)+'%');}
+ const context=WC.contextInteraction();
+ wcStyle('prompt','display',context.prompt?'block':'none');wcText('prompt',context.prompt);
+}
+
+// Map labels move in the compositor; their names and colors change only when needed.
+labelAt=function(i,text,x,y,z,color){
+ const projected=project3(x,y,z);let node=labelNodes[i];
+ if(!node){node=document.createElement('div');node.style.cssText='position:absolute;left:0;top:0;font:800 10px system-ui;letter-spacing:.7px;padding:4px 7px;background:#14202de8;border:1px solid #8398ad55;border-radius:5px;white-space:nowrap;text-shadow:0 1px 2px #000';labels.append(node);labelNodes[i]=node;}
+ if(!projected||projected[0]<0||projected[0]>W||projected[1]<0||projected[1]>H||projected[2]>550){if(!node.hidden)node.hidden=true;return;}
+ if(node.hidden)node.hidden=false;
+ if(node.textContent!==text)node.textContent=text;
+ if(node.wcLabelColor!==color){node.style.color=color;node.wcLabelColor=color;}
+ const transform=`translate3d(${Math.round(projected[0]*10)/10}px,${Math.round(projected[1]*10)/10}px,0) translate(-50%,-50%)`;
+ if(node.style.transform!==transform)node.style.transform=transform;
+};
+
+function setGuard(value){
+ guarding=!!value&&!paused&&H<=W&&guardBreak<=0&&p.energy>=8;
+ guardBtn.classList.toggle('active',guarding);
+ if(guarding){attacking=false;if(typeof WC.clearInput==='function')WC.clearInput();}
+}
+function wcReleaseCapture(button,pointer){if(pointer!==null&&button.hasPointerCapture?.(pointer)){try{button.releasePointerCapture(pointer);}catch(_){}}}
+function wcClearControls(){
+ const oldJoy=joyId,oldAttack=attackPointer,oldGuard=guardPointer;
+ joyId=attackPointer=guardPointer=null;stickBounds=null;keys={};joy.x=joy.y=0;attacking=false;guarding=false;
+ p.moveX=p.moveY=0;knob.style.transform='';guardBtn.classList.remove('active');
+ wcReleaseCapture(stick,oldJoy);wcReleaseCapture(attackBtn,oldAttack);wcReleaseCapture(guardBtn,oldGuard);
+ if(typeof WC.clearInput==='function')WC.clearInput();
+ frameDebt=0;last=performance.now();
+}
+function joystick(event){
+ const bounds=stickBounds;if(!bounds)return;
+ let x=(event.clientX-bounds.left-bounds.width/2)/(bounds.width*.33),y=(event.clientY-bounds.top-bounds.height/2)/(bounds.height*.33);
+ const raw=Math.hypot(x,y),deadzone=.16;
+ if(raw<=deadzone)x=y=0;
+ else {const amount=Math.min(1,(raw-deadzone)/(1-deadzone));x=x/raw*amount;y=y/raw*amount;}
+ joy.x=x;joy.y=y;
+ knob.style.transform=`translate(${x*bounds.width*.28}px,${y*bounds.height*.28}px)`;
+}
+stick.onpointerdown=event=>{
+ if(paused||H>W||joyId!==null||event.button>0)return;
+ event.preventDefault();C.focus({preventScroll:true});joyId=event.pointerId;
+ stickBounds=stick.getBoundingClientRect();stick.setPointerCapture(event.pointerId);joystick(event);
+};
+stick.onpointermove=event=>{if(event.pointerId===joyId){event.preventDefault();joystick(event);}};
+function unstick(event){if(event.pointerId!==joyId)return;joyId=null;stickBounds=null;joy.x=joy.y=0;knob.style.transform='';}
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=unstick;
+
+attackBtn.onpointerdown=event=>{
+ if(paused||H>W||attackPointer!==null||event.button>0)return;
+ event.preventDefault();C.focus({preventScroll:true});attackPointer=event.pointerId;attackBtn.setPointerCapture(event.pointerId);attacking=true;attack();WC.updateHUD(true);
+};
+attackBtn.onpointerup=event=>{if(event.pointerId===attackPointer){attackPointer=null;attacking=false;}};
+attackBtn.onpointercancel=attackBtn.onlostpointercapture=event=>{if(event.pointerId===attackPointer){attackPointer=null;attacking=false;WC.clearInput?.();}};
+guardBtn.onpointerdown=event=>{
+ if(paused||H>W||guardPointer!==null||event.button>0)return;
+ event.preventDefault();C.focus({preventScroll:true});guardPointer=event.pointerId;guardBtn.setPointerCapture(event.pointerId);setGuard(true);
+};
+guardBtn.onpointerup=guardBtn.onpointercancel=guardBtn.onlostpointercapture=event=>{if(event.pointerId===guardPointer){guardPointer=null;setGuard(false);}};
+
+function wcPerformAction(id){
+ if(paused||H>W)return false;
+ let result=false;
+ if(id==='special'||id==='skill2'||id==='skill3')result=WC.cast(['special','skill2','skill3'].indexOf(id));
+ else if(id==='ultimate')result=WC.ultimate();
+ else if(id==='dash'){dash();result=p.dash>0;}
+ else if(id==='jump'){jump();result=p.jumpHeight>0||!!p.flight;}
+ else if(id==='interact'){if(WC.contextInteraction().available){interact();result=true;}}
+ wcInputState.lastAction=id;wcInputState.accepted=!!result;WC.updateHUD(true);return result;
+}
+for(const id of ['special','skill2','skill3','ultimate','dash','jump','interact']){
+ const button=$(id);
+ button.onpointerdown=event=>{if(event.button>0)return;event.preventDefault();if(!paused)C.focus({preventScroll:true});wcPerformAction(id);};
+ button.onclick=event=>{if(event.detail===0)wcPerformAction(id);};
+}
+attackBtn.onclick=event=>{if(event.detail===0&&!paused&&H<=W){attack();WC.updateHUD(true);}};
+attackBtn.onkeydown=event=>{if((event.key===' '||event.key==='Enter')&&!paused){event.preventDefault();if(!event.repeat){attacking=true;attack();}}};
+attackBtn.onkeyup=event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();attacking=false;}};
+attackBtn.onblur=()=>{if(attackPointer===null)attacking=false;};
+// Space/Enter can hold Block when the control has keyboard focus.
+guardBtn.onkeydown=event=>{if((event.key===' '||event.key==='Enter')&&!event.repeat){event.preventDefault();setGuard(true);}};
+guardBtn.onkeyup=event=>{if(event.key===' '||event.key==='Enter'){event.preventDefault();setGuard(false);}};
+guardBtn.onblur=()=>{if(guardPointer===null)setGuard(false);};
+
+function wcEditable(target){return target instanceof Element&&!!target.closest('input,select,textarea,[contenteditable="true"]');}
+addEventListener('keydown',event=>{
+ if(paused||H>W||wcEditable(event.target))return;
+ const key=event.key.length===1?event.key.toLowerCase():event.key;
+ if(key==='Escape'){event.preventDefault();pauseMenu();return;}
+ if(event.target instanceof Element&&event.target.closest('button')&&(key===' '||key==='Enter'))return;
+ if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key))event.preventDefault();
+ keys[key]=true;
+ if(key==='f')setGuard(true);
+ if(event.repeat)return;
+ if(key===' ')attack();
+ else if(key==='q'||key==='1')wcPerformAction('special');
+ else if(key==='2')wcPerformAction('skill2');
+ else if(key==='3')wcPerformAction('skill3');
+ else if(key==='r')wcPerformAction('ultimate');
+ else if(key==='Shift')wcPerformAction('dash');
+ else if(key==='j')wcPerformAction('jump');
+ else if(key==='e')wcPerformAction('interact');
+});
+addEventListener('keyup',event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;keys[key]=false;if(key==='f')setGuard(false);});
+addEventListener('blur',wcClearControls);
+addEventListener('resize',()=>{wcClearControls();pausedRender=false;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wcClearControls();if(!paused)pauseMenu();}});
+C.tabIndex=0;C.setAttribute('aria-label','Game world. Move with WASD or arrow keys.');
+WC.input={clear:wcClearControls,snapshot:()=>({joy:{...joy},keys:{...keys},attacking,guarding,joyId,attackPointer,guardPointer,pending:WC.getPending?.()||null,frameTarget:60,...wcInputState})};
+
+// Preserve pacing remainder on high-refresh displays; simulate stalls in small collision-safe steps.
+function loop(timestamp){
+ if(H>W){if(!wasPortrait){wcClearControls();wasPortrait=true;}last=timestamp;frameDebt=0;requestAnimationFrame(loop);return;}
+ if(wasPortrait){wasPortrait=false;pausedRender=false;last=timestamp;lastDraw=timestamp;frameDebt=0;}
+ const elapsed=Math.max(0,Math.min(.067,(timestamp-last)/1000||0));last=timestamp;
+ if(paused){frameDebt=0;if(!pausedRender){draw();pausedRender=true;}lastDraw=timestamp;requestAnimationFrame(loop);return;}
+ frameDebt=Math.min(.067,frameDebt+elapsed);
+ const sinceDraw=timestamp-lastDraw;
+ if(sinceDraw<frameInterval-1){requestAnimationFrame(loop);return;}
+ lastDraw=timestamp-(sinceDraw%frameInterval);
+ let remaining=frameDebt;frameDebt=0;
+ while(remaining>.00001&&!paused){const dt=Math.min(1/60,remaining);update(dt);remaining-=dt;wcInputState.simulationSteps++;}
+ draw();wcInputState.frames++;
+ requestAnimationFrame(loop);
+}

@@ -43,5 +43,6 @@ print('Verified exact graphics-upgrade build SHA-256')
 
 subprocess.run([sys.executable, 'apply-portrait-mesh.py'], check=True)
 subprocess.run([sys.executable, 'apply-rpg.py'], check=True)
+subprocess.run([sys.executable, 'apply-feel.py'], check=True)
 (site / '.nojekyll').touch()
-print('Worlds Collide v0.21 skill-art build ready')
+print('Worlds Collide v0.22 game-feel build ready')

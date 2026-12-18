@@ -18,7 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Assemble and verify game
-        run: python assemble-game.py
+        run: |
+          python assemble-game.py
+          node performance-verify.cjs
       - name: Install browser test
         run: |
           npm install --no-save playwright
@@ -39,6 +41,8 @@ jobs:
           path: |
             *gameplay-*.png
             *rpg-*.png
+            *controls-feel-*.png
+            *performance-report.json
             rpg-results.json
           if-no-files-found: ignore
   deploy:
@@ -84,7 +88,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Play deployed game and verify all six heroes and RPG systems
         env:
-          GAME_URL: ${{ steps.deployment.outputs.page_url }}?v=21
+          GAME_URL: ${{ steps.deployment.outputs.page_url }}?v=22
         run: |
           node gameplay-smoke.cjs
           node rpg-smoke.cjs
@@ -95,5 +99,7 @@ jobs:
           path: |
             *gameplay-*.png
             *rpg-*.png
+            *controls-feel-*.png
+            *performance-report.json
             rpg-results.json
           if-no-files-found: ignore

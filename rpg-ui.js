@@ -40,14 +40,34 @@ function wcIcon(name, cls = '') {
 }
 function wcKit(i = wcUI.hero) { return WC.kits[i]; }
 function wcSkill(i, id) { return WC.kits[i].skills.find(s => s.id === id) || WC.kits[i].skills[0]; }
-function wcSetScreen(name) { wcUI.screen = name; $('panel').className = name ? `wc-panel wc-${name}-panel` : ''; document.documentElement.dataset.wcScreen = name; }
+function wcSetScreen(name) { wcUI.screen = name; $('panel').className = name ? `wc-panel wc-${name}-panel` : ''; document.documentElement.dataset.wcScreen = name; $('overlay').setAttribute('aria-label',({roster:'Hero roster',campaign:'Choose a mission',pause:'Game paused',title:'Worlds Collide'})[name]||'Game menu'); }
 const wcBaseModal = modal, wcBaseClose = close;
-modal = function(html) { keys={};wcSetScreen(''); wcBaseModal(html); $('overlay').setAttribute('role','dialog'); $('overlay').setAttribute('aria-modal','true'); };
-close = function() { if(!rigAssets){const message=rigError?'Character graphics failed. Reload the page.':'Loading character models…';if($('offline'))$('offline').textContent=message;if(wcUI.screen==='roster'){wcUI.notice=message;wcRenderHero();}return;}keys={};attacking=false;joy.x=joy.y=0;wcBaseClose(); wcSetScreen(''); $('overlay').removeAttribute('aria-modal'); };
+let wcModalFocusTicket=0, wcMenuChanging=false, wcRosterActive=save.hero;
+const wcViewScroll=new Map(), wcHeroSelection=new Map();
+const wcFocusables=()=>Array.from($('panel').querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled),textarea:not(:disabled),summary,a[href],[tabindex="0"]')).filter(el=>!el.hidden&&el.getClientRects().length);
+function wcClearMenuInput(){ keys={};attacking=false;joy.x=joy.y=0;WC.input?.clear();WC.clearInput?.(); }
+function wcFocusMenu(){const ticket=++wcModalFocusTicket;queueMicrotask(()=>{if(ticket!==wcModalFocusTicket||!$('overlay').classList.contains('open')||$('panel').contains(document.activeElement))return;($('resume')||$('play')||$('panel').querySelector('.wc-tabs .selected')||wcFocusables()[0]||$('overlay')).focus({preventScroll:true});});}
+modal = function(html) { wcClearMenuInput();wcSetScreen('');wcBaseModal(html);$('hud').inert=true;$('overlay').setAttribute('role','dialog');$('overlay').setAttribute('aria-modal','true');$('overlay').tabIndex=-1;wcFocusMenu(); };
+close = function() {
+  if(!rigAssets){const message=rigError?'Character graphics failed. Reload the page.':'Loading character models…';if($('offline'))$('offline').textContent=message;if(wcUI.screen==='roster')wcNotice(message);return;}
+  wcRememberScroll();wcClearMenuInput();wcBaseClose();wcSetScreen('');$('hud').inert=false;$('overlay').removeAttribute('aria-modal');++wcModalFocusTicket;
+  const world=$('world');world.tabIndex=0;world.setAttribute('aria-label','Game field. Move with WASD, hold Space to attack.');world.focus({preventScroll:true});
+};
 function wcModal(html, screen) { modal(html); wcSetScreen(screen); }
 function wcButton(label, id, icon = 'arrow', primary = false) { return `<button id="${id}" class="${primary ? 'wc-primary' : 'wc-secondary'}">${wcIcon(icon)}<span>${label}</span></button>`; }
 function wcBack() { return '<button id="back" class="wc-back" aria-label="Return to game">'+wcIcon('back')+'<span>BACK</span></button>'; }
 function wcBindBack() { if ($('back')) $('back').onclick = close; }
+function wcRememberScroll(){const content=$('wcTabContent');if(wcUI.screen==='roster'&&content)wcViewScroll.set(wcUI.hero+':'+wcUI.tab,content.scrollTop);}
+function wcFocusKey(el=document.activeElement){if(!el||!$('panel').contains(el))return null;if(el.id)return '#'+el.id;for(const key of ['hero','wc-tab','ability','node','loadout-slot'])if(el.hasAttribute('data-'+key))return '[data-'+key+'="'+el.getAttribute('data-'+key)+'"]';return null;}
+function wcRestoreFocus(key){if(!key)return;const el=$('panel').querySelector(key);if(el&&!el.disabled)el.focus({preventScroll:true});else if(key==='#unlockNode')$('panel').querySelector('.wc-node.selected')?.focus({preventScroll:true});}
+function wcNotice(message=''){wcUI.notice=message;clearTimeout(wcNoticeTimer);const notice=$('wcNotice');if(notice){notice.textContent=message;notice.classList.toggle('show',!!message);}if(message)wcNoticeTimer=setTimeout(()=>wcNotice(''),2200);}
+addEventListener('keydown',e=>{
+  if(!$('overlay').classList.contains('open'))return;
+  if(e.key==='Escape'&&($('resume')||$('back'))){e.preventDefault();e.stopImmediatePropagation();close();return;}
+  if(e.key==='Tab'){const list=wcFocusables(),first=list[0],last=list[list.length-1];if(!first){e.preventDefault();$('overlay').focus();return;}if(e.shiftKey&&(document.activeElement===first||!$('panel').contains(document.activeElement))){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||!$('panel').contains(document.activeElement))){e.preventDefault();first.focus();}return;}
+  if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)&&e.target.matches('[role="tab"]')){const list=Array.from(e.target.parentElement.querySelectorAll('[role="tab"]')),index=list.indexOf(e.target),next=e.key==='Home'?0:e.key==='End'?list.length-1:(index+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;e.preventDefault();list[next].click();list[next].focus({preventScroll:true});}
+},true);
+addEventListener('focusin',e=>{if($('overlay').classList.contains('open')&&!$('overlay').contains(e.target))wcFocusMenu();});
 function wcMastery(i) { const q = WC.getProgress(i), cap = q.xpNext === 0; const part = q.xpIntoLevel ?? q.xp % 120; return `<div class="wc-mastery"><span>MASTERY <b>${q.level}</b></span><div class="wc-xp"><i style="width:${cap ? 100 : Math.min(100,part / (q.xpNext || 120) * 100)}%"></i></div><small>${cap ? 'MAX LEVEL' : `${part} / ${q.xpNext || 120} XP`}</small></div>`; }
 function wcOverview() {
   const k = wcKit(), h = heroes[wcUI.hero];
@@ -68,28 +88,60 @@ function wcLoadout() {
   const k=wcKit(), q=WC.getProgress(wcUI.hero);
   return `<div class="wc-loadout"><div class="wc-eyebrow">YOUR CONTROLS, YOUR COMBOS</div><h2>Ability loadout</h2><p class="wc-summary">Arrange your three active abilities. Swapping a slot moves its previous ability to the other slot.</p><div class="wc-loadout-slots">${q.loadout.map((id,slot)=>{const a=wcSkill(wcUI.hero,id), status=WC.skillStatus(slot,wcUI.hero);return `<div class="wc-loadout-row"><span class="wc-slot-number">0${slot+1}<kbd>${['Q / 1','2','3'][slot]}</kbd></span><span class="wc-slot-icon">${wcIcon(a.icon)}</span><label><small>ACTIVE SLOT ${slot+1}</small><select data-loadout-slot="${slot}" aria-label="Ability for active slot ${slot+1}">${k.skills.map(s=>`<option value="${wcEsc(s.id)}" ${s.id===id?'selected':''}>${wcEsc(s.name)}</option>`).join('')}</select></label><span class="wc-slot-meta">${status.cost} ENERGY<br>${Number((status.cooldown ?? a.cooldown).toFixed(1))}s COOLDOWN</span></div>`;}).join('')}</div><div class="wc-ultimate-loadout">${wcIcon(k.ultimate.icon)}<div><small>ULTIMATE · R</small><strong>${wcEsc(k.ultimate.name)}</strong></div><span>CHARGES IN COMBAT</span></div><div class="wc-tip">${wcIcon('check')}<span>Each hero keeps their own tree and loadout. Changing slots preserves ability cooldowns.</span></div></div>`;
 }
-function wcRenderHero() {
+function wcPatchElement(target,source,content=true){
+  if(!target||!source)return;
+  for(const name of ['class','aria-selected','aria-pressed','aria-label','disabled']){const value=source.getAttribute(name);if(value===null){if(target.hasAttribute(name))target.removeAttribute(name);}else if(target.getAttribute(name)!==value)target.setAttribute(name,value);}
+  if(content&&target.innerHTML!==source.innerHTML)target.innerHTML=source.innerHTML;
+}
+function wcPatchRoster(source,mode){
+  const panel=$('panel'),content=$('wcTabContent'),incoming=source.querySelector('#wcTabContent'),scroll=content.scrollTop;
+  if(mode==='hero')wcPatchElement(panel.querySelector('.wc-showcase'),source.querySelector('.wc-showcase'));
+  panel.querySelectorAll('[data-wc-tab]').forEach(button=>{wcPatchElement(button,source.querySelector('[data-wc-tab="'+button.dataset.wcTab+'"]'));button.tabIndex=button.dataset.wcTab===wcUI.tab?0:-1;});
+  panel.querySelector('.wc-hero-stage').classList.toggle('wc-tree-stage',wcUI.tab==='tree');
+  if(mode==='hero'||mode==='tab'){content.innerHTML=incoming.innerHTML;content.scrollTop=wcViewScroll.get(wcUI.hero+':'+wcUI.tab)||0;}
+  else if(wcUI.tab==='tree'){
+    wcPatchElement(content.querySelector('.wc-points'),incoming.querySelector('.wc-points'));
+    content.querySelectorAll('[data-node]').forEach(button=>wcPatchElement(button,incoming.querySelector('[data-node="'+button.dataset.node+'"]')));
+    const connections=incoming.querySelectorAll('.wc-connector');content.querySelectorAll('.wc-connector').forEach((el,i)=>wcPatchElement(el,connections[i],false));
+    wcPatchElement(content.querySelector('.wc-node-detail'),incoming.querySelector('.wc-node-detail'));
+  }else if(wcUI.tab==='abilities'){
+    content.querySelectorAll('[data-ability]').forEach(button=>wcPatchElement(button,incoming.querySelector('[data-ability="'+button.dataset.ability+'"]'),false));
+    for(const selector of ['.wc-ability-detail','.wc-tip','.wc-boss-note'])wcPatchElement(content.querySelector(selector),incoming.querySelector(selector));
+  }else if(wcUI.tab==='loadout'){
+    content.querySelectorAll('[data-loadout-slot]').forEach(select=>{const next=incoming.querySelector('[data-loadout-slot="'+select.dataset.loadoutSlot+'"]');if(select.value!==next.value)select.value=next.value;const row=select.closest('.wc-loadout-row'),nextRow=next.closest('.wc-loadout-row');for(const selector of ['.wc-slot-icon','.wc-slot-meta'])wcPatchElement(row.querySelector(selector),nextRow.querySelector(selector));});
+  }
+  panel.querySelectorAll('[data-hero]').forEach(button=>wcPatchElement(button,source.querySelector('[data-hero="'+button.dataset.hero+'"]')));
+  wcPatchElement($('deployHero'),source.querySelector('#deployHero'));
+  wcPatchElement(panel.querySelector('.wc-mastery'),source.querySelector('.wc-mastery'));
+  if(mode!=='hero'&&mode!=='tab')content.scrollTop=scroll;
+}
+function wcMenuChange(action,fallback){let result;wcMenuChanging=true;try{result=action();}finally{wcMenuChanging=false;}wcRenderHero('state');wcNotice(result?.message||fallback);return result;}
+function wcRenderHero(mode='state') {
   const k=wcKit(), q=WC.getProgress(wcUI.hero), views={overview:wcOverview,abilities:wcAbilities,tree:wcTree,loadout:wcLoadout};
   const html=`<header class="wc-menu-header">${wcBack()}<div class="wc-section-title">ZENITH / <strong>HERO ROSTER</strong></div><span class="wc-roster-count">06 <i>OPERATIVES</i></span></header><nav class="wc-tabs" role="tablist" aria-label="Hero details">${[['overview','Overview'],['abilities','Abilities'],['tree','Skill Tree'],['loadout','Loadout']].map(([id,label])=>`<button data-wc-tab="${id}" role="tab" aria-selected="${wcUI.tab===id}" class="${wcUI.tab===id?'selected':''}">${label}${id==='tree'&&q.points?`<i>${q.points}</i>`:''}</button>`).join('')}</nav><div class="wc-hero-stage ${wcUI.tab==='tree'?'wc-tree-stage':''}"><aside class="wc-showcase"><img class="wc-showcase-art" src="${heroPortraits[k.name]}" alt="${wcEsc(k.name)} character portrait"><div class="wc-showcase-fade"></div><div class="wc-hero-code">WC / ${String(wcUI.hero+1).padStart(2,'0')}</div><div class="wc-hero-caption"><span>${wcEsc(k.role)}</span><h1>${wcEsc(k.name)}</h1>${wcMastery(wcUI.hero)}</div></aside><main class="wc-hero-content" id="wcTabContent" role="tabpanel">${views[wcUI.tab]()}</main></div><footer class="wc-roster-footer"><div class="wc-roster-strip" aria-label="Choose a hero to inspect">${WC.kits.map((h,i)=>`<button data-hero="${i}" class="wc-roster-hero ${i===wcUI.hero?'selected':''}" aria-pressed="${i===wcUI.hero}" aria-label="Inspect ${wcEsc(h.name)}${i===save.hero?', active hero':''}" style="--hero-color:${h.color}"><img src="${heroPortraits[h.name]}" alt=""><span>${wcEsc(h.name)}</span>${i===save.hero?'<i class="wc-active-dot" title="Active hero"></i>':''}</button>`).join('')}</div><div class="wc-roster-actions"><button id="tryHero" class="wc-train" title="Try this hero with fully charged abilities at the training deck">${wcIcon('target')}<span>TRAIN</span></button><button id="deployHero" class="wc-primary">${wcIcon('arrow')}<span>${wcUI.hero===save.hero?'RETURN TO FIELD':'DEPLOY HERO'}<small>${wcEsc(k.name)}</small></span></button></div></footer><div id="wcNotice" class="wc-notice ${wcUI.notice?'show':''}" role="status" aria-live="polite">${wcEsc(wcUI.notice)}</div>`;
-  wcModal(html,'roster'); $('panel').style.setProperty('--hero-accent',k.color); $('panel').dataset.tab=wcUI.tab;
-  clearTimeout(wcNoticeTimer);
-  if(wcUI.notice)wcNoticeTimer=setTimeout(()=>{wcUI.notice='';const notice=$('wcNotice');if(notice){notice.classList.remove('show');notice.textContent='';}},2200);
+  const existing=wcUI.screen==='roster'&&$('wcTabContent'),focus=existing?wcFocusKey():null;
+  if(existing){const source=document.createElement('template');source.innerHTML=html;wcPatchRoster(source.content,mode);}
+  else wcModal(html,'roster');
+  $('panel').style.setProperty('--hero-accent',k.color);$('panel').dataset.tab=wcUI.tab;
+  $('wcTabContent').setAttribute('aria-label',({overview:'Hero overview',abilities:'Hero abilities',tree:'Hero skill tree',loadout:'Ability loadout'})[wcUI.tab]);
+  document.querySelectorAll('[data-wc-tab]').forEach(b=>{b.tabIndex=b.dataset.wcTab===wcUI.tab?0:-1;b.setAttribute('aria-controls','wcTabContent');});
   wcBindBack();
-  document.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{wcUI.hero=+b.dataset.hero;wcUI.node=null;wcUI.ability=0;wcUI.notice='';wcRenderHero();});
-  document.querySelectorAll('[data-wc-tab]').forEach(b=>b.onclick=()=>{wcUI.tab=b.dataset.wcTab;wcUI.notice='';wcRenderHero();});
-  document.querySelectorAll('[data-ability]').forEach(b=>b.onclick=()=>{wcUI.ability=+b.dataset.ability;wcRenderHero();});
-  document.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{wcUI.node=b.dataset.node;wcUI.notice='';wcRenderHero();});
-  document.querySelectorAll('[data-loadout-slot]').forEach(s=>s.onchange=()=>{WC.equip(wcUI.hero,+s.dataset.loadoutSlot,s.value);wcUI.notice='Loadout saved.';wcRenderHero();});
-  if($('unlockNode')) $('unlockNode').onclick=()=>{const r=WC.unlock(wcUI.hero,wcUI.node);wcUI.notice=r?.message||(r?.ok?'Skill upgraded.':'Upgrade unavailable.');wcRenderHero();};
-  if($('respecTree')) $('respecTree').onclick=()=>{const r=WC.respec(wcUI.hero);wcUI.notice=r?.message||'Skill points returned.';wcRenderHero();};
-  const modelsReady=()=>{if(rigAssets)return true;wcUI.notice=rigError?'Character graphics failed. Reload the page.':'Loading character models…';wcRenderHero();return false;};
-  $('deployHero').onclick=()=>{if(!modelsReady())return;WC.switchHero(wcUI.hero);close();say(wcKit(wcUI.hero).name+' ready',1.4);};
-  $('tryHero').onclick=()=>{if(!modelsReady())return;WC.switchHero(wcUI.hero);close();WC.training();};
+  document.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{const next=+b.dataset.hero;if(next===wcUI.hero)return;wcRememberScroll();wcHeroSelection.set(wcUI.hero,{node:wcUI.node,ability:wcUI.ability});wcUI.hero=next;const remembered=wcHeroSelection.get(next);wcUI.node=remembered?.node||null;wcUI.ability=remembered?.ability||0;wcNotice('');wcRenderHero('hero');});
+  document.querySelectorAll('[data-wc-tab]').forEach(b=>b.onclick=()=>{if(wcUI.tab===b.dataset.wcTab)return;wcRememberScroll();wcUI.tab=b.dataset.wcTab;wcNotice('');wcRenderHero('tab');});
+  document.querySelectorAll('[data-ability]').forEach(b=>b.onclick=()=>{wcUI.ability=+b.dataset.ability;wcRenderHero('ability');});
+  document.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>{wcUI.node=b.dataset.node;wcNotice('');wcRenderHero('node');});
+  document.querySelectorAll('[data-loadout-slot]').forEach(s=>s.onchange=()=>wcMenuChange(()=>WC.equip(wcUI.hero,+s.dataset.loadoutSlot,s.value),'Loadout saved.'));
+  if($('unlockNode'))$('unlockNode').onclick=()=>wcMenuChange(()=>WC.unlock(wcUI.hero,wcUI.node),'Upgrade unavailable.');
+  if($('respecTree'))$('respecTree').onclick=()=>wcMenuChange(()=>WC.respec(wcUI.hero),'Skill points returned.');
+  const modelsReady=()=>{if(rigAssets)return true;wcNotice(rigError?'Character graphics failed. Reload the page.':'Loading character models…');return false;};
+  $('deployHero').onclick=()=>{if(!modelsReady())return;wcMenuChanging=true;try{WC.switchHero(wcUI.hero);wcRosterActive=save.hero;close();}finally{wcMenuChanging=false;}say(wcKit(wcUI.hero).name+' ready',1.4);};
+  $('tryHero').onclick=()=>{if(!modelsReady())return;wcMenuChanging=true;try{WC.switchHero(wcUI.hero);wcRosterActive=save.hero;close();WC.training();}finally{wcMenuChanging=false;}};
+  if(existing)wcRestoreFocus(focus);else{$('wcTabContent').scrollTop=wcViewScroll.get(wcUI.hero+':'+wcUI.tab)||0;wcNotice(wcUI.notice);}
 }
-heroMenu = function() { wcUI.hero=save.hero;wcUI.tab='overview';wcUI.node=null;wcUI.ability=0;wcUI.notice='';wcRenderHero(); };
+heroMenu = function() { if(wcRosterActive!==save.hero){wcUI.hero=save.hero;wcUI.node=null;wcUI.ability=0;wcRosterActive=save.hero;}wcUI.notice='';wcRenderHero(); };
 menu = function() {
   const k=WC.kits[save.hero];
-  wcModal(`<div class="wc-title-art"><img src="${heroPortraits[k.name]}" alt="${wcEsc(k.name)}"></div><div class="wc-title-shade"></div><header class="wc-title-header"><span>${wcIcon('diamond')} ZENITH INITIATIVE</span><small>HEROES / MASTERY / CAMPAIGN</small></header><section class="wc-title-copy"><div class="wc-eyebrow">ONE WORLD. A THOUSAND FRACTURES.</div><h1>WORLDS<br><span>COLLIDE</span></h1><p>Choose your hero. Master their power.<br>Fight for the worlds between.</p><div class="wc-title-buttons">${wcButton(save.completed.length?'CONTINUE ADVENTURE':'ENTER ZENITH STATION','play','arrow',true)}${checkpoint?wcButton('RESUME CHECKPOINT','continueCheckpoint','reset'):''}<button id="titleRoster" class="wc-secondary">${wcIcon('roster')}<span>EXPLORE HEROES</span></button></div><div id="offline" class="wc-save-note">Progress saves on this device.</div></section><footer class="wc-title-footer"><span>06 HEROES <i>/</i> 08 CHAPTERS</span><span>LANDSCAPE ACTION RPG <i>·</i> V0.21</span></footer>`,'title');
+  wcModal(`<div class="wc-title-art"><img src="${heroPortraits[k.name]}" alt="${wcEsc(k.name)}"></div><div class="wc-title-shade"></div><header class="wc-title-header"><span>${wcIcon('diamond')} ZENITH INITIATIVE</span><small>HEROES / MASTERY / CAMPAIGN</small></header><section class="wc-title-copy"><div class="wc-eyebrow">ONE WORLD. A THOUSAND FRACTURES.</div><h1>WORLDS<br><span>COLLIDE</span></h1><p>Choose your hero. Master their power.<br>Fight for the worlds between.</p><div class="wc-title-buttons">${wcButton(save.completed.length?'CONTINUE ADVENTURE':'ENTER ZENITH STATION','play','arrow',true)}${checkpoint?wcButton('RESUME CHECKPOINT','continueCheckpoint','reset'):''}<button id="titleRoster" class="wc-secondary">${wcIcon('roster')}<span>EXPLORE HEROES</span></button></div><div id="offline" class="wc-save-note">Progress saves on this device.</div></section><footer class="wc-title-footer"><span>06 HEROES <i>/</i> 08 CHAPTERS</span><span>LANDSCAPE ACTION RPG <i>·</i> V0.22</span></footer>`,'title');
   $('play').onclick=()=>{if(H>W)return;if(!rigAssets){$('offline').textContent=rigError?'Character graphics failed: '+rigError:'Loading character models…';return;}close();say('Welcome to Zenith. Open HEROES to build your kit, or MAP to choose a chapter.',5);};
   $('titleRoster').onclick=heroMenu;
   if($('continueCheckpoint'))$('continueCheckpoint').onclick=()=>{if(H>W)return;if(!rigAssets){$('offline').textContent='Loading character models…';return;}restoreCheckpoint();};
@@ -109,27 +161,30 @@ for(const [id,label,icon] of [['skill2','Ability slot 2','bolt'],['skill3','Abil
 const wcHudButtons=['special','skill2','skill3'];
 const wcBuffLine=document.createElement('div');wcBuffLine.id='wcBuff';wcBuffLine.setAttribute('role','status');$('status').append(wcBuffLine);
 function wcControl(id,icon,label,key) {
-  const b=$(id);b.classList.add('wc-action');
+  const b=$(id);
   const signature=icon+'|'+label+'|'+key;
-  if(b.dataset.signature!==signature||!b.querySelector('.wc-icon')){b.dataset.signature=signature;b.innerHTML=wcIcon(icon)+`<span class="wc-action-label">${wcEsc(label)}</span><kbd>${wcEsc(key)}</kbd><span class="wc-cooldown" aria-hidden="true"></span>`;}
+  if(b.dataset.signature!==signature){b.classList.add('wc-action');b.dataset.signature=signature;b.innerHTML=wcIcon(icon)+`<span class="wc-action-label">${wcEsc(label)}</span><kbd>${wcEsc(key)}</kbd><span class="wc-cooldown" aria-hidden="true"></span>`;b._wcCooldown=b.querySelector('.wc-cooldown');}
   return b;
 }
 wcControl('attack','sword','ATTACK','SPACE');wcControl('dash','arrow','DODGE','SHIFT');wcControl('guard','shield','BLOCK','F');wcControl('jump','leap','JUMP','J');wcControl('interact','hand','USE','E');
-$('skill2').onpointerdown=e=>{e.preventDefault();WC.cast(1);};$('skill3').onpointerdown=e=>{e.preventDefault();WC.cast(2);};$('ultimate').onpointerdown=e=>{e.preventDefault();WC.ultimate();};
-for(const [id,fn] of [['skill2',()=>WC.cast(1)],['skill3',()=>WC.cast(2)],['ultimate',()=>WC.ultimate()]])$(id).addEventListener('click',e=>{if(e.detail===0)fn();});
-addEventListener('keydown',e=>{if(paused||H>W||e.repeat)return;const key=e.key.toLowerCase();if(key==='1'){e.preventDefault();WC.cast(0);}if(key==='2'){e.preventDefault();WC.cast(1);}if(key==='3'){e.preventDefault();WC.cast(2);}if(key==='r'){e.preventDefault();WC.ultimate();}});
-let wcHudHero=-1,wcHudLoadout='',wcHudTick=-1;
+const wcHud={hud:$('hud'),hero:$('hero'),hp:$('hp').parentElement,energy:$('energy').parentElement,progress:$('progressnote'),attack:$('attack'),dash:$('dash'),guard:$('guard'),jump:$('jump'),interact:$('interact'),ultimate:$('ultimate'),skills:wcHudButtons.map($)};
+function wcUIText(el,value){const text=String(value??'');if(el&&el.textContent!==text)el.textContent=text;}
+function wcUIAttr(el,name,value){const text=String(value);if(el.getAttribute(name)!==text)el.setAttribute(name,text);}
+function wcUIClass(el,name,active){if(el.classList.contains(name)!==!!active)el.classList.toggle(name,!!active);}
+function wcUIStyle(el,name,value){if(el.style.getPropertyValue(name)!==value)el.style.setProperty(name,value);}
+let wcHudHero=-1,wcHudLoadout='',wcHudNext=0;
 WC.updateHUD=function(force=false){
-  if(!force&&wcHudTick===time&&wcHudHero===save.hero)return;wcHudTick=time;
+  const now=performance.now();if(!force&&now<wcHudNext&&wcHudHero===save.hero)return;wcHudNext=now+100;
   const i=save.hero,k=WC.kits[i],q=WC.getProgress(i),state=WC.getState(i),signature=q.loadout.join('|');
-  if(wcHudHero!==i||wcHudLoadout!==signature){wcHudHero=i;wcHudLoadout=signature;$('hud').style.setProperty('--hero-accent',k.color);wcControl('attack',k.basic.icon||'sword','ATTACK','SPACE');wcControl('dash',k.controls.dodge.icon,'DODGE','SHIFT');wcControl('guard',k.controls.block.icon,'BLOCK','F');$('attack').title=k.basic.name;$('dash').title=k.traversal.name;wcControl('ultimate',k.ultimate.icon||'charge','ULTIMATE','R');$('ultimate').title=k.ultimate.name;wcHudButtons.forEach((id,slot)=>{const a=wcSkill(i,q.loadout[slot]);const b=wcControl(id,a.icon,a.short||a.name,['Q / 1','2','3'][slot]);b.title=a.name+' · '+a.cost+' base energy · '+a.cooldown+'s base cooldown';b.setAttribute('aria-label',a.name);});}
-  wcHudButtons.forEach((id,slot)=>{const b=$(id),s=WC.skillStatus(slot,i),a=wcSkill(i,q.loadout[slot]),cool=Math.max(0,s.remaining||0);b.classList.toggle('wc-not-ready',!s.ready);b.classList.toggle('wc-low-energy',cool<=0&&!s.ready);b.style.setProperty('--cooldown-angle',Math.min(360,cool/(a.cooldown||1)*360)+'deg');const cd=b.querySelector('.wc-cooldown');if(cd)cd.textContent=cool>.05?String(Math.ceil(cool)):!s.ready?'ENERGY':'';b.setAttribute('aria-label',a.name+(cool>.05?', '+Math.ceil(cool)+' seconds remaining':!s.ready?', insufficient energy':', ready'));});
-  const charge=Math.max(0,Math.min(100,state.charge||0)),u=$('ultimate');u.style.setProperty('--ultimate-angle',charge*3.6+'deg');u.classList.toggle('wc-ultimate-ready',charge>=100);u.classList.toggle('wc-not-ready',charge<100);const ucd=u.querySelector('.wc-cooldown');if(ucd)ucd.textContent=charge<100?Math.floor(charge)+'%':'';u.setAttribute('aria-label',k.ultimate.name+', '+Math.floor(charge)+' percent charged');
-  wcControl('jump',k.controls.jump.icon,hero().name==='Daybreak'?(p.flight?'LAND':'FLY'):'JUMP','J');wcControl('interact','hand',p.carry?'THROW':'USE','E');
-  $('hero').setAttribute('aria-label',k.name+', mastery '+q.level);$('hp').parentElement.title=Math.ceil(p.hp)+' / '+hero().hp+' health';$('energy').parentElement.title=Math.floor(p.energy)+' / 100 energy';
-  $('progressnote').textContent=combo?combo+' HIT COMBO':'MASTERY '+q.level+' · '+save.fragments+' SHARDS';
-  if(wcBuffLine.textContent!==state.buff)wcBuffLine.textContent=state.buff;wcBuffLine.hidden=!state.buff;
+  const pending=WC.getPending?.(),queued=pending?.hero===i?pending:null;
+  if(wcHudHero!==i||wcHudLoadout!==signature){wcHudHero=i;wcHudLoadout=signature;wcUIStyle(wcHud.hud,'--hero-accent',k.color);wcControl('attack',k.basic.icon||'sword','ATTACK','SPACE');wcControl('dash',k.controls.dodge.icon,'DODGE','SHIFT');wcControl('guard',k.controls.block.icon,'BLOCK','F');wcUIAttr(wcHud.attack,'title',k.basic.name+' · hold to continue the attack chain');wcUIAttr(wcHud.dash,'title','Dodge · Shift');wcUIAttr(wcHud.guard,'title','Hold to block · F');wcUIAttr(wcHud.guard,'aria-label','Hold to block');wcControl('ultimate',k.ultimate.icon||'charge','ULTIMATE','R');wcUIAttr(wcHud.ultimate,'title',k.ultimate.name);wcHudButtons.forEach((id,slot)=>{const a=wcSkill(i,q.loadout[slot]);wcControl(id,a.icon,a.short||a.name,['Q / 1','2','3'][slot]);});}
+  wcHud.skills.forEach((b,slot)=>{const s=WC.skillStatus(slot,i),a=wcSkill(i,q.loadout[slot]),cool=Math.max(0,s.remaining||0),waiting=queued?.kind==='skill'&&queued.slot===slot;wcUIClass(b,'wc-not-ready',!s.ready);wcUIClass(b,'wc-low-energy',cool<=0&&!s.ready);wcUIClass(b,'wc-queued',waiting);wcUIStyle(b,'--cooldown-angle',(Math.min(360,cool/(s.cooldown||a.cooldown||1)*360)).toFixed(1)+'deg');wcUIText(b._wcCooldown,cool>.05?String(Math.ceil(cool)):!s.ready?'ENERGY':'');wcUIAttr(b,'title',a.name+' · '+s.cost+' energy · '+Number((s.cooldown||a.cooldown).toFixed(1))+'s cooldown');wcUIAttr(b,'aria-label',a.name+(waiting?', queued':cool>.05?', '+Math.ceil(cool)+' seconds remaining':!s.ready?', insufficient energy':', ready'));});
+  const charge=Math.max(0,Math.min(100,state.charge||0)),u=wcHud.ultimate;wcUIStyle(u,'--ultimate-angle',(charge*3.6).toFixed(1)+'deg');wcUIClass(u,'wc-ultimate-ready',charge>=100);wcUIClass(u,'wc-not-ready',charge<100);wcUIClass(u,'wc-queued',queued?.kind==='ultimate');wcUIClass(wcHud.attack,'wc-queued',queued?.kind==='attack');wcUIText(u._wcCooldown,charge<100?Math.floor(charge)+'%':'');wcUIAttr(u,'aria-label',k.ultimate.name+(queued?.kind==='ultimate'?', queued':', '+Math.floor(charge)+' percent charged'));
+  const jumpLabel=k.name==='Daybreak'?(p.flight?'LAND':'FLY'):'JUMP';wcControl('jump',k.controls.jump.icon,jumpLabel,'J');wcUIAttr(wcHud.jump,'aria-label',jumpLabel==='FLY'?'Start flying':jumpLabel==='LAND'?'Land':'Jump');wcUIAttr(wcHud.jump,'title',jumpLabel==='JUMP'?'Jump · J':jumpLabel==='FLY'?'Start flying · J':'Land · J');
+  const interaction=WC.contextInteraction?.()||{available:false,label:'Use'},useLabel=String(interaction.label||'Use');wcControl('interact','hand',useLabel.toUpperCase(),'E');if(wcHud.interact.hidden===!!interaction.available)wcHud.interact.hidden=!interaction.available;wcUIAttr(wcHud.interact,'aria-label',interaction.targetName?useLabel+' '+interaction.targetName:useLabel);wcUIAttr(wcHud.interact,'title',interaction.prompt||useLabel+' · E');
+  wcUIAttr(wcHud.hero,'aria-label',k.name+', mastery '+q.level);wcUIAttr(wcHud.hp,'title',Math.ceil(p.hp)+' / '+hero().hp+' health');wcUIAttr(wcHud.energy,'title',Math.floor(p.energy)+' / 100 energy');
+  wcUIText(wcHud.progress,combo?combo+' HIT COMBO':'MASTERY '+q.level+' · '+save.fragments+' SHARDS');wcUIText(wcBuffLine,state.buff);if(wcBuffLine.hidden!==!state.buff)wcBuffLine.hidden=!state.buff;
 };
 const wcUiDraw=draw;draw=function(){wcUiDraw();WC.updateHUD();};
-const wcOldChange=WC.onChange;WC.onChange=function(){if(typeof wcOldChange==='function')wcOldChange();wcHudTick=-1;if(wcUI.screen==='roster')wcRenderHero();};
-document.documentElement.dataset.rpgUI='v0.21';
+const wcOldChange=WC.onChange;WC.onChange=function(){if(typeof wcOldChange==='function')wcOldChange();WC.updateHUD(true);if(wcUI.screen==='roster'&&!wcMenuChanging)wcRenderHero('state');};
+document.documentElement.dataset.rpgUI='v0.22';
