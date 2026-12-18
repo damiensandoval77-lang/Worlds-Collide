@@ -78,8 +78,8 @@ labelAt=function(i,text,x,y,z,color){
  // Use a generous projected body envelope, including Faultline's larger scale.
  const size=save.hero===0?1.28:1,lift=p.jumpHeight||0;
  const head=project3(p.x,lift+74*size,p.y),feet=project3(p.x,lift,p.y);
- const left=project3(p.x-32*size,lift+35*size,p.y),right=project3(p.x+32*size,lift+35*size,p.y);
- if(screen&&head&&feet&&left&&right&&screen.x<right[0]+8&&screen.x+screen.w>left[0]-8&&screen.y<feet[1]+8&&screen.y+screen.h>head[1]-8)screen.y=head[1]-height-10;
+ const sides=[[32,0],[-32,0],[0,32],[0,-32]].map(([x,z])=>project3(p.x+x*size,lift+35*size,p.y+z*size)).filter(Boolean);
+ if(screen&&head&&feet&&sides.length&&screen.x<Math.max(...sides.map(v=>v[0]))+8&&screen.x+screen.w>Math.min(...sides.map(v=>v[0]))-8&&screen.y<Math.max(feet[1],head[1])+8&&screen.y+screen.h>Math.min(feet[1],head[1])-8)screen.y=Math.min(head[1],feet[1])-height-10;
  const overlaps=screen&&wcLabelBoxes.some(b=>screen.x<b.x+b.w+12&&screen.x+screen.w>b.x-12&&screen.y<b.y+b.h+8&&screen.y+screen.h>b.y-8);
  const clipped=!screen||screen.x<14||screen.x+screen.w>W-14||screen.y<Math.min(105,H*.25)||screen.y+screen.h>H-100;
  if(!projected||near>range||projected[2]>550||clipped||overlaps||wcLabelBoxes.length>=2){if(!node.hidden)node.hidden=true;return;}
@@ -100,7 +100,7 @@ function wcReleaseCapture(button,pointer){if(pointer!==null&&button.hasPointerCa
 function wcClearControls(){
  const oldJoy=joyId,oldAttack=attackPointer,oldGuard=guardPointer,oldJump=jumpPointer,oldInteract=interactPointer;
  joyId=attackPointer=guardPointer=jumpPointer=interactPointer=null;stickBounds=null;keys={};joy.x=joy.y=0;attacking=false;guarding=false;
- WC.guardChanged?.(false);WC.movement?.clearHeld();
+ WC.guardChanged?.(false);WC.movement?.clearHeld();WC.stationCamera?.clearInput();
  p.moveX=p.moveY=0;knob.style.transform='';guardBtn.classList.remove('active');
  wcReleaseCapture(stick,oldJoy);wcReleaseCapture(attackBtn,oldAttack);wcReleaseCapture(guardBtn,oldGuard);wcReleaseCapture($('jump'),oldJump);
  wcReleaseCapture($('interact'),oldInteract);

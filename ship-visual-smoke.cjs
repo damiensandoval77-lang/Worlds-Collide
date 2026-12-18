@@ -36,6 +36,8 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
     const center=async selector=>{const b=await page.locator(selector).boundingBox();assert(b,'Visible '+selector);return {x:b.x+b.width/2,y:b.y+b.height/2,w:b.width};};
     async function move(x,y){
      await run();
+     // Convert the desired world route to actual camera-relative hardware input.
+     ({x,y}=await page.evaluate(({x,y})=>{const a=WC.stationCamera.screenInput(x,y);return {x:Math.round(a.x),y:Math.round(a.y)};},{x,y}));
      if(mode==='keyboard'){
       const wanted=new Set([x>0?'d':x<0?'a':null,y>0?'s':y<0?'w':null].filter(Boolean));
       for(const key of ['w','a','s','d'])if(keys.has(key)&&!wanted.has(key)){await page.keyboard.up(key);keys.delete(key);}

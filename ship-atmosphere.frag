@@ -40,6 +40,8 @@ void main(){
     float diffuse=max(dot(n,key),0.),bounce=max(dot(n,normalize(vec3(.65,.28,-.66))),0.);
     c=vColor*(.39+.13*n.y+diffuse*.63)*vec3(1.07,1.035,.97);
     c+=vColor*vec3(.12,.18,.22)*bounce;
+    c+=vColor*.11*max(dot(n,view),0.);
+    c*=mix(.76,1.,smoothstep(0.,38.,vPos.y));
     c+=pow(max(dot(n,normalize(view+key)),0.),48.)*.13;
     c+=vColor*vec3(.10,.12,.14)*rim;
     // Fine material variation, without the noisy blue concrete grain of the prototype.

@@ -86,7 +86,8 @@ const WC = (() => {
   function charge(n){if(chargeSuppressed)return;const r=rt();r.charge=Math.min(100,r.charge+n*(1+.15*rank(5)));}
   function visible(radius,origin=p){return enemies.filter(e=>e.hp>0&&distance(origin,e)<=radius&&lineClear(origin,e)).sort((a,b)=>distance(origin,a)-distance(origin,b));}
   function movementIntent(){
-    const x=joy.x+(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),y=joy.y+(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0),length=Math.hypot(x,y);
+    let x=joy.x+(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),y=joy.y+(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);
+    if(WC.stationCamera){({x,y}=WC.stationCamera.mapInput(x,y));}const length=Math.hypot(x,y);
     return length>.001?{x:x/length,y:y/length,active:true}:{x:0,y:0,active:false};
   }
   function facingDirection(){const intent=movementIntent();if(intent.active)return intent;const length=Math.hypot(p.dx,p.dy)||1;return {x:p.dx/length,y:p.dy/length};}

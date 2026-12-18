@@ -26,6 +26,7 @@ WC.movement = (() => {
   const activeCourse=()=>state.course&&state.courseWorld===buildings&&stage<0;
   const rawInput=()=>{
     let x=joy.x+(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),y=joy.y+(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);
+    if(WC.stationCamera){({x,y}=WC.stationCamera.mapInput(x,y));}
     const length=Math.hypot(x,y);if(length>1){x/=length;y/=length;}return {x,y,length:Math.min(1,length)};
   };
   function clearHeld(){state.held=false;state.charge=0;state.jumpMode='none';state.bufferedJump=null;state.jumpBufferedUntil=0;state.flightHeld=false;}

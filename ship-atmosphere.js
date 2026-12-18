@@ -11,7 +11,10 @@ function wcDrawShipSky(){
 // No roof slice or circular wall aperture is needed to see the player.
 function wcMakeInteriorCamera(){
   const radius=8,clearance=.9,nominalBack=148;
-  let state=null,lastSnapshot={active:false};
+  let state=null,lastSnapshot={active:false},inputQuarter=null;
+  const axes=[[0,1],[1,0],[0,-1],[-1,0]];
+  function mapInput(x,y){if(!wcShipInterior()||Math.hypot(x,y)<.001){inputQuarter=null;return {x,y};}if(inputQuarter===null)inputQuarter=lastSnapshot.quarter??0;const [s,c]=axes[inputQuarter];return {x:c*x+s*y,y:-s*x+c*y};}
+  function screenInput(x,y){const [s,c]=axes[inputQuarter??lastSnapshot.quarter??0];return {x:c*x-s*y,y:s*x+c*y};}
   const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
   const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
   const point=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
@@ -52,11 +55,23 @@ function wcMakeInteriorCamera(){
     const floorY=Number.isFinite(geometry.floorY)?geometry.floorY:0,ceilingY=Number.isFinite(geometry.ceilingY)?geometry.ceilingY:320;
     const foot=Number.isFinite(p.jumpHeight)?p.jumpHeight:0,zoom=clamp(Number(options.zoom)||1,1,1.18),wob=clamp(Number(options.wob)||0,-2,2);
     const anchor=[p.x,clamp(foot+60,floorY+radius+1,ceilingY-radius-1),p.y];
-    const requestedEye=[cam.x+8+Math.sin(time*47)*wob,clamp(foot+84,floorY+radius+1,ceilingY-radius-1),cam.y+nominalBack*zoom];
-    const collision=sweep(geometry,anchor,requestedEye),elapsed=state?time-state.time:0,moved=state?Math.hypot(p.x-state.playerX,p.y-state.playerZ):Infinity;
+    const elapsed=state?time-state.time:0,moved=state?Math.hypot(p.x-state.playerX,p.y-state.playerZ):Infinity;
     const reset=!state||state.revision!==geometry.revision||elapsed<0||moved>70||(elapsed<=0&&moved>.5);
+    const previous=reset?0:state.quarter,room=WC.spaceship.roomAt(),lateral=room.kind==='corridor'&&room.w>room.d;
+    const longitudinal=room.kind==='corridor'&&!lateral;
+    const choices=axes.map(([s,c],quarter)=>{
+      const requestedEye=[cam.x+s*nominalBack*zoom+c*(8+Math.sin(time*47)*wob),clamp(foot+84,floorY+radius+1,ceilingY-radius-1),cam.y+c*nominalBack*zoom-s*(8+Math.sin(time*47)*wob)];
+      const collision=sweep(geometry,anchor,requestedEye);
+      const ahead=sweep(geometry,anchor,[p.x-s*180,anchor[1],p.y-c*180]).distance;
+      const axisBonus=(lateral&&quarter%2===1)||(longitudinal&&quarter%2===0)?40:0;
+      const score=collision.distance+ahead*.55+axisBonus+(quarter===0?12:0)+(quarter===previous?24:0);
+      return {quarter,s,c,requestedEye,collision,ahead,score};
+    });
+    let selected=choices[previous],best=choices.reduce((a,b)=>b.score>a.score?b:a);
+    if(best.quarter!==previous&&(selected.collision.distance<115||selected.ahead<90||lateral&&previous%2===0||longitudinal&&previous%2===1)&&best.score>selected.score+8)selected=best;
+    const {quarter,s,c,requestedEye,collision}=selected,turned=!reset&&quarter!==state.quarter;
     let boom=collision.distance,recoveryFrom=collision.blockedBy;
-    if(!reset){
+    if(!reset&&!turned){
       if(collision.distance>state.boom){const amount=1-Math.exp(-clamp(elapsed,0,.1)*9);boom=state.boom+(collision.distance-state.boom)*amount;}
       recoveryFrom=collision.blockedBy||state.recoveryFrom;
     }
@@ -65,25 +80,26 @@ function wcMakeInteriorCamera(){
     // hero's head. Otherwise a normal lounge wall crops the feet before the
     // close-wall fade starts. Ease toward eye level only at first-person range.
     const bodyAim=40+14*clamp((boom-80)/40,0,1),aimWeight=clamp((boom-12)/44,0,1);
-    const target=[p.x+(cam.x-p.x)*ratio,anchor[1]+(clamp(foot+bodyAim,floorY+radius+1,ceilingY-radius-1)-anchor[1])*aimWeight,p.y+(cam.y-p.y)*ratio-Math.max(2,48*ratio*ratio)];
+    const lookAhead=Math.max(2,48*ratio*ratio);
+    const target=[p.x+(cam.x-p.x)*ratio-s*lookAhead,anchor[1]+(clamp(foot+bodyAim,floorY+radius+1,ceilingY-radius-1)-anchor[1])*aimWeight,p.y+(cam.y-p.y)*ratio-c*lookAhead];
     const recovering=!!recoveryFrom&&boom<collision.distance-.5;
     if(!recovering&&!collision.blockedBy)recoveryFrom=null;
     const heroOpacity=clamp((boom-26)/30,0,1),fov=68+14*(1-clamp((boom-56)/70,0,1));
     const insideHull=geometry.contains(eye[0],eye[2],radius),solidClear=geometry.solids.every(s=>!validSolid(s)||!insideSolid(eye,s));
     const segment=sweep(geometry,anchor,eye),segmentClear=segment.blockedBy===null;
-    state={revision:geometry.revision,time,playerX:p.x,playerZ:p.y,boom,recoveryFrom};
-    lastSnapshot={active:true,revision:geometry.revision,eye,target,anchor,requestedEye,boomDistance:boom,safeDistance:collision.distance,blockedBy:collision.blockedBy,
+    state={revision:geometry.revision,time,playerX:p.x,playerZ:p.y,boom,recoveryFrom,quarter};
+    lastSnapshot={active:true,revision:geometry.revision,quarter,eye,target,anchor,requestedEye,boomDistance:boom,safeDistance:collision.distance,blockedBy:collision.blockedBy,
       recovering,recoveryFrom,heroOpacity,opacityReason:heroOpacity<1?(collision.blockedBy?'wall-proximity':recovering?'wall-release':'unforced-proximity'):null,
       insideHull,solidClear,segmentClear,floorY,ceilingY,radius,fov,near:1.2,far:6000};
     return {eye,target,fov,near:1.2,far:6000};
   }
   function snapshot(){if(!wcShipInterior())return {active:false};return {...lastSnapshot,eye:lastSnapshot.eye?.slice(),target:lastSnapshot.target?.slice(),anchor:lastSnapshot.anchor?.slice(),requestedEye:lastSnapshot.requestedEye?.slice()};}
-  function reset(){if(state||lastSnapshot.active){state=null;lastSnapshot={active:false};}}
-  return {solve,snapshot,reset,opacity:()=>lastSnapshot.active?lastSnapshot.heroOpacity:1};
+  function reset(){inputQuarter=null;if(state||lastSnapshot.active){state=null;lastSnapshot={active:false};}}
+  return {solve,snapshot,reset,mapInput,screenInput,clearInput:()=>{inputQuarter=null;},opacity:()=>lastSnapshot.active?lastSnapshot.heroOpacity:1};
 }
 const wcInteriorCamera=wcMakeInteriorCamera();
 function wcStationCamera(options){return wcInteriorCamera.solve(options);}
-WC.stationCamera=Object.freeze({snapshot:()=>wcInteriorCamera.snapshot()});
+WC.stationCamera=Object.freeze({snapshot:()=>wcInteriorCamera.snapshot(),mapInput:wcInteriorCamera.mapInput,screenInput:wcInteriorCamera.screenInput,clearInput:wcInteriorCamera.clearInput});
 const wcArtDirection=(()=>{
   const ship=G.getUniformLocation(pr,'uShipArt'),heroLight=G.getUniformLocation(pr,'uHeroArt'),vista=G.getUniformLocation(pr,'uShipVista'),opacity=G.getUniformLocation(pr,'uHeroOpacity');
   if(ship===null||heroLight===null||vista===null||opacity===null)throw Error('Art-direction shader integration is incomplete');
