@@ -42,6 +42,8 @@ jobs:
             *gameplay-*.png
             *rpg-*.png
             *controls-feel-*.png
+            *identity-*.png
+            *identity-report.json
             *camera-*.png
             *camera-report.json
             *performance-report.json
@@ -90,7 +92,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Play deployed game and verify all six heroes and RPG systems
         env:
-          GAME_URL: ${{ steps.deployment.outputs.page_url }}?v=22
+          GAME_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           node rpg-smoke.cjs
           node gameplay-smoke.cjs
@@ -102,6 +104,8 @@ jobs:
             *gameplay-*.png
             *rpg-*.png
             *controls-feel-*.png
+            *identity-*.png
+            *identity-report.json
             *camera-*.png
             *camera-report.json
             *performance-report.json

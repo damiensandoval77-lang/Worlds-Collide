@@ -1,4 +1,4 @@
-/* Same meshes, materials and save data; reuse stationary geometry and pose storage. */
+/* Reuse stationary geometry and pose storage; retain the shared skeletal animation contract. */
 const wcPerformance = (() => {
   'use strict';
   const verify = new URLSearchParams(location.search).has('verify');
@@ -152,10 +152,14 @@ const wcPerformance = (() => {
     const a=Math.floor(u),b=Math.min(clip.frames-1,a+1),t=u-a;
     const action=p.rigAction===clipName&&time<p.rigUntil,key=action?clipName+':'+p.rigStarted:clipName;
     if(!state.valid)state.started=-Infinity;
-    if(state.valid&&key!==state.key){state.from.set(state.q);state.fromRoot.set(state.root);state.started=time;state.duration=action?.08:.1;count('poseTransitions');}
+    if(state.valid&&key!==state.key){state.from.set(state.q);state.fromRoot.set(state.root);state.started=time;state.duration=action?[.105,.075,.105,.045,.055,.085][save.hero]:[.12,.10,.10,.055,.065,.09][save.hero];count('poseTransitions');}
     const blending=state.valid&&time-state.started<state.duration&&state.key!=='';
     const blend=blending?Math.max(0,Math.min(1,(time-state.started)/state.duration)):1;
     const eased=blend*blend*(3-2*blend),local=state.local,global=state.global,skin=state.skin;
+    // The shield moves with the left arm, so guarding and rushing read in the actual silhouette.
+    const braceTarget=save.hero===5&&((typeof guarding!=='undefined'&&guarding)||p.dash>0)?1:0;
+    const poseDt=Math.max(0,Math.min(.1,time-state.time));
+    state.brace=(state.brace||0)+(braceTarget-(state.brace||0))*(1-Math.exp(-poseDt*25));
     for(let k=0;k<3;k++){const target=clip.tr[a*3+k]*(1-t)+clip.tr[b*3+k]*t;state.root[k]=blending?state.fromRoot[k]*(1-eased)+target*eased:target;}
     for(let j=0;j<RIG_N;j++){
       const q0=(a*RIG_N+j)*4,q1=(b*RIG_N+j)*4,q=j*4;
@@ -164,6 +168,10 @@ const wcPerformance = (() => {
       let inv=1/(Math.hypot(x,y,z,w)||1);x*=inv;y*=inv;z*=inv;w*=inv;
       if(blending){const s=state.from[q]*x+state.from[q+1]*y+state.from[q+2]*z+state.from[q+3]*w<0?-1:1;x=state.from[q]*(1-eased)+x*eased*s;y=state.from[q+1]*(1-eased)+y*eased*s;z=state.from[q+2]*(1-eased)+z*eased*s;w=state.from[q+3]*(1-eased)+w*eased*s;inv=1/(Math.hypot(x,y,z,w)||1);x*=inv;y*=inv;z*=inv;w*=inv;}
       state.q[q]=x;state.q[q+1]=y;state.q[q+2]=z;state.q[q+3]=w;
+      if(state.brace>.001){
+        const angle=(j===4?-.82:j===5?-.12:j===1?.10:j===3?-.10:0)*state.brace;
+        if(angle){const sa=Math.sin(angle/2),ca=Math.cos(angle/2),ox=x,oy=y,oz=z,ow=w;x=ca*ox+sa*ow;y=ca*oy-sa*oz;z=ca*oz+sa*oy;w=ca*ow-sa*ox;}
+      }
       const xx=x+x,yy=y+y,zz=z+z;
       local[0]=1-y*yy-z*zz;local[1]=x*yy+w*zz;local[2]=x*zz-w*yy;local[3]=0;
       local[4]=x*yy-w*zz;local[5]=1-x*xx-z*zz;local[6]=y*zz+w*xx;local[7]=0;
@@ -188,7 +196,8 @@ const wcPerformance = (() => {
     const model=rigAssets.models[save.hero],animation=rigAnimation(),bones=rigPose(model,rigAssets.parents,animation[0],animation[1]),state=poseState(model);
     const aiming=(p.wcAimUntil||0)>time&&Number.isFinite(p.wcAimX)&&Number.isFinite(p.wcAimY);
     const target=aiming?Math.atan2(p.wcAimX,p.wcAimY):Math.atan2(p.dx,p.dy),dt=Math.max(0,Math.min(.1,time-motion.yawTime));
-    if(aiming)motion.yaw=target;else motion.yaw+=Math.atan2(Math.sin(target-motion.yaw),Math.cos(target-motion.yaw))*(1-Math.exp(-dt*18));
+    const visualTurn=typeof WC!=='undefined'&&WC.movement?.profile?WC.movement.profile().visualTurn:[14,18,18,42,34,20][save.hero];
+    if(aiming)motion.yaw=target;else motion.yaw+=Math.atan2(Math.sin(target-motion.yaw),Math.cos(target-motion.yaw))*(1-Math.exp(-dt*(visualTurn||18)));
     motion.yawTime=time;
     const cs=Math.cos(motion.yaw),sn=Math.sin(motion.yaw),size=hero().name==='Faultline'?1.28:1,lift=p.jumpHeight||0,world=state.world,normals=state.normals;
     for(let j=0;j<RIG_N;j++){

@@ -35,6 +35,14 @@ module.exports=async function verifyCamera({page,prefix='local',report,pass}){
       const file=prefix+'-camera-hubSouth-'+(hero===0?'jump':'flight')+'.png';await page.screenshot({path:file});report.screens.push(file);
       checks.push({kind:hero===0?'jump':'flight',lift,onPixels:result.pixels.pixels,focus:result.visibility.focus});
     }
+    for(let hero=0;hero<6;hero++){
+      await page.evaluate(hero=>__wcRPG.cameraScene('briefing',{hero,dy:1}),hero);
+      const result=await page.evaluate(()=>{__wcVisibility.enable(false);return __wcVerifyPixels();});
+      assert.equal(result.glError,0);assert(result.pixels>1500,'The low briefing core does not hide '+result.hero+' even without a cutaway');
+      checks.push({kind:'briefing',hero:result.hero,pixels:result.pixels});
+      const file=prefix+'-camera-briefing-'+hero+'.png';await page.screenshot({path:file});report.screens.push(file);
+    }
+    pass('The briefing hologram leaves all six heroes visible in normal camera framing');
     report.camera=checks;fs.writeFileSync(prefix+'-camera-report.json',JSON.stringify(checks,null,2));
     pass('Full-scene hero visibility at the real hub boundary and behind a mission building',checks);
   }finally{await page.evaluate(()=>{__wcVisibility.enable(true);__wcRPG.setup(0);__wcRPG.resume();});}

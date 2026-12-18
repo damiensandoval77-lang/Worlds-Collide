@@ -76,10 +76,10 @@ module.exports = async function verifyCombatFeel({page, pass = name => console.l
       __wcRPG.configure({input:[stickX,0], enemyPositions:[{x:-80,y:60},{x:-130,y:60},{x:-170,y:60},{x:-210,y:60}]});
       const dodge = __wcRPG.action('dash').snapshot;
       const queued = __wcRPG.action('skill', 0).snapshot;
-      const after = __wcRPG.advance(.12);
+      const after = __wcRPG.advance(.42);
       return {dodge, queued, after};
     }, {hero, stickX});
-    assert(result.dodge.player.x > 100, 'Rightward input must not grapple toward enemies on the left');
+    assert(result.after.player.x > 20, 'Rightward input must travel away from enemies on the left');
     assert(result.dodge.player.dx > 0);
     assert.equal(result.queued.pending?.kind, 'skill');
     assert(result.after.statuses[0].remaining > 0, 'Skill requested during a dodge executes afterward');
@@ -150,6 +150,8 @@ module.exports = async function verifyCombatFeel({page, pass = name => console.l
   const training = await page.evaluate(() => {__wcRPG.training(); return __wcRPG.advance(0);});
   assert(Math.hypot(training.player.x + 420, training.player.y) > 50, 'Practice spawn is clear of the station console');
   assert.equal(training.enemies.length, 3);
-  assert(training.enemies.every(e => e.training && e.x === -530));
-  pass('Practice starts beside the console with three aligned training drones');
+  assert(training.enemies.every(e => e.training));
+  assert(training.course.active&&training.course.drones===3,'Existing Train opens the shared movement course');
+  assert(Math.hypot(training.player.x-training.course.spawn.x,training.player.y-training.course.spawn.y)<1,'Every hero starts at the same course marker');
+  pass('Practice starts on the shared traversal course with three training drones');
 };

@@ -83,3 +83,13 @@ button,select{outline-offset:4px}button:focus-visible,select:focus-visible,summa
   #actions #jump>.wc-skill-art{width:31px;height:31px;margin:-4px 0}
 }
 @media(max-height:500px){#actions #jump{left:calc(max(14px,env(safe-area-inset-left)) + 104px);bottom:max(12px,env(safe-area-inset-bottom))}}
+
+/* Field presentation: restrained surfaces, clear silhouette, sparse nearby labels. */
+.wc-world-label{position:absolute;left:0;top:0;font:650 10px system-ui;letter-spacing:.55px;padding:5px 9px;background:#101b26dd;border:1px solid #a8d2de32;border-radius:4px;max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000;pointer-events:none}
+#status{background:linear-gradient(110deg,#07111de8,#07111d8a);border:1px solid #9bc0d529;box-shadow:0 4px 18px #030a1635;border-left:2px solid var(--hero-accent);border-radius:5px}
+#topright button{border-color:#b9d5e42b;background:#0c1926b8;backdrop-filter:blur(5px)}
+#actions .wc-action{background:radial-gradient(ellipse at 35% 20%,#2b4352cc,#0b1826c9 70%);box-shadow:0 3px 10px #040b1b55,inset 0 0 0 1px #d1e3ed0c;border-color:#c1dce65c}
+#actions #attack{border-color:var(--hero-accent);background:radial-gradient(ellipse at 35% 20%,#34515ddd,#0b1826e8 70%)}
+#actions .wc-action.wc-charging::before{content:'';position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(var(--hero-accent) var(--traversal-charge,0deg),#ffffff18 0);mask:radial-gradient(transparent 64%,#000 66%);-webkit-mask:radial-gradient(transparent 64%,#000 66%);pointer-events:none}
+#stick{border-color:#a4d4df30;background:#0d1b2733;box-shadow:none}#knob{background:#8ac2d54a;border-color:#c5e9ef7a;box-shadow:inset 0 0 16px #c7f3ff15}
+@media(max-height:500px){.wc-world-label{font-size:9px;padding:4px 7px}#status{width:188px}#objective{font-size:8px;line-height:1.35}#progressnote{font-size:7px}#zone{opacity:.78}#radar{opacity:.8}#actions .wc-action-label{font-size:8px}#message{font-size:9px}#message span{background:#101d2bed;border-color:#8db8cc30}}

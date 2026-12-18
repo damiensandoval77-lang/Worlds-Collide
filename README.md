@@ -4,6 +4,25 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.23 — six immediate hero identities
+
+The same controls now produce distinct acceleration, stopping, turning, jump arcs, bursts and attack rhythms before any upgrades are opened.
+
+| Hero | Movement and signature behavior |
+| --- | --- |
+| Faultline | Slowest acceleration and reversal. Hold Leap to plant and charge; release into the largest ground leap and heavy landing. Use lifts and throws heavy cargo. |
+| Daybreak | Tap Fly for a hop; hold to lift into sustained, energy-consuming flight. Press again to dive and land. Flight handles more slowly near walls. Sunstrike dives into its existing impact. |
+| Stormwright | Moderate running speed and the longest direction-locked burst. Staff attacks have deliberate windup; lightning chains reward grouped opponents. |
+| Nightglass | Fastest flat sprint, quickest reversals and shortest attack cadence. A short directional dodge and one-use Smoke Veil opener reward precise entries. |
+| Silkshift | Strong air steering, quick zips to visible marked ledges and an airborne wall kick. Filament Bind pulls light enemies into combo range; brutes and bosses resist the pull. |
+| Aegis | Short shield rush, low hop and fast movement relative to his run while guarding. A block timed within 0.18 seconds of contact readies one instant counter on Attack. |
+
+The existing Train action opens one course with a sprint lane, reversal marker, low ledge, wide gap, marked upper ledges, identical three-enemy encounter and heavy cargo. A flat side path lets every hero bypass traversal shortcuts. Return to Zenith restores the station. The campaign and mastery save formats, skill IDs, upgrade IDs and loadout slots remain compatible.
+
+Six redesigned meshes use segmented armor, bevelled shoulder plates, distinct gear, narrower joints, flat boots and controlled accent colors. Aegis visibly raises his shield while guarding. The briefing orb is now a small, low hologram; nearby destination labels avoid overlap and the field HUD uses quieter surfaces. All 96 existing generated skill icons remain in use.
+
+Real keyboard and landscape touch inputs drive the same course in the browser acceptance suite. The report records movement, reversal, burst, jump, vertical-route and encounter results for all six heroes. Ground reachability checks cover the objective, relay and boss approach in all eight chapters for every hero. These checks supplement existing save, art, cooldown, menu and renderer coverage.
+
 ## Version 0.22 — movement and combat feel
 
 Fast attack taps, skills and ultimates can queue one follow-up during a short recovery. A queued skill takes priority over a held basic attack; costs and cooldowns start when the action executes. Dodge follows explicit movement input. Short attack-facing latches keep the character oriented through the swing, while faster movement response, a smaller camera lead and capped shake make direction changes easier to read. Barrier absorbs retain shield feedback without showing health damage.
@@ -34,9 +53,9 @@ Each hero has six upgrade nodes across three connected branches, with two ranks 
 | Basic combo | Hold Attack | Hold Space |
 | Active abilities | Three hero-specific icons | Q or 1, then 2 and 3 |
 | Ultimate | Ultimate ring | R |
-| Dodge / signature movement | Dodge | Shift |
-| Jump / Daybreak flight | Jump / Fly / Land | J |
-| Block | Hold Block | Hold F |
+| Dodge / signature movement | Dodge / Burst / Rush / Surge | Shift |
+| Jump / traversal | Tap or hold Leap / Fly / Jump / Zip | Tap or hold J |
+| Block / Aegis shield advance | Hold Block / Shield | Hold F |
 | Interact / Faultline vehicle carry | Use / Grab / Throw | E |
 | Pause | Pause icon | Escape |
 
