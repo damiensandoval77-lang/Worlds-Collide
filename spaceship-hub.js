@@ -287,7 +287,7 @@ WC.spaceship=(()=>{
    panel(q,105,span*.68,6,finish.rail,0,true);panel(q,151,Math.min(35,span*.45),55,finish.inset,0,true);
    // Keep decorative geometry within existing cladding thickness; no new collision.
    if(currentId==='engineering'&&span>48){for(let k=0;k<3;k++)panel(q,42+k*9,span*.45,2,finish.base,0,true);}
-   if(currentId==='operations'&&n%2===0){panel(q,196,span*.52,3,'#80c4cf',.27,true);}
+   if(currentId==='operations'&&n%2===0){panel(q,211,span*.52,3,'#80c4cf',.27,true);}
    if(currentId==='command'&&n%2===0){panel(q,64,span*.55,2,'#b1a68c',0,true);}
    panel(q,224,span*.75,4,'#e0d3b2',.2,true);panel(q,260,span-5,20,'#344c57');
    panel(q,284,span-4,16,finish.ceiling);
