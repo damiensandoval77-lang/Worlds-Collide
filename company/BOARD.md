@@ -1,10 +1,10 @@
 # Worlds Collide company board
 
-All six departments have separate branches, builders and independent editors. Each department has implemented its first bounded increment for v0.30. All six independent component reviews and the exact combined candidate have passed. Publication and public-game verification are running; v0.30 is not yet confirmed live.
+All six departments have separate branches, builders and independent editors. Each department has implemented its first bounded increment for v0.30. All six independent component reviews and the exact combined candidate have passed. Version 0.30 is now served and matches the accepted build; final public-game acceptance is running.
 
 ## Current all-department pass
 
-The [v0.30 improvement program](programs/department-improvement-v030.md) records exact source, test evidence, concrete corrections and the remaining release gates. [Candidate #72](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50455975246) passed all seven required jobs at game commit `609ed3179e3e8b80106facde16a5577a9b3e134b`. That exact commit was promoted without force to Integration and main. [Publication #73](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435) is running the main, deployment and public-game gates. No v0.30 ticket is live yet.
+The [v0.30 improvement program](programs/department-improvement-v030.md) records exact source, test evidence, concrete corrections and the remaining release gates. [Candidate #72](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50455975246) passed all seven required jobs at game commit `609ed3179e3e8b80106facde16a5577a9b3e134b`. That exact commit was promoted without force to Integration and main. [Publication #73](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435) has passed its main and six department candidate gates, published the build, and passed exact public-byte verification. The normal player page displays V0.30 and enters the rendered hub. Full public-game and live department acceptance remain in progress; no v0.30 ticket is live yet.
 
 ## Next increments being prepared
 
@@ -12,12 +12,12 @@ The next handoffs keep each department advancing while the accepted release rema
 
 | Department | Next bounded assignment | Preparation |
 | --- | --- | --- |
-| Combat | Stormwright's three existing basic-attack poses | [Exact mechanics and independent World Art scope review](requests/combat/COM-002-stormwright-first.md); builder must propose concrete pose bounds before runtime work |
+| Combat | Stormwright's three existing basic-attack poses | [Concrete pose envelope](requests/combat/COM-002-stormwright-pose-proposal.md) accepted for prototype preparation by independent [World Art](requests/combat/COM-002-stormwright-art-review.md) and [Combat](requests/combat/COM-002-stormwright-combat-review.md) editors; runtime hooks and visible play-distance improvement remain to prove |
 | Enemies | Readable ranged-enemy spacing in Meridian | [Numeric pilot contract](requests/enemies/AI-002-spacing-contract.md) approved by Integration and Missions; actual pursuit and timing evidence remain required |
 | World Art | Faultline material study with his accepted pose frozen | [Capture and whitelist handoff](requests/world_art/ART-002-faultline-first.md); no new material choice or five-hero completion is claimed |
-| Spaceship | Two existing crew responses to Chapter 1 completion | [Response contract](requests/spaceship/SHIP-002-campaign-responses.md) with independent canon/progression and ship-design review; native gesture visibility remains to prove |
-| Missions | One active Nocturne signal-disarm encounter | Separate mission builder is preparing the exact beat table, threat budget, interruption and checkpoint contract |
-| Progression | Measure existing mastery pacing | [Measurement plan](requests/progression/PROG-002-measurement-plan.md) and independently accepted encounter definitions; source-derived expectations are separate from observations |
+| Spaceship | Two existing crew responses to Chapter 1 completion | [Response contract](requests/spaceship/SHIP-002-campaign-responses.md) with independent canon/progression and ship-design review; [World Art requires an unchanged-baseline approach and camera study](requests/spaceship/SHIP-002-world-art-review.md) before response construction |
+| Missions | One active Nocturne signal-disarm encounter | [Corrected beat table](requests/missions/MIS-002-nocturne-beats.md) accepted in bounded design reviews by [Enemies/Combat](requests/missions/MIS-002-enemies-review.md), [Missions/Progression](requests/missions/MIS-002-missions-progression-review.md) and [World Art/UI](requests/missions/MIS-002-world-art-review.md); exact shared hooks and real play evidence remain required |
+| Progression | Measure existing mastery pacing | [Measurement plan](requests/progression/PROG-002-measurement-plan.md), exact [starting-profile manifest](requests/progression/PROG-002-profile-manifest.md) and [independent profile approval](requests/progression/PROG-002-profile-review.md); source-derived expectations remain separate from observations |
 
 ## Previous expanded ship release
 
