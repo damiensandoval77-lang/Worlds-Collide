@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'../..');
+const source=fs.readFileSync(path.join(root,'features/world_art/ship-districts.js'),'utf8');
+const baseline=fs.readFileSync(path.join(root,'spaceship-hub.js'),'utf8'),original=fs.readFileSync(path.join(root,'build-parts/part-013.txt'),'utf8');
+function extract(text,name){const start=text.indexOf('function '+name+'(');assert(start>=0,name);let i=text.indexOf('{',start),level=1;for(i++;level&&i<text.length;i++){if(text[i]==='{')level++;else if(text[i]==='}')level--;}assert.equal(level,0);return text.slice(start,i);}
+const rooms=[['conservatory','command',-760,560,600,480],['stellar-lounge','command',790,330,560,480],['research-lab','operations',800,420,640,420],['crew-ready-room','operations',-680,-450,520,380],['cargo-foundry','engineering',-760,600,620,500],['sensor-workshop','engineering',800,520,640,440]].map(([id,deck,cx,cy,w,d])=>({id,deck,cx,cy,w,d}));
+const points=[],context={WC:{},Math,Number,Object,Map,Array,Error,TAU:Math.PI*2,time:0,vertex:(p,n,c,g)=>points.push({p:[...p],c:JSON.stringify(c),g}),rgb:c=>c,tint:c=>c,norm:a=>{const n=Math.hypot(...a)||1;return a.map(v=>v/n);},sub:(a,b)=>a.map((v,i)=>v-b[i]),add:(a,b)=>a.map((v,i)=>v+b[i]),mul:(a,k)=>a.map(v=>v*k),cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],clipped:p=>p};
+context.tri=(a,b,c,col,g)=>[a,b,c].forEach(p=>context.vertex(p,[],col,g));context.quad=(a,b,c,d,col,g)=>[a,b,c,a,c,d].forEach(p=>context.vertex(p,[],col,g));
+vm.createContext(context);
+vm.runInContext(['box','ellipsoid','limb','disc','hoop'].map(n=>extract(original,n)).join('\n')+'\n'+['outline','surface','border','bevelBox','strip','screen','crew'].map(n=>extract(baseline,n)).join('\n')+'\n'+source,context);
+const art=context.WC.shipDistrictArt,meta=art.configure(rooms),helpers=Object.fromEntries(['box','ellipsoid','limb','disc','hoop','outline','surface','border','bevelBox','strip','screen','crew','tint'].map(n=>[n,context[n]]));
+assert.equal(meta.rooms.length,6);assert.equal(new Set(meta.rooms.map(r=>r.floor)).size,6);assert.equal(art.controls().length,6);assert.equal(new Set(art.controls().map(c=>c.colliderId)).size,6);
+const collides=(x,y,s,r=17)=>Math.hypot(Math.max(s.x-x,0,x-(s.x+s.w)),Math.max(s.y-y,0,y-(s.y+s.d)))<r;
+for(const room of rooms)assert(!art.solids(room.deck).some(s=>collides(room.cx,room.cy,s)),room.id+' centre stays clear');
+for(const a of art.controls()){
+ const ss=art.solids(a.deck);assert(ss.some(s=>s.id===a.colliderId),'authoritative collider '+a.id);
+ assert(Math.hypot(a.approach.x-a.x,a.approach.y-a.y)<=a.radius,'control within Use reach');
+ assert(!ss.some(s=>collides(a.approach.x,a.approach.y,s)),a.id+' clear approach');
+}
+// Flat floor trim deliberately remains nonblocking below four world units.
+// Every substantial rendered vertex above it must lie inside a shared solid.
+const budgets={},shots={};
+for(const active of [false,true])for(const time of [0,2,7])for(const deck of ['command','operations','engineering']){
+ points.length=0;const activities={greenhouse:{progress:active?3:0,completed:active,activeControl:active?'nutrients':null},cargo:{completed:active,phase:active?'complete':'idle',cursor:active?.5:0},stellar:{variant:active?2:0}};
+ art.draw(deck,helpers,{time,activities});const ss=art.solids(deck),bad=points.filter(({p})=>p.some(v=>!Number.isFinite(v))||p[1]>4&&!ss.some(s=>p[0]>=s.x-.001&&p[0]<=s.x+s.w+.001&&p[2]>=s.y-.001&&p[2]<=s.y+s.d+.001&&p[1]>=s.base-.001&&p[1]<=s.base+s.h+.001));
+ assert.equal(bad.length,0,deck+' model outside authoritative solids: '+JSON.stringify(bad.slice(0,4)));
+ const triangles=points.length/3;assert(Number.isInteger(triangles));assert(triangles<5000,'bounded new per-deck geometry: '+deck+' '+triangles);budgets[deck]=Math.max(budgets[deck]||0,triangles);
+ if(time===2)shots[deck+'-'+active]=JSON.stringify(points);
+}
+assert.notEqual(shots['command-false'],shots['command-true'],'greenhouse/stellar actions alter visible geometry or light');assert.notEqual(shots['engineering-false'],shots['engineering-true'],'cargo completion moves visible machinery');
+points.length=0;art.draw('command',helpers,{player:{x:10000,y:10000},time:1});assert.equal(points.length,0,'far rooms avoid unnecessary geometry');
+const anchor=art.controls()[0];anchor.approach.x=10000;assert.notEqual(art.controls()[0].approach.x,10000,'returned controls cannot mutate source anchors');
+const repeated=art.configure(rooms);assert.equal(repeated.featureCount,meta.featureCount,'reconfigure does not duplicate solids');
+console.log(JSON.stringify({status:'passed',rooms:6,features:meta.featureCount,controls:6,maximumAddedTrianglesByDeck:budgets,maximumAddedVertexBytesByDeck:Object.fromEntries(Object.entries(budgets).map(([k,n])=>[k,n*3*10*4])),notes:'Counts use production geometry helpers. These are incremental streamed-geometry counts, not device FPS or draw-call measurements.'},null,2));
