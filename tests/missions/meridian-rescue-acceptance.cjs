@@ -5,7 +5,7 @@ const living=state=>state.game.enemies.filter(enemy=>enemy.hp>0);
 const progressOnly=state=>Object.fromEntries(Object.entries(state.storage).filter(([key])=>key!==CHECKPOINT));
 
 module.exports=async function verifyMeridianRescue({browser,url,prefix='local',report,pass}){
- const evidence={routes:[],states:[],screens:[],scope:'Real Chapter 1. Canonical hurt resolves fixture waves; all navigation and rescue/relay input uses native keyboard or CDP touch.'};
+ const evidence={routes:[],states:[],screens:[],views:[],cameraDrags:[],scope:'Real Chapter 1. Canonical hurt resolves fixture waves; all navigation and rescue/relay input uses native keyboard or CDP touch.'};
  for(const mode of ['keyboard','touch']){
   const context=await browser.newContext({viewport:{width:844,height:390},deviceScaleFactor:1,isMobile:mode==='touch',hasTouch:mode==='touch',serviceWorkers:'block'});
   const page=await context.newPage(),errors=[],keys=new Set(),contacts=new Map();
@@ -101,7 +101,8 @@ module.exports=async function verifyMeridianRescue({browser,url,prefix='local',r
   }
   async function screenshot(label){
    await release();await page.evaluate(()=>__wcRPG.mission.render());
-   const file=prefix+'-meridian-'+label+'.png';await page.screenshot({path:file});report.screens.push(file);evidence.screens.push(file);return state();
+   const file=prefix+'-meridian-'+label+'.png';await page.screenshot({path:file});report.screens.push(file);evidence.screens.push(file);
+   const observed=await state();evidence.views.push({label,file,viewport:page.viewportSize(),position:{x:observed.game.player.x,y:observed.game.player.y},camera:observed.camera,phase:observed.game.phase,count:observed.objective.count,prompt:observed.prompt});return observed;
   }
   async function orbit(dx){
    await run();const start=await page.evaluate(()=>{
@@ -118,6 +119,9 @@ module.exports=async function verifyMeridianRescue({browser,url,prefix='local',r
    const changed={...point,x:point.x+dx};contacts.set('look',changed);await touch('touchMove',changed);
    await page.waitForFunction(yaw=>Math.abs(__wcRPG.cameraControl().yaw-yaw)>.1,initial,{timeout:5000});
    await touch('touchEnd',changed);contacts.delete('look');await waitOwner('cameraPointer',false);await page.evaluate(()=>__wcRPG.mission.render());
+   const after=await state(),delta=Math.atan2(Math.sin(after.camera.yaw-initial),Math.cos(after.camera.yaw-initial));
+   assert(Math.abs(delta+dx*.006)<.02,'Native camera drag reaches the same angular change at both phone sizes');
+   evidence.cameraDrags.push({viewport:page.viewportSize(),dx,beforeYaw:initial,afterYaw:after.camera.yaw,delta,position:{x:after.game.player.x,y:after.game.player.y}});
   }
   try{
    await load();
@@ -228,15 +232,15 @@ module.exports=async function verifyMeridianRescue({browser,url,prefix='local',r
       (viewport.width===844||canvas.width!==previous.width||canvas.height!==previous.height);
     },{viewport,previous},{timeout:5000});
     const size=viewport.width+'x'+viewport.height;
-    await setup(3);await place(GROUPS[0]);let capture=await screenshot(size+'-crossing-0of2');
+    await setup(3);await walkTo(GROUPS[0]);let capture=await screenshot(size+'-crossing-0of2');
     assert.equal(capture.objectiveText,'Rescue the civilian groups · 0/2');assert.equal(capture.prompt,'USE · FREE CIVILIANS');
-    await orbit(-viewport.width*.16);await screenshot(size+'-crossing-rotated-0of2');
+    await orbit(-844*.16);await screenshot(size+'-crossing-rotated-0of2');
     await run();await page.keyboard.press('c');await use();capture=await screenshot(size+'-crossing-safe-1of2');
     assert.equal(capture.objectiveText,'Rescue the civilian groups · 1/2');
-    await place(GROUPS[1]);capture=await screenshot(size+'-transfer-prompt-1of2');assert.equal(capture.prompt,'USE · FREE CIVILIANS');
-    await orbit(viewport.width*.16);await screenshot(size+'-transfer-rotated-1of2');
+    await walkTo(GROUPS[1]);capture=await screenshot(size+'-transfer-prompt-1of2');assert.equal(capture.prompt,'USE · FREE CIVILIANS');
+    await orbit(844*.16);await screenshot(size+'-transfer-rotated-1of2');
     await run();await page.keyboard.press('c');await use();assert.equal((await state()).game.phase,'fight2');
-    await place(GROUPS[0]);capture=await screenshot(size+'-reinforcements');
+    await walkTo(GROUPS[0]);capture=await screenshot(size+'-reinforcements');
     assert.equal(living(capture).length,2);assert.equal(capture.metrics.completeTransitions,1);
    }
    pass('Captured 12 native-size Meridian world/HUD/prompt/camera/reinforcement views at 844×390 and 667×375; independent visual review remains required');
