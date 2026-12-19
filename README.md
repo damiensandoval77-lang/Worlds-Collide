@@ -4,6 +4,25 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.29 — an expanded, inhabited Zenith
+
+The three connected decks now contain 25 rooms. Six new destinations and twelve broad connecting passages add alternate routes around the ship. The union of room and corridor floors grows from 4,958,600 to 7,114,000 square world units, an increase of 43.47%; this measures the floor footprint without counting overlaps twice, before subtracting furniture.
+
+| Deck | New room | Visual identity and purpose |
+| --- | --- | --- |
+| Command | Conservatory | Framed greenhouse canopy, grow beds and a three-control irrigation sequence |
+| Command | Stellar lounge | Warm seating and an animated orrery with three selectable stellar displays |
+| Operations | Research lab | Specimen capsules, an analyzer and cyan laboratory materials |
+| Operations | Crew ready room | Gear lockers, a briefing display and optional crew hints |
+| Engineering | Cargo foundry | Gantry crane, suspended freight and a timed cargo-alignment activity |
+| Engineering | Sensor workshop | Large sensor dish, antenna array and an instrument bench |
+
+Each new room has its own floor and wall palette, original procedural landmarks, and a second route to the existing ship. Substantial furnishings share their bounds with movement and camera collision. The space vista surrounds all four sides of the hull so the added side windows show a proper view. Coalesced floor and ceiling surfaces preserve the same enclosed footprint while reducing repeated geometry.
+
+Use or E operates nearby ship activities. The greenhouse responds to flow, light and nutrients in order. Cargo alignment asks for a deliberate stop in the green band and allows retries. The stellar display cycles through binary stars, a ringed world and an ion nebula. Crew hints are brief and optional. These activities keep transient state during a ship visit; they do not grant campaign rewards or modify saved progression. Existing stations, eight deployment gates, both elevators and the v0.28 controls remain compatible.
+
+The ship expansion is built in separate Architecture, World Art and Missions branches, then reviewed by independent geometry and interaction editors. Release acceptance includes actual rendered room and camera views, all-six-hero routes, real Use input and the existing campaign/control/save suites. Source measurements alone do not establish visual acceptance. The preview branch is separate from the live game; publication still requires the mandatory release workflow.
+
 ## Version 0.28 — responsive movement and comfortable touch controls
 
 Jump is now a large right-thumb control beside Attack, so the left thumb can keep steering while the right thumb holds and releases a charged jump. Dash and Block sit above the primary buttons, with abilities in the upper arc. Pause → Controls offers button size, joystick response, camera sensitivity, and an editable control layout with Save, Cancel, and Reset. Preferences are stored on this device separately from campaign progress. Layouts adapt to the available screen and keep touch targets at least 44 pixels across.

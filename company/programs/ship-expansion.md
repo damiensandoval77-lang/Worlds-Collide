@@ -1,6 +1,8 @@
-# Zenith expansion — active build program
+# Zenith expansion — completed release program
 
 User direction: make the ship substantially larger and less plain, with different designs and focused agents building separate aspects. This supersedes the initial small diagnostic-only ship scope for this program.
+
+Implementation, independent review and public acceptance are complete. Version `0.29-expanded-zenith`, commit `e00df9cacd68fd302c9e5e99a06d8c5fa78e6578`, passed candidate #67 and [production workflow #68](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50428708626), including exact public-byte verification and the full live RPG/campaign suites. See the [release record](ship-expansion-release.md) for measured scope, exact integrated department commits, acceptance evidence and limitations.
 
 ## Three implementation lanes
 

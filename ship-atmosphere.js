@@ -3,8 +3,16 @@ const wcShipSkyURL='data:image/webp;base64,@@SHIP_VISTA@@';
 function wcShipInterior(){return !!(WC.spaceship&&WC.spaceship.active());}
 function wcDrawShipSky(){
   const outline=WC.spaceship?.cameraGeometry?.().hull;
-  const z=outline?.length?Math.min(...outline.map(point=>point[1]))-900:-2000;
-  quad([-1800,-1000,z],[1800,-1000,z],[1800,800,z],[-1800,800,z],'#ffffff',2);
+  const north=outline?.length?Math.min(...outline.map(point=>point[1]))-900:-2000;
+  const south=outline?.length?Math.max(...outline.map(point=>point[1]))+900:2000;
+  const west=outline?.length?Math.min(...outline.map(point=>point[0]))-900:-2000;
+  const east=outline?.length?Math.max(...outline.map(point=>point[0]))+900:2000;
+  // Four inward-facing backdrops serve real port/starboard windows as well as
+  // the bridge. Their eight triangles add no separate texture or draw call.
+  quad([west,-1000,north],[east,-1000,north],[east,800,north],[west,800,north],'#ffffff',2);
+  quad([east,-1000,south],[west,-1000,south],[west,800,south],[east,800,south],'#ffffff',2);
+  quad([west,-1000,south],[west,-1000,north],[west,800,north],[west,800,south],'#ffffff',2);
+  quad([east,-1000,north],[east,-1000,south],[east,800,south],[east,800,north],'#ffffff',2);
 }
 // A camera gesture selects a continuous orbit. Automatic room framing resumes
 // only when the player asks to recenter; releasing a thumb does not undo a view.
