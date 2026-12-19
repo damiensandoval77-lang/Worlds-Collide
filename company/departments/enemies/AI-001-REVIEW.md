@@ -106,3 +106,22 @@ The visual evasion is staged with the query fixture's validated walkable player-
 
 The source, focused behavior and actual visuals meet this pilot's component acceptance. Integration still owns full combined candidate checks and public verification. Any later relevant runtime change requires review of its effect. This report does not declare v0.30 live or complete the later Enemy AI & Bosses queue.
 
+## Exact-source candidate rerun: release run 71
+
+On 2026-12-19, independent editor /root/review_combat_enemies_v030 confirmed the following successful rerun through GitHub job and artifact metadata:
+
+| Item | Reference |
+| --- | --- |
+| Candidate commit | 23b4b38dd688a89fbd7213dffd337a7e1787acef |
+| Candidate tree | 84dcda5c321da62e21f6f74425f20ef4f6d459ab |
+| Release run / number | 50454263907 / 71 |
+| Enemies job / conclusion | 155679274397 / success |
+| Artifact ID / name | 17295614905 / candidate-enemies-50454263907 |
+| GitHub-recorded artifact SHA-256 | be33561b674d5cd448df039e14e555608c341fbe544163dc0f27edb1732dbbcb |
+
+[Exact-source rerun](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50454263907).
+
+Complete remote-tree comparison against the prior integration review found only the mission touch-driver correction, service comparison staging and spaceship-only runner assertions. Enemy runtime, campaign fixture and verifier are unchanged. Existing assembled HTML still hashes to aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842. The detailed delta audit is recorded in company/programs/v030-integration-review.md.
+
+This update records the successful current job and published artifact metadata; the manual visual evidence remains the 27 directly inspected frames described above. The current archive was not downloaded again and no new image inspection is claimed. Component acceptance carries forward. Full candidate completion and subsequent public verification remain required before live status.
+

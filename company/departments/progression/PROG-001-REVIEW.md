@@ -10,6 +10,8 @@ The reviewed combined candidate is `83d5e09d55dcdb9d0b21d43822d39020e6292ddc`, t
 
 Builder source is `645e2565e31a92a6789e4c4627a475e1a8597a06`, based on v0.29 integration `51e7d91a432f5b7194c267fa528401491193b3a2`. The reviewed receipt, adapter, CSS, verification fixture and browser driver are byte-identical to the progression worktree copies. The reviewer also read the actual shared `rpg-combat.js`, `rpg-ui.js` and `apply-rpg.py` integration.
 
+This component approval carries forward to current candidate `609ed3179e3e8b80106facde16a5577a9b3e134b`: the reviewer rechecked all three progression runtime fingerprints below unchanged after the mission verification corrections. The current local assembled HTML independently hashes to `aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842`, matching Integration's declared runtime. The directly inspected progression renders remain the exact run `50452430078` evidence; this statement does not invent a second independent progression visual run.
+
 ## Source findings
 
 No blocking runtime defect was found in the reviewed source.

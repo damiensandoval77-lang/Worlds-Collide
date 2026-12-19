@@ -44,10 +44,10 @@
       "component_review": "company/departments/progression/PROG-001-REVIEW.md",
       "component_source_commit": "83d5e09d55dcdb9d0b21d43822d39020e6292ddc",
       "current_preview": {
-        "commit": "184598c89173ac3fb90d080718945d7420dd5c82",
-        "run_id": 50453073681
+        "commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+        "run_id": 50455975246
       },
-      "component_result": "Component source, focused logic, 10 Chromium groups and 13 native-size images independently approved; full candidate/public gates pending.",
+      "component_result": "Component approved from run 50452430078: source, focused logic, 10 Chromium groups and 13 native-size images independently reviewed. Runtime fingerprints rechecked unchanged for current candidate 609ed3179e3e8b80106facde16a5577a9b3e134b; full candidate/public gates remain pending.",
       "pending_live_note": "The complete candidate and public deployment gates are pending. This state refresh does not mark the ticket live, completed, or production green; the original design review identity, status and findings remain intact."
     }
   ]

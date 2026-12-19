@@ -50,7 +50,7 @@
     "scope_and_acceptance_unchanged": true,
     "other_ticket_states_unchanged": true,
     "component_review": "company/departments/spaceship/SHIP-001-REVIEW.md",
-    "preview_source_commit": "184598c89173ac3fb90d080718945d7420dd5c82",
-    "publication_status": "Corrected focused rendered/input acceptance, combined release-candidate and public/live acceptance remain pending."
+    "preview_source_commit": "23b4b38dd688a89fbd7213dffd337a7e1787acef",
+    "publication_status": "Focused component source, rendered/input and matched idle-control acceptance passed in run 50454263907. Combined release-candidate and public/live acceptance remain pending."
   }
 }

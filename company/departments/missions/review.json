@@ -47,12 +47,12 @@
       "scope_and_acceptance_unchanged": true,
       "unchanged_criteria": "All ticket scope, acceptance, dependencies, priorities, titles and source paths are unchanged; the other three queue states and BRIEF.md are unchanged.",
       "component_review": "company/departments/missions/MIS-001-REVIEW.md",
-      "component_source_commit": "184598c89173ac3fb90d080718945d7420dd5c82",
+      "component_source_commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
       "current_preview": {
-        "commit": "184598c89173ac3fb90d080718945d7420dd5c82",
-        "run_id": 50453073681
+        "commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+        "run_id": 50455975246
       },
-      "component_result": "Source correction reviewed; full focused state/render rerun and independent mission visual approval pending.",
+      "component_result": "Component approved: source, focused logic, all 5 Chromium groups, 12 native routes, 13 checkpoint/input states, and all 12 final native-arrival images independently reviewed. The 667x375 transfer visibility hold is resolved by measured ordinary native camera control. Automatic city facade framing remains a documented follow-up limitation; full candidate/public gates remain pending.",
       "pending_live_note": "The complete candidate and public deployment gates are pending. This state refresh does not mark the ticket live, completed, or production green; the original design review identity, status and findings remain intact."
     }
   ]

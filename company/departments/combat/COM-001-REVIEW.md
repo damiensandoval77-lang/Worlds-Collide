@@ -94,3 +94,22 @@ This is a modest first presentation increment. Chromium emulated touch does not 
 
 The exact combined-preview component is accepted. Integration owns the remaining full candidate regressions and public verification. A relevant subsequent source change needs review of its effect. This report makes no live-deployment claim and does not complete future combat tickets.
 
+## Exact-source candidate rerun: release run 71
+
+On 2026-12-19, independent editor /root/review_combat_enemies_v030 confirmed the following successful rerun through GitHub job and artifact metadata:
+
+| Item | Reference |
+| --- | --- |
+| Candidate commit | 23b4b38dd688a89fbd7213dffd337a7e1787acef |
+| Candidate tree | 84dcda5c321da62e21f6f74425f20ef4f6d459ab |
+| Release run / number | 50454263907 / 71 |
+| Combat job / conclusion | 155679274235 / success |
+| Artifact ID / name | 17296735134 / candidate-combat-50454263907 |
+| GitHub-recorded artifact SHA-256 | 74578f7e3aa403229addb2306b4d473bfa3dbe44be097d1d69cfe24a41090b7f |
+
+[Exact-source rerun](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50454263907).
+
+Complete remote-tree comparison against the prior integration review found only the mission touch-driver correction, service comparison staging and spaceship-only runner assertions. Combat runtime and its verifier are unchanged. Existing assembled HTML still hashes to aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842. The detailed delta audit is recorded in company/programs/v030-integration-review.md.
+
+This update records the successful current job and published artifact metadata; the manual visual evidence remains the directly inspected frames described above. The current archive was not downloaded again and no new image inspection is claimed. Component acceptance carries forward. Full candidate completion and subsequent public verification remain required before live status.
+
