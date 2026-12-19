@@ -1,0 +1,42 @@
+name: Free graphics pilot
+on:
+  push:
+    branches: ['graphics/free-asset-pilot']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: graphics-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/graphics/free-asset-pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble verified baseline and prepare free assets
+        run: |
+          python assemble-game.py
+          python -m pip install Pillow==11.3.0
+          python graphics-lab/prepare.py
+      - name: Bundle local Three.js and browser test
+        run: |
+          npm install --no-save --ignore-scripts three@0.180.0 esbuild@0.25.5 playwright@1.56.1
+          npx esbuild graphics-lab/lab.js --bundle --format=iife --minify --outfile=_site/graphics-lab/bundle.js
+          cp node_modules/three/LICENSE _site/graphics-lab/licenses/Three.js.txt
+          npx playwright install --with-deps chromium
+      - name: Check actual imported meshes and legacy game variant
+        run: node graphics-lab/verify.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graphics-pilot-evidence
+          path: _qa/graphics-lab/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: graphics-pilot-playable
+          path: _site/
+          include-hidden-files: true

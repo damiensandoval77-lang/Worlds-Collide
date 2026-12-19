@@ -1,0 +1,90 @@
+{
+  "source": "agentkaerf/FreeModels",
+  "commit": "db3df04d1e4714298a09510b26fb6de6645138a2",
+  "author": "Quaternius",
+  "license": "CC0-1.0",
+  "assetSources": [
+    "https://quaternius.com/packs/scifiessentialskit.html",
+    "https://quaternius.com/"
+  ],
+  "files": [
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/Prop_Locker.gltf",
+      "target": "assets/Prop_Locker.gltf",
+      "gitBlob": "223f550a02a747101d41ed98f0b2e0a90bd62f7a",
+      "bytes": 2153
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/Prop_Locker.bin",
+      "target": "assets/Prop_Locker.bin",
+      "gitBlob": "77ad09268011a204938fccd1142c80024806c42e",
+      "bytes": 17712
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/T_Trim_02_BaseColor.png",
+      "target": "assets/T_Trim_02_BaseColor.png",
+      "gitBlob": "51b5485c3a38bedc06adebcc8c64b3db934336bf",
+      "bytes": 1125543
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/T_Trim_02_Normal.png",
+      "target": "assets/T_Trim_02_Normal.png",
+      "gitBlob": "93a98d8e63609dce25e1b8322f700ba0257ed386",
+      "bytes": 756841
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/T_Trim_02_ORM.png",
+      "target": "assets/T_Trim_02_ORM.png",
+      "gitBlob": "888e44cf08ea2d0e3f02082f4f5a568373ef10a6",
+      "bytes": 3994352
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/Enemy_EyeDrone.gltf",
+      "target": "assets/Enemy_EyeDrone.gltf",
+      "gitBlob": "b86ac12d862e4b5d6e86c19ff3a7d4cda2e95ed0",
+      "bytes": 53939
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/Enemy_EyeDrone.bin",
+      "target": "assets/Enemy_EyeDrone.bin",
+      "gitBlob": "dc08426972e41e14d3fa635f790d923db873d478",
+      "bytes": 221780
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/T_Enemies_BaseColor_png.png",
+      "target": "assets/T_Enemies_BaseColor_png.png",
+      "gitBlob": "7070c79de196dd1443cc934ea889751600717b3a",
+      "bytes": 1076933
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/T_Enemies_Normal.png",
+      "target": "assets/T_Enemies_Normal.png",
+      "gitBlob": "13503387797d4a00601d71e5ddc8542085b12f11",
+      "bytes": 313447
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/glTF/T_Enemies_ORM.png",
+      "target": "assets/T_Enemies_ORM.png",
+      "gitBlob": "8b4b674de6ea69803f251e65ce46165de4950e8b",
+      "bytes": 3043013
+    },
+    {
+      "path": "Ultimate Modular Men- Feb 2022/Individual Characters/glTF/Spacesuit.gltf",
+      "target": "assets/Spacesuit.gltf",
+      "gitBlob": "4c0f958599c7fcf3b7fdc6d71d57cb2a10b92722",
+      "bytes": 3715406
+    },
+    {
+      "path": "Ultimate Modular Men- Feb 2022/License.txt",
+      "target": "licenses/Ultimate-Modular-Men.txt",
+      "gitBlob": "62341762fbd2f5eca68b8ab98d3ae1c4487087a1",
+      "bytes": 372
+    },
+    {
+      "path": "Sci-Fi Essentials Kit[Standard]/License_Standard.txt",
+      "target": "licenses/Sci-Fi-Essentials.txt",
+      "gitBlob": "140c3e4364db03df4f02dcc43a084e398711f255",
+      "bytes": 838
+    }
+  ]
+}
