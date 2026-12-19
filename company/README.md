@@ -2,7 +2,7 @@
 
 A working development structure for six departments, each with its own Git branch, worktree, lead agent, independent editor and ordered queue.
 
-This setup establishes the team and its source-grounded work packages. The six feature programs are not complete. The currently verified game remains v0.28, commit 1cad1b651adb1bdbdae782dbddad8e006aa5b023 ([deployment #65](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50286829070)).
+This setup establishes the team and its source-grounded work packages. The six feature programs are not complete. The foundation baseline is verified v0.28, commit 1cad1b651adb1bdbdae782dbddad8e006aa5b023 ([deployment #65](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50286829070)). Subsequent implementation and release evidence is recorded on the [current integration board](https://github.com/damiensandoval77-lang/Worlds-Collide/blob/company/integration/company/BOARD.md).
 
 ## Departments
 

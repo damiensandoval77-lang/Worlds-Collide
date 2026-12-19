@@ -14,7 +14,11 @@ void main(){
     /* WC_CAMERA_CUTAWAY */
   }
   if(glow>1.5){
-    vec2 uv=clamp((vPos.xy-vec2(-1800.,-1000.))/vec2(3600.,1800.),0.,1.);
+    // Project the same original vista along each backdrop's horizontal axis;
+    // a side window must not sample one constant column of the north image.
+    float horizontal=abs(vNormal.x)>.5?vPos.z:vPos.x;
+    if(vNormal.x<-.5||vNormal.z<-.5)horizontal=-horizontal;
+    vec2 uv=clamp((vec2(horizontal,vPos.y)-vec2(-2400.,-1000.))/vec2(4800.,1800.),0.,1.);
     gl_FragColor=vec4(texture2D(uShipVista,uv).rgb,1.);
     return;
   }
