@@ -113,7 +113,7 @@ module.exports=async function verifyMeridianRescue({browser,url,prefix='local',r
     }
     throw Error('No empty canvas area for native mission camera drag.');
    });
-   const initial=(await state()).camera.yaw,point={id:32,...start,radiusX:7,radiusY:7,force:1};
+   const initial=(await state()).camera.yaw,point={id:15,...start,radiusX:7,radiusY:7,force:1};
    contacts.set('look',point);await touch('touchStart',point);await waitOwner('cameraPointer',true);
    const changed={...point,x:point.x+dx};contacts.set('look',changed);await touch('touchMove',changed);
    await page.waitForFunction(yaw=>Math.abs(__wcRPG.cameraControl().yaw-yaw)>.1,initial,{timeout:5000});
