@@ -27,6 +27,7 @@ once("dataset.gameVersion='0.24-zenith-starship'","dataset.gameVersion='0.30-liv
 path.write_text(source)
 build=json.loads(Path('_site/build.json').read_text())
 build.update(version='0.30-living-worlds',sha256=hashlib.sha256(source.encode()).hexdigest())
+build['heroMotion']={'mode':'continuous-walk-run-idle-blend','distinctHeroProfiles':6,'chargeLandingPresentation':True,'airPoseFromVelocity':True,'gameplayUnchanged':True}
 build['assetRelease']={'id':'zenith-complete-assets','characterSourceExports':18,'characterHeads':6,'weightedBodies':6,'sourceJoints':65,'runtimeJoints':19,'baseColorAtlases':8,'packedAtlases':2}
 build['artDirection']={'hull':'enclosed-three-deck-station','heroMaterials':'rear-readable-v25','vistaSHA256':hashlib.sha256(Path('assets/environment/zenith-vista.webp').read_bytes()).hexdigest(),'embeddedVistaBytes':Path('assets/environment/zenith-vista.webp').stat().st_size,'originalArtwork':True,'camera':'manual-orbit-and-interior-collision-follow','preservedGameplay':True}
 build['cameraControl']={'manualOrbit':True,'boundedPitch':True,'recenter':True,'heldMovementBasis':True,'shipAndMissions':True}

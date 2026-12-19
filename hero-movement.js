@@ -320,7 +320,12 @@ WC.movement = (() => {
       lastLanding:state.lastLanding,lastJump:state.lastJump,lastSignature:state.lastSignature,course:activeCourse(),
       jumpLabel:save.hero===1&&p.flight?'LAND':state.held&&state.jumpMode==='charge'?'RELEASE':save.hero===4&&zipTarget()?'ZIP':save.hero===4?'JUMP':profile().jumpLabel};
   }
-  const api={profiles,profile,jumpPress,jumpRelease,clearHeld,snapshot,update,vertical,camera,trainingRoute,routeSnapshot,isTraining:activeCourse,drawRoute,drawLedges,drawLabels,dive,grounded,floorAt,clearPathAt};
+  function animationState(){
+    return {grounded:grounded(),charging:state.held&&state.jumpMode==='charge',charge:state.charge,
+      launchVelocity:state.lastJump?.velocity||profile().jumpVelocity,lastLandingAt:state.lastLanding?.time??null,
+      landingCharge:state.lastLanding?.charged||0,zip:state.zip?state.zip.t/state.zip.duration:null};
+  }
+  const api={profiles,profile,animationState,jumpPress,jumpRelease,clearHeld,snapshot,update,vertical,camera,trainingRoute,routeSnapshot,isTraining:activeCourse,drawRoute,drawLedges,drawLabels,dive,grounded,floorAt,clearPathAt};
   if(new URLSearchParams(location.search).has('verify'))api.placeForVerification=function(point){
     clearHeld();state.zip=null;state.zipReady=state.dashReady=0;state.leapUntil=0;state.landingPower=0;state.diving=false;state.wallKicked=false;
     state.lastLanding=null;state.lastJump=null;state.lastSignature=null;

@@ -9,6 +9,7 @@ const wcPerformance = (() => {
   let cachedWorld = null, staticCount = 0, cacheEnabled = true, frameStats = null;
   let lastFrame = null, totals = {}, nextEntry = 0;
   const motion = {hero:-1, world:null, time:-1, x:0, y:0, ratio:0, phase:0, running:false, yaw:0, yawTime:-1};
+  const living=typeof WC_LIVING_MOTION!=='undefined'?WC_LIVING_MOTION:null;
   const count = (key, n = 1) => { if (frameStats) frameStats[key] = (frameStats[key] || 0) + n; };
 
   function attributes() {
@@ -114,6 +115,7 @@ const wcPerformance = (() => {
     if(!state){
       const rest=new Float32Array(RIG_N*3);for(let j=0;j<RIG_N;j++)rest.set(model.pos[j],j*3);
       state={rest,global:new Float32Array(RIG_N*16),skin:new Float32Array(RIG_N*16),local:new Float32Array(16),q:new Float32Array(RIG_N*4),from:new Float32Array(RIG_N*4),root:new Float32Array(3),fromRoot:new Float32Array(3),world:new Float32Array(RIG_N*16),normals:new Float32Array(RIG_N*9),finisherAngles:new Float32Array(RIG_N*3),finisherQuaternion:new Float32Array(4),valid:false,key:'',started:-Infinity,duration:.1,time:-1};
+      if(living){state.motionQ=new Float32Array(4);state.motionTmp=new Float32Array(4);state.motionIdle=new Float32Array(4);state.motionRoot=new Float32Array(3);state.motionDelta=new Float32Array(3);count('poseStorageAllocations',5);}
       poseStates.set(model,state);count('poseStorageAllocations',12);
     }
     return state;
@@ -121,11 +123,18 @@ const wcPerformance = (() => {
   function resetMotion() {
     motion.hero=save.hero;motion.world=buildings;motion.time=time;motion.x=p.x;motion.y=p.y;
     motion.ratio=0;motion.phase=0;motion.running=false;motion.yaw=Math.atan2(p.dx,p.dy);motion.yawTime=time;
+    if(living)motion.style=living.create(save.hero,motion.yaw);
     if(rigAssets){const state=poseStates.get(rigAssets.models[save.hero]);if(state)state.valid=false;}
   }
   function sampleMotion() {
     if(motion.hero!==save.hero||motion.world!==buildings||time<motion.time){resetMotion();return;}
     const dt=time-motion.time;if(dt<=0)return;
+    if(living&&motion.style&&typeof WC!=='undefined'&&WC.movement?.animationState){
+      const v=WC.movement.animationState(),q=WC.movement.profile();
+      living.update(motion.style,dt,p.x-motion.x,p.y-motion.y,Math.atan2(p.dx,p.dy),q.speed,v.grounded,!v.grounded||!!p.dash||!!p.flight);
+      motion.ratio=motion.style.ratio;motion.phase=motion.style.phase;motion.running=motion.style.run>=.5;
+      motion.x=p.x;motion.y=p.y;motion.time=time;return;
+    }
     const distance=Math.hypot(p.x-motion.x,p.y-motion.y),speed=Math.max(1,hero().speed);
     // Teleports and dashes have their own clips, so they must not spin the walking cycle.
     const locomotion=dt<=.25&&!p.dash&&!p.flight&&!(p.jumpHeight>0)&&distance<=speed*dt*1.9;
@@ -140,7 +149,10 @@ const wcPerformance = (() => {
     const model=rigAssets.models[save.hero];
     if(p.rigAction&&time<p.rigUntil){const clip=model.clips[p.rigAction]||model.clips.idle;return[p.rigAction,Math.max(0,time-p.rigStarted)*(clip.duration/(p.rigUntil-p.rigStarted||1))];}
     if(p.flight)return['flight',time];
-    if(p.jumpHeight>0)return['jump',Math.max(0,time-(p.rigJumpStart??time))];
+    if(living&&typeof WC!=='undefined'&&WC.movement?.animationState){
+      const v=WC.movement.animationState();
+      if(!v.grounded)return['jump',living.airElapsed(model.clips.jump,p.vJump||0,v.launchVelocity,v.zip??undefined)];
+    }else if(p.jumpHeight>0)return['jump',Math.max(0,time-(p.rigJumpStart??time))];
     if((p.wcHurtUntil||0)>time&&!p.dash)return['hurt',Math.max(0,.2-(p.wcHurtUntil-time))*(model.clips.hurt.duration/.2)];
     if(motion.ratio>.025){const clip=motion.running?'run':'walk';return[clip,motion.phase*model.clips[clip].duration];}
     return['idle',time];
@@ -150,9 +162,15 @@ const wcPerformance = (() => {
     const looping=clipName==='idle'||clipName==='walk'||clipName==='run'||clipName==='flight';
     const duration=clip.duration||1,u=(looping?((elapsed%duration)+duration)%duration:Math.min(Math.max(elapsed,0),duration))/duration*(clip.frames-1);
     const a=Math.floor(u),b=Math.min(clip.frames-1,a+1),t=u-a;
-    const action=p.rigAction===clipName&&time<p.rigUntil,key=action?clipName+':'+p.rigStarted:clipName;
+    const action=p.rigAction===clipName&&time<p.rigUntil;
+    const stylized=!!(living&&motion.style&&motion.style.hero===save.hero&&typeof WC!=='undefined'&&WC.movement?.animationState);
+    const gait=stylized&&!action&&(clipName==='walk'||clipName==='run');
+    const useStyle=stylized&&!action&&(gait||clipName==='idle');
+    const visual=useStyle?WC.movement.animationState():null;
+    // One locomotion state: changing speed does not restart a crossfade.
+    const key=action?clipName+':'+p.rigStarted:gait?'locomotion':clipName;
     if(!state.valid)state.started=-Infinity;
-    if(state.valid&&key!==state.key){state.from.set(state.q);state.fromRoot.set(state.root);state.started=time;state.duration=action?[.105,.075,.105,.045,.055,.085][save.hero]:[.12,.10,.10,.055,.065,.09][save.hero];count('poseTransitions');}
+    if(state.valid&&key!==state.key){state.from.set(state.q);state.fromRoot.set(state.root);state.started=time;state.duration=action?[.105,.075,.105,.045,.055,.085][save.hero]:stylized?[.155,.12,.135,.075,.09,.14][save.hero]:[.12,.10,.10,.055,.065,.09][save.hero];count('poseTransitions');}
     const blending=state.valid&&time-state.started<state.duration&&state.key!=='';
     const blend=blending?Math.max(0,Math.min(1,(time-state.started)/state.duration)):1;
     const eased=blend*blend*(3-2*blend),local=state.local,global=state.global,skin=state.skin;
@@ -162,14 +180,21 @@ const wcPerformance = (() => {
     const braceTarget=save.hero===5&&((typeof guarding!=='undefined'&&guarding)||p.dash>0)?1:0;
     const poseDt=Math.max(0,Math.min(.1,time-state.time));
     state.brace=(state.brace||0)+(braceTarget-(state.brace||0))*(1-Math.exp(-poseDt*25));
-    for(let k=0;k<3;k++){const target=clip.tr[a*3+k]*(1-t)+clip.tr[b*3+k]*t;state.root[k]=blending?state.fromRoot[k]*(1-eased)+target*eased:target;}
+    for(let k=0;k<3;k++){const target=gait?living.gaitRoot(model.clips,motion.style,time,k):clip.tr[a*3+k]*(1-t)+clip.tr[b*3+k]*t;state.root[k]=blending?state.fromRoot[k]*(1-eased)+target*eased:target;}
+    if(useStyle)living.rootOffset(motion.style,visual,time,gait?'gait':'idle',state.motionRoot);
     for(let j=0;j<RIG_N;j++){
       const q0=(a*RIG_N+j)*4,q1=(b*RIG_N+j)*4,q=j*4;
       const sign=clip.q[q0]*clip.q[q1]+clip.q[q0+1]*clip.q[q1+1]+clip.q[q0+2]*clip.q[q1+2]+clip.q[q0+3]*clip.q[q1+3]<0?-1:1;
       let x=clip.q[q0]*(1-t)+clip.q[q1]*t*sign,y=clip.q[q0+1]*(1-t)+clip.q[q1+1]*t*sign,z=clip.q[q0+2]*(1-t)+clip.q[q1+2]*t*sign,w=clip.q[q0+3]*(1-t)+clip.q[q1+3]*t*sign;
       let inv=1/(Math.hypot(x,y,z,w)||1);x*=inv;y*=inv;z*=inv;w*=inv;
+      if(gait){living.gaitJoint(model.clips,motion.style,time,j,state.motionQ,state.motionTmp,state.motionIdle);x=state.motionQ[0];y=state.motionQ[1];z=state.motionQ[2];w=state.motionQ[3];}
       if(blending){const s=state.from[q]*x+state.from[q+1]*y+state.from[q+2]*z+state.from[q+3]*w<0?-1:1;x=state.from[q]*(1-eased)+x*eased*s;y=state.from[q+1]*(1-eased)+y*eased*s;z=state.from[q+2]*(1-eased)+z*eased*s;w=state.from[q+3]*(1-eased)+w*eased*s;inv=1/(Math.hypot(x,y,z,w)||1);x*=inv;y*=inv;z*=inv;w*=inv;}
       state.q[q]=x;state.q[q+1]=y;state.q[q+2]=z;state.q[q+3]=w;
+      // Secondary movement is separate from the retained transition pose.
+      if(useStyle&&!finisherFlags){
+       living.jointDelta(motion.style,visual,time,gait?'gait':'idle',j,typeof guarding!=='undefined'&&guarding,state.motionDelta);
+       living.compose(x,y,z,w,state.motionDelta,state.motionQ);x=state.motionQ[0];y=state.motionQ[1];z=state.motionQ[2];w=state.motionQ[3];
+      }
       // Keep the presentation delta out of retained transition quaternions.
       if(finisherFlags){const fq=state.finisherQuaternion;finisher.composeInto(state.finisherAngles,j,x,y,z,w,fq);x=fq[0];y=fq[1];z=fq[2];w=fq[3];}
       if(state.brace>.001){
@@ -180,7 +205,7 @@ const wcPerformance = (() => {
       local[0]=1-y*yy-z*zz;local[1]=x*yy+w*zz;local[2]=x*zz-w*yy;local[3]=0;
       local[4]=x*yy-w*zz;local[5]=1-x*xx-z*zz;local[6]=y*zz+w*xx;local[7]=0;
       local[8]=x*zz+w*yy;local[9]=y*zz-w*xx;local[10]=1-x*xx-y*yy;local[11]=0;
-      local[12]=j===0?state.root[0]:model.local[j][0];local[13]=j===0?state.root[1]:model.local[j][1];local[14]=j===0?state.root[2]:model.local[j][2];local[15]=1;
+      local[12]=j===0?state.root[0]+(useStyle?state.motionRoot[0]:0):model.local[j][0];local[13]=j===0?state.root[1]+(useStyle?state.motionRoot[1]:0):model.local[j][1];local[14]=j===0?state.root[2]+(useStyle?state.motionRoot[2]:0):model.local[j][2];local[15]=1;
       const o=j*16,parent=parents[j]*16;
       if(parent<0){for(let k=0;k<16;k++)global[o+k]=local[k];}
       else{
@@ -245,6 +270,15 @@ const wcPerformance = (() => {
       frameStats=null;
     }
   };
+  if(verify&&living)window.__wcMotionVisual=Object.freeze({
+    snapshot:()=>{
+     if(!rigAssets||!motion.style)return null;
+     const model=rigAssets.models[save.hero],s=poseState(model),v=typeof WC!=='undefined'?WC.movement?.animationState?.():null;
+     return {hero:save.hero,key:s.key,style:{...motion.style},skin:Array.from(s.skin),root:Array.from(s.root),
+      compression:living.compression(save.hero,v,time),clip:rigAnimation()[0],elapsed:rigAnimation()[1],time,
+      body:document.documentElement.dataset.importedCharacterBodies,triangles:model.count/3};
+    }
+  });
   if(verify)window.__wcPerf={
     snapshot:()=>({frame:lastFrame?{...lastFrame}:null,totals:{...totals},cachedObjects:uploadedEntries.length,cachedTriangles:staticCount/3,playerTriangles:rigAssets?rigAssets.models[save.hero].count/3:0}),
     reset:()=>{totals={};},
