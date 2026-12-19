@@ -124,3 +124,27 @@ On 2026-12-19, independent editor /root/review_combat_enemies_v030 confirmed the
 Complete remote-tree comparison against the prior integration review found only the mission touch-driver correction, service comparison staging and spaceship-only runner assertions. Enemy runtime, campaign fixture and verifier are unchanged. Existing assembled HTML still hashes to aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842. The detailed delta audit is recorded in company/programs/v030-integration-review.md.
 
 This update records the successful current job and published artifact metadata; the manual visual evidence remains the 27 directly inspected frames described above. The current archive was not downloaded again and no new image inspection is claimed. Component acceptance carries forward. Full candidate completion and subsequent public verification remain required before live status.
+
+## Public component acceptance: production run 73
+
+On 2026-12-19, independent editor `/root/review_combat_enemies_v030` **accepts AI-001 on the published build** after reviewing the current public reports and critical original timed frames. This is the Enemies component decision; Integration still owns the complete release decision and ticket-state transition. The preceding 11,216 bytes remain unchanged, with SHA-256 `647881177ece636ff9be94aec12e3d71e606a217d2a8627951048a2a01e520e1`.
+
+| Binding | Exact reference |
+| --- | --- |
+| Public game | https://damiensandoval77-lang.github.io/Worlds-Collide/ |
+| Production run / branch | `50458562435` / `main` |
+| Published source | `609ed3179e3e8b80106facde16a5577a9b3e134b` |
+| Accepted source tree | `7797b8e33de5eb432cd8d86aaa5e55c72d79376c` |
+| Live Enemies job | `155710100934` |
+| Artifact ID / name | `17299774397` / `live-enemies-50458562435` |
+| Independently calculated ZIP SHA-256 | `f9c34bfbf7f055eafea98bfaf2a7a9fdc8e3c7bb4e8e51a2c321d2ecd50810a6` |
+| Public `report.json` SHA-256 | `2d68394fb98c7a2b523a1d5a8bfb8f73ecb8dc45f9288b367be176ceb75ac7c8` |
+| Public `ai-001-evidence.json` SHA-256 | `01b6b288a3d3643bc0c193a772a648b85b5a8f2723261a01175135df52e2f783` |
+
+The saved GitHub artifact metadata identifies the exact run, main branch and source above; its recorded digest matches the locally calculated ZIP digest. All 29 extracted files match their archive members byte for byte. Evidence is under `_qa/departments-v030/run-50458562435/live-enemies-50458562435/`. The reviewed workflow passes the deployed Pages output as `GAME_URL` to the live department job. Integration separately verified the completed job log's public URL and all 16 passing groups, plus the public-core byte comparison and gameplay gates. That public-byte check binds this source to the unchanged 1,596,032-byte HTML, SHA-256 `aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842`; no additional browser session or test run is claimed by this editor.
+
+Both current public reports were inspected. The department result is passed with **16 acceptance groups and 27 recorded timed frames**. The actual 720-frame mixed-role trace again contains 16 commitments and 15 contacts, maximum one active warning, turn order `1 → 2 → 3` before repetition, original 0.42/0.72-second tells, and a minimum measured inter-turn gap of 0.2499999999999991 seconds. HP falls from 175 to 53.5 during the unattended trace. Actual miss, obstruction, invulnerability, perfect block and barrier absorption release the turn without requiring HP loss. Stun cancellation, movement-only root, stale-callback rejection, checkpoint restoration, pause, all six heroes' warning/recovery damage, out-of-scope encounters and equivalent-save checks remain successful.
+
+**Fourteen current public PNGs were directly opened:** desktop before 0.10 and after 0.10/1.46 seconds; 844×390 before 0.10 and after 0.10/1.46/1.78; 667×375 before 0.10 and all six after frames at 0.10/0.46/0.85/1.46/1.78/2.18. The baseline shows overlapping warnings; the coordinated sequence isolates the melee warning, clears it during the gap, shows the beam's fixed target and miss after displacement, then gives the brute its own large warning and contact effect. The active actor and central cue remain visible in all inspected layouts. Existing touch controls and dialogue cover portions of outer ring arcs, especially at 667 pixels, without introducing a new hidden core warning in these views.
+
+The current visual evasion still uses the fixture's validated walkable displacement. These frames and simulation traces support the bounded campaign coordination contract, not native-input latency, physical-phone ergonomics, Safari behavior or later AI-002 spacing. The exhaustive earlier source and visual review is retained above; unchanged component code was not retested locally. No runtime, tests, backlog or `review.json` were changed. **No public AI-001 blocker was found.**

@@ -112,3 +112,30 @@ On 2026-12-19, independent editor /root/review_combat_enemies_v030 confirmed the
 Complete remote-tree comparison against the prior integration review found only the mission touch-driver correction, service comparison staging and spaceship-only runner assertions. Combat runtime and its verifier are unchanged. Existing assembled HTML still hashes to aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842. The detailed delta audit is recorded in company/programs/v030-integration-review.md.
 
 This update records the successful current job and published artifact metadata; the manual visual evidence remains the directly inspected frames described above. The current archive was not downloaded again and no new image inspection is claimed. Component acceptance carries forward. Full candidate completion and subsequent public verification remain required before live status.
+
+## Public component acceptance: production run 73
+
+On 2026-12-19, independent editor `/root/review_combat_enemies_v030` **accepts COM-001 on the published build** after checking its current public reports and critical original render sequences. This decision covers Faultline's third-basic presentation increment. Integration retains responsibility for the complete release and ticket-state transition. The preceding 9,835 bytes remain unchanged, SHA-256 `a31ca35087548c7c49c2c195813405c2676bca2eaca93f2ad2440f71e9cdb03d`.
+
+| Binding | Exact reference |
+| --- | --- |
+| Public game | https://damiensandoval77-lang.github.io/Worlds-Collide/ |
+| Production run / branch | `50458562435` / `main` |
+| Published source | `609ed3179e3e8b80106facde16a5577a9b3e134b` |
+| Accepted source tree | `7797b8e33de5eb432cd8d86aaa5e55c72d79376c` |
+| Artifact ID / name | `17300725205` / `live-combat-50458562435` |
+| Independently calculated ZIP SHA-256 | `718aaa7abd6c09aa1ac58b0c942cd9fa0741e654f4eee934f30ff08f083c9c90` |
+| Public department `report.json` SHA-256 | `64fa8641423866ee154a7b71b231d867c8b33636ddc78349a327fa38a720a8d8` |
+| Public finisher `live-report.json` SHA-256 | `6e226b2e3a7ed7811d717646e90f87dbc33aa18ca2de44f5719f69631828a5dc` |
+
+The saved GitHub artifact metadata binds the archive to this run and source; its digest matches the local ZIP calculation. All 74 extracted files match their archive members. Current evidence is under `_qa/departments-v030/run-50458562435/live-combat-50458562435/`. The reviewed workflow supplies the deployment's Pages URL as `GAME_URL` to the live department job. Integration's completed public-core verification provides the exact public-byte and retained gameplay binding: 1,596,032-byte HTML, SHA-256 `aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842`. This editor did not launch another browser or repeat the accepted source tests.
+
+Both public reports pass. There are **six department groups, three successful layouts, four scenarios and ten lifecycle cases per layout, and 72 paired PNGs**. Desktop is 1100×650; touch layouts are 844×390 and 667×375. All recorded input events are trusted, and each layout has an empty page-error list. The native attack and held-movement inputs run within the existing staged training fixture and controlled simulation clock.
+
+The current captures retain the authoritative **0.16-second windup and 0.64-second action**. The 119-unit boundary target takes 46 damage; the 121-unit target and wall-obstructed target take none. Stationary and moving hit scenarios confirm two and three targets respectively, with unchanged damage per struck target. Miss and cancellation deal zero damage. The pose settles with no retained swing; the subsequent skill, ultimate, reset, hero-switch and death cases have zero finisher contribution. The pause/resume case also passes.
+
+All 36 paired render samples have equal simulation time, player/enemy state and progression/campaign values. Every recovery pair, and every miss/cancel contact pair, records zero changed pixels. Hit anticipation/contact samples remain visibly different; for example, 667 moving-hit windup/contact change 2,760/2,571 pixels. Paired renders retain five draw calls and zero new dynamic-array or pose-storage allocations. The earlier source review remains the basis for the retained buffer and transition-history safeguards.
+
+**Nineteen current public original PNGs were directly opened:** desktop and 844 stationary-hit paired windup/contact frames; 667 moving-hit paired windup/contact plus after-recovery; and the 667 miss and cancel after-windup/contact/recovery sequences. The anticipation still changes the upper-body silhouette clearly at both touch widths. Confirmed contact adds the bounded shoulder/arm emphasis while the underlying lower-body pose and movement remain intact. The moving sequence continues across the course; recovery retains its ordinary follow-through. Misses retain the empty strike without the confirmed-contact accent. Cancellation resumes the underlying dodge/movement without a late finisher. No new limb separation, body scaling or camera displacement is visible in the inspected sequences. Some peripheral training enemies sit beneath the existing touch controls; the reviewed hero pose and primary contact remain visible.
+
+This public acceptance does not imply manual inspection of all 72 PNGs, physical-device performance or ergonomics, Safari validation, a complete campaign playthrough, or completion of COM-002 and later combat work. No runtime, tests, backlog or `review.json` changed. **No public COM-001 blocker was found.**

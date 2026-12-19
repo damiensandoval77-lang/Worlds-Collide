@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/combat/BRIEF.md": "f402fbf9ab726f2fd76420acc137d96a0856fa9f6b548edc6e1b021cabb1a11a",
-    "company/departments/combat/backlog.json": "c503ab050cbcf3e29d62f0d07184864c39ccdefb3e80c938bcc105f50ac0e08e"
+    "company/departments/combat/backlog.json": "9e69d853154d0d1860388113f181089426ec712875ef5d3ea9ab687b262ffbaa"
   },
   "findings": [
     {
@@ -49,6 +49,34 @@
       "component_review": "company/departments/combat/COM-001-REVIEW.md",
       "preview_source": "83d5e09d55dcdb9d0b21d43822d39020e6292ddc",
       "note": "Independent editor verified the backlog diff changes only this first ticket state. Component source and rendered evidence are accepted; full candidate release and exact public verification remain pending. Original design review identity, status and findings are retained."
+    },
+    {
+      "editor_agent": "/root/review_combat_enemies_v030",
+      "date": "2026-12-19",
+      "ticket": "COM-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "metadata_baseline_commit": "afae41ba3a035727278ed1f5fb9e19d6c881ef9a",
+      "prior_backlog_sha256": "c503ab050cbcf3e29d62f0d07184864c39ccdefb3e80c938bcc105f50ac0e08e",
+      "new_backlog_sha256": "9e69d853154d0d1860388113f181089426ec712875ef5d3ea9ab687b262ffbaa",
+      "scope_and_acceptance_unchanged": true,
+      "dependencies_unchanged": true,
+      "later_tickets_unchanged": true,
+      "company_future_tickets_queued": 18,
+      "component_review": "company/departments/combat/COM-001-REVIEW.md",
+      "component_review_sha256": "f8518344b771b84a45e7c6ece8a82f7765a5e9ba7554a6d7af67db144a30074e",
+      "game_commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+      "game_tree": "7797b8e33de5eb432cd8d86aaa5e55c72d79376c",
+      "production_run": 50458562435,
+      "production_jobs_passed": 14,
+      "live_job": 155710100909,
+      "live_job_conclusion": "success",
+      "artifact_id": 17300725205,
+      "artifact_name": "live-combat-50458562435",
+      "artifact_zip_sha256": "718aaa7abd6c09aa1ac58b0c942cd9fa0741e654f4eee934f30ff08f083c9c90",
+      "public_html_sha256": "aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842",
+      "decision": "approved_state_only_live_transition",
+      "note": "Independently compared the backlog to the metadata baseline: only COM-001 changes from review to live, including an exact byte comparison after replacing that one state value. Scope, acceptance, dependencies and COM-002 through COM-004 are unchanged. Verified all 14 production jobs succeeded and bound the successful live Combat job/artifact to the exact published game; the component's independent public report and critical-frame decision are accepted. Integration confirmed all six independent public component decisions. All 18 future tickets remain queued. Original design reviewer identity, status, findings and prior state review are retained."
     }
   ]
 }

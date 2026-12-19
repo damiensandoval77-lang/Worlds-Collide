@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/spaceship/BRIEF.md": "113720160650662bb5f12e240de40262dfcad8e0d93a2896e685fa58be3ae6e3",
-    "company/departments/spaceship/backlog.json": "58842c878d2817140617cc20c66911a59c83070561e7c52bcaee96b3dd1e1176"
+    "company/departments/spaceship/backlog.json": "01d5715e0234bbb4e4e6b64076f28c7b0e2517449e155da34ee3184a2fcac1f1"
   },
   "findings": [
     {
@@ -40,17 +40,55 @@
       "resolution": "Freeze while paused, retain state within the same hub instance, reset for training/rebuild, and test duplicate events."
     }
   ],
-  "state_review": {
-    "editor_agent": "/root/review_art_ship_v030",
-    "ticket": "SHIP-001",
-    "from_state": "ready",
-    "to_state": "review",
-    "prior_backlog_sha256": "49debaeb0800fa43786b10e638e7b58364bb1097bb0b5bd167f884b877742364",
-    "reviewed_backlog_sha256": "58842c878d2817140617cc20c66911a59c83070561e7c52bcaee96b3dd1e1176",
-    "scope_and_acceptance_unchanged": true,
-    "other_ticket_states_unchanged": true,
-    "component_review": "company/departments/spaceship/SHIP-001-REVIEW.md",
-    "preview_source_commit": "23b4b38dd688a89fbd7213dffd337a7e1787acef",
-    "publication_status": "Focused component source, rendered/input and matched idle-control acceptance passed in run 50454263907. Combined release-candidate and public/live acceptance remain pending."
-  }
+  "state_review": [
+    {
+      "editor_agent": "/root/review_art_ship_v030",
+      "ticket": "SHIP-001",
+      "from_state": "ready",
+      "to_state": "review",
+      "prior_backlog_sha256": "49debaeb0800fa43786b10e638e7b58364bb1097bb0b5bd167f884b877742364",
+      "reviewed_backlog_sha256": "58842c878d2817140617cc20c66911a59c83070561e7c52bcaee96b3dd1e1176",
+      "scope_and_acceptance_unchanged": true,
+      "other_ticket_states_unchanged": true,
+      "component_review": "company/departments/spaceship/SHIP-001-REVIEW.md",
+      "preview_source_commit": "23b4b38dd688a89fbd7213dffd337a7e1787acef",
+      "publication_status": "Focused component source, rendered/input and matched idle-control acceptance passed in run 50454263907. Combined release-candidate and public/live acceptance remain pending."
+    },
+    {
+      "editor_agent": "/root/review_art_ship_v030",
+      "ticket": "SHIP-001",
+      "from_state": "review",
+      "to_state": "live",
+      "state_diff_baseline_commit": "afae41ba3a035727278ed1f5fb9e19d6c881ef9a",
+      "prior_backlog_sha256": "58842c878d2817140617cc20c66911a59c83070561e7c52bcaee96b3dd1e1176",
+      "reviewed_backlog_sha256": "01d5715e0234bbb4e4e6b64076f28c7b0e2517449e155da34ee3184a2fcac1f1",
+      "scope_and_acceptance_unchanged": true,
+      "dependencies_unchanged": true,
+      "other_ticket_states_unchanged": true,
+      "later_tickets_unchanged": true,
+      "component_review": "company/departments/spaceship/SHIP-001-REVIEW.md",
+      "component_review_sha256": "28f8e33a0aac10c0c9487e12e932390f007683d33f26d65c67c365c813f39cc3",
+      "published_source_commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+      "published_branch": "main",
+      "production_run": {
+        "id": 50458562435,
+        "number": 73,
+        "conclusion": "success",
+        "successful_jobs": 14,
+        "metadata": "_qa/departments-v030/main-production-final.json"
+      },
+      "live_job": {
+        "id": 155710100891,
+        "name": "Verify live spaceship increment",
+        "conclusion": "success"
+      },
+      "live_artifact": {
+        "id": 17299828556,
+        "name": "live-spaceship-50458562435",
+        "sha256": "91181370a3e5ae3cba99196eb5591ceb3d0fd42e20df07c6d07001b54d17f6de"
+      },
+      "publication_status": "Live component acceptance verified; coordinator confirmed all 14 production jobs and all six independent public component reviews passed.",
+      "state_transition_inventory": "_qa/departments-v030/live-state-transitions.json"
+    }
+  ]
 }

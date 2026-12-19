@@ -2,6 +2,8 @@
 
 User direction: every department must keep improving after the v0.29 ship expansion. This pass advances one reviewed playable increment in each department. It does not mark the remaining roadmap complete or create an unattended agent service.
 
+Current result: **v0.30 is live and accepted**, with one shipped increment from every department. The final public evidence is recorded below and in the [release record](living-worlds-release.md).
+
 Baseline game: e00df9cacd68fd302c9e5e99a06d8c5fa78e6578 (verified v0.29). Coordinator baseline: 51e7d91a432f5b7194c267fa528401491193b3a2.
 
 | Department | Increment | Current observed state |
@@ -48,3 +50,14 @@ The mission editor rejected the first 667×375 transfer-group screenshots becaus
 Candidate #72 completed successfully: all six department jobs and the retained full verification job passed. Full evidence artifact `17297314889` has ZIP SHA-256 `a523709d55a88bd94898a46687e056f28d631776e133081b114b4043409407a9`. The full job again recorded 97 RPG groups, 98 ship screenshots, 20 real-input ship sequences, all six hero rendering/play checks and `MISSION INPUT SMOKE PASS`.
 
 On December 19, 2026 at 2:13 AM America/New_York, Integration and main were fast-forwarded to the exact accepted commit `609ed3179e3e8b80106facde16a5577a9b3e134b`, using expected prior heads and no force. [Production workflow #73](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435) identifies that exact main commit and is running. v0.30 is not yet confirmed public. All first-increment tickets remain in `review` until publication, exact public-byte comparison and every public-game gate pass.
+
+
+## Final public acceptance
+
+Production #73 completed all **fourteen required jobs** successfully on December 19, 2026 at **3:21 AM Eastern** (`2026-12-19T08:21:07Z`), on the exact accepted main commit `609ed3179e3e8b80106facde16a5577a9b3e134b`. The assembled and public HTML both hash to `aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842`. The normal player page displays V0.30 and Board Zenith enters the rendered Operations Commons.
+
+The public-core suite passed 97 RPG groups, all six hero rendering/play checks and the mission-input smoke check. All six live department jobs passed. Independent editors verified the six public artifact ZIP digests and inspected current original images and report metadata; every bounded component was accepted. The [release record](living-worlds-release.md) and [acceptance data](v030-public-acceptance.json) retain exact jobs, artifacts, review hashes and limits.
+
+The six first tickets move from `review` to `live` only after those outcomes. Independent state reviews preserve each original design approval, hash the changed backlog, and verify that only the first state changed. All eighteen later tickets retain their original scope, criteria and dependencies. Next-iteration design and measurement preparations are linked from the company board; no future implementation or unattended service is claimed.
+
+The earlier rejected mission view remains part of this history. Current manual camera input exposes the rescue formations, while broader automatic city framing remains an improvement area. Nightglass remains a modest material refinement, and actual physical iPhone/Safari performance remains unmeasured. These limits are retained alongside the successful v0.30 release gates.

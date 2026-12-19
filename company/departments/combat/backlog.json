@@ -5,7 +5,7 @@
       "id": "COM-001",
       "title": "Align Faultline's third-hit presentation with existing windup and confirmed contact",
       "priority": 1,
-      "state": "review",
+      "state": "live",
       "scope": [
         "Build features/combat/finisher-presentation.js as a presentation-only sampler for Faultline's third basic.",
         "Add anticipation and confirmed-contact pose accents using the retained rig and authoritative phase; keep normal follow-through on misses.",

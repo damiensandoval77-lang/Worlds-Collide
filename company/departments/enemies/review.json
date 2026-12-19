@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/enemies/BRIEF.md": "d00badc1e551b5bdd28199a9ce2f64346426d72d5d8672275a6434328d317549",
-    "company/departments/enemies/backlog.json": "dfe4ec96cbc8dfd47b088c1a0c3dfbf084493176d37c6ad6c46684768b034dd6"
+    "company/departments/enemies/backlog.json": "dd0139eb0c60370e13a39af58d88119b004a0058c4ec3d0eff69ef6cd36f608a"
   },
   "findings": [
     {
@@ -54,6 +54,34 @@
       "component_review": "company/departments/enemies/AI-001-REVIEW.md",
       "preview_source": "83d5e09d55dcdb9d0b21d43822d39020e6292ddc",
       "note": "Independent editor verified the backlog diff changes only this first ticket state. Component source and rendered evidence are accepted; full candidate release and exact public verification remain pending. Original design review identity, status and findings are retained."
+    },
+    {
+      "editor_agent": "/root/review_combat_enemies_v030",
+      "date": "2026-12-19",
+      "ticket": "AI-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "metadata_baseline_commit": "afae41ba3a035727278ed1f5fb9e19d6c881ef9a",
+      "prior_backlog_sha256": "dfe4ec96cbc8dfd47b088c1a0c3dfbf084493176d37c6ad6c46684768b034dd6",
+      "new_backlog_sha256": "dd0139eb0c60370e13a39af58d88119b004a0058c4ec3d0eff69ef6cd36f608a",
+      "scope_and_acceptance_unchanged": true,
+      "dependencies_unchanged": true,
+      "later_tickets_unchanged": true,
+      "company_future_tickets_queued": 18,
+      "component_review": "company/departments/enemies/AI-001-REVIEW.md",
+      "component_review_sha256": "4afce0f6dc124e09691dca15e3ce7c300cdc732e0387ee9f49d9c65bde40f3e5",
+      "game_commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+      "game_tree": "7797b8e33de5eb432cd8d86aaa5e55c72d79376c",
+      "production_run": 50458562435,
+      "production_jobs_passed": 14,
+      "live_job": 155710100934,
+      "live_job_conclusion": "success",
+      "artifact_id": 17299774397,
+      "artifact_name": "live-enemies-50458562435",
+      "artifact_zip_sha256": "f9c34bfbf7f055eafea98bfaf2a7a9fdc8e3c7bb4e8e51a2c321d2ecd50810a6",
+      "public_html_sha256": "aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842",
+      "decision": "approved_state_only_live_transition",
+      "note": "Independently compared the backlog to the metadata baseline: only AI-001 changes from review to live, including an exact byte comparison after replacing that one state value. Scope, acceptance, dependencies and AI-002 through AI-004 are unchanged. Verified all 14 production jobs succeeded and bound the successful live Enemies job/artifact to the exact published game; the component's independent public report and critical-frame decision are accepted. Integration confirmed all six independent public component decisions. All 18 future tickets remain queued. Original design reviewer identity, status, findings and prior state review are retained."
     }
   ]
 }

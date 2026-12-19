@@ -84,3 +84,35 @@ In the matched sequences, the control retains its small original idle movement a
 The local runtime module and corrected ship verifier/shared runner were rehashed at final review and still match the accepted hashes above. **SHIP-001 is accepted as the bounded service-diagnostic component.** Its status stays `review` while the coordinator binds all departments to the exact combined release and verifies public delivery.
 
 Combined six-hero, ship/camera/input, campaign/save, release-candidate and public-byte/live gates remain the coordinator's responsibility. No local browser was launched during this review. Chromium touch emulation and software rendering do not establish physical iPhone/Safari acceptance or phone FPS. This editor modified the two component review reports and the explicitly authorized state-only backlog/review metadata; source, runtime and acceptance tests remained read-only.
+
+## Current public artifact review — production #73
+
+**SHIP-001's current public component evidence is independently accepted for source `609ed3179e3e8b80106facde16a5577a9b3e134b`. No component blocker remains.** The actual diagnostic is visible under player-controlled framing, completes once after three simulation seconds, and retains the matched idle control, native-input, lifecycle, spatial and resource contracts. The coordinator owns the final complete-release decision and ticket-state transitions; this review changes no backlog or design-review metadata.
+
+| Public evidence | Exact reference |
+| --- | --- |
+| Main workflow | [Production run 50458562435 (#73)](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435) |
+| Source recorded in artifact/workflow metadata | `609ed3179e3e8b80106facde16a5577a9b3e134b` |
+| Public spaceship job | `155710100891`, `Verify live spaceship increment`, completed successfully |
+| Artifact | `17299828556`, `live-spaceship-50458562435` |
+| Independently recomputed ZIP SHA-256 | `91181370a3e5ae3cba99196eb5591ceb3d0fd42e20df07c6d07001b54d17f6de` |
+
+The editor inspected the 90-file artifact under `_qa/departments-v030/run-50458562435/live-spaceship-50458562435/`, recomputed its ZIP digest, and checked the saved GitHub artifact and final workflow metadata for the exact run, main source and successful public job. Both original service reports and the combined **17-group** department report pass. All three layouts record empty error lists and the reviewed frames contain no game error, GL error or context loss.
+
+Independently recomputed all **15 current idle-control/active comparisons** from the original reports. For desktop 1100×650, touch 844×390 and touch 667×375, the paired clocks match exactly at approximately 7.75, 8.50, 9.25, 10.00 and 10.75 seconds. Position, hero pixel bounds, projected arm bounds and actual camera eye/target/anchor/boom/safe distance/opacity/FOV match exactly. Every idle control has elapsed zero, no visual override and zero starts/completions/cancellations. Candidate elapsed samples are 0, 0.75, 1.5, 2.25 and 3 seconds within numerical tolerance; the final sample is `complete` at exactly 3, with one start, one completion and no cancellation.
+
+All **18 hero/layout approaches** are present and grounded. Each layout records native input for initial framing and a second manual view. The real walk-away case cancels at about **1.2 simulation seconds**, at **141.487033 units**, with one cancellation and zero completions. The recorded pause/portrait and stale rebuild/deck/training/mission-release cases pass, and the successful browser groups retain cancelled/outside/airborne release, simultaneous movement/look, provider/reset/reload and activity-only save checks. No extra local browser or old source-test rerun was used to make this decision.
+
+The candidate's conservative arm volume is unchanged. All compared limb/joint sight samples have no intervening solid, hero overlap or UI overlay, and their sampled elbow/end positions stay inside that volume. Full hero opacity remains one. All compared render counters are finite and equal, retaining **four draw calls, 487,920 non-hero stream bytes and one 551,240-byte Faultline upload**, without added static uploads, cache rebuilds or recurring dynamic-array/pose-storage allocation. The 667-wide timed intervals record 1,565, 1,124, 1,349 and 1,408 changed arm-mask pixels; these measurements supplement the actual visible motion rather than substituting for its review.
+
+The editor opened **14 current original full-frame PNGs**: the matched 1.5-second idle/active pair in each of the three layouts; start and complete at both phone widths; the 667 manual view and cancellation; the 844 approach; and desktop completion. The ordinary approach clearly offers the manual-view hint. In the framed views, the arm's larger lift, amber active joint and mint ready state are visible at native phone size; the progress/ready and cancellation text remain readable, with the hero and controls clear. The second manual view retains the completed arm. No new visual blocker was found.
+
+For carried evidence, 61 of the 87 current PNGs are byte-identical to the previously reviewed matched-control artifact. Of the 26 differing PNGs, 25 full frames differ only inside the small HUD portrait tile; the remaining arm crop differs at its upper edge while its corresponding full frame is byte-identical. Current full-frame inspection and the independently recomputed scene/timing comparisons support acceptance. This addendum does not claim that every current PNG was reopened or that the complete archive is image-identical to the earlier one.
+
+| Current report | SHA-256 |
+| --- | --- |
+| `service-diagnostic/live-baseline-acceptance-report.json` | `148deb1da951cf2773f28b9994182b3c0296c88132a2deabaddd69c4a18f60d6` |
+| `service-diagnostic/live-acceptance-report.json` | `26a0f6e476315b8a4034be0bf82aed2c60d0d793022556adf93e565351e9e661` |
+| `departments/spaceship/report.json` | `b7ad126bcaf606dfec106493764b74bd4dff1d0f62fe2679e40e834290b02ca3` |
+
+The current public source and rendered diagnostic therefore satisfy this department's bounded acceptance. The evidence is Chromium desktop/native browser touch emulation with software rendering; no physical iPhone/Safari, phone FPS or broader future-ship-feature completion is claimed. Only this component-review evidence was updated in this public-review pass.

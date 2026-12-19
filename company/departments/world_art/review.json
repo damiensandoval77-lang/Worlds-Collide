@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/world_art/BRIEF.md": "8f574248267482de0904d6ca87aac5fc95ad777329201ed32d73b7f6d16fdde4",
-    "company/departments/world_art/backlog.json": "49d4cc9793a106de850a03d7d4e73ceaf7175580806278e6bf07fa473a36d7a8"
+    "company/departments/world_art/backlog.json": "a32f10ae25091923560b4ad54dcef640ff482f639e125b4aa878e0e4bc2ad98b"
   },
   "findings": [
     {
@@ -35,17 +35,55 @@
       "resolution": "Added manifest-owned company/requests/world_art prefix."
     }
   ],
-  "state_review": {
-    "editor_agent": "/root/review_art_ship_v030",
-    "ticket": "ART-001",
-    "from_state": "ready",
-    "to_state": "review",
-    "prior_backlog_sha256": "b8c0b8a67f76267de9ab1b17a6446176dce05244bc42fe73cf5f24a6d42ffbae",
-    "reviewed_backlog_sha256": "49d4cc9793a106de850a03d7d4e73ceaf7175580806278e6bf07fa473a36d7a8",
-    "scope_and_acceptance_unchanged": true,
-    "other_ticket_states_unchanged": true,
-    "component_review": "company/departments/world_art/ART-001-REVIEW.md",
-    "preview_source_commit": "83d5e09d55dcdb9d0b21d43822d39020e6292ddc",
-    "publication_status": "Component material and visual review accepted; combined release-candidate and public/live acceptance remain pending."
-  }
+  "state_review": [
+    {
+      "editor_agent": "/root/review_art_ship_v030",
+      "ticket": "ART-001",
+      "from_state": "ready",
+      "to_state": "review",
+      "prior_backlog_sha256": "b8c0b8a67f76267de9ab1b17a6446176dce05244bc42fe73cf5f24a6d42ffbae",
+      "reviewed_backlog_sha256": "49d4cc9793a106de850a03d7d4e73ceaf7175580806278e6bf07fa473a36d7a8",
+      "scope_and_acceptance_unchanged": true,
+      "other_ticket_states_unchanged": true,
+      "component_review": "company/departments/world_art/ART-001-REVIEW.md",
+      "preview_source_commit": "83d5e09d55dcdb9d0b21d43822d39020e6292ddc",
+      "publication_status": "Component material and visual review accepted; combined release-candidate and public/live acceptance remain pending."
+    },
+    {
+      "editor_agent": "/root/review_art_ship_v030",
+      "ticket": "ART-001",
+      "from_state": "review",
+      "to_state": "live",
+      "state_diff_baseline_commit": "afae41ba3a035727278ed1f5fb9e19d6c881ef9a",
+      "prior_backlog_sha256": "49d4cc9793a106de850a03d7d4e73ceaf7175580806278e6bf07fa473a36d7a8",
+      "reviewed_backlog_sha256": "a32f10ae25091923560b4ad54dcef640ff482f639e125b4aa878e0e4bc2ad98b",
+      "scope_and_acceptance_unchanged": true,
+      "dependencies_unchanged": true,
+      "other_ticket_states_unchanged": true,
+      "later_tickets_unchanged": true,
+      "component_review": "company/departments/world_art/ART-001-REVIEW.md",
+      "component_review_sha256": "4c2fba8570bea4bee37ac764f130cb08af694d4f419ce2317689ae00c18daa7e",
+      "published_source_commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+      "published_branch": "main",
+      "production_run": {
+        "id": 50458562435,
+        "number": 73,
+        "conclusion": "success",
+        "successful_jobs": 14,
+        "metadata": "_qa/departments-v030/main-production-final.json"
+      },
+      "live_job": {
+        "id": 155710100907,
+        "name": "Verify live art increment",
+        "conclusion": "success"
+      },
+      "live_artifact": {
+        "id": 17299808483,
+        "name": "live-art-50458562435",
+        "sha256": "fab1b68992f625d61af3ce8ab47fe61c00342d5a8d32c759b920e3f7b860fe98"
+      },
+      "publication_status": "Live component acceptance verified; coordinator confirmed all 14 production jobs and all six independent public component reviews passed.",
+      "state_transition_inventory": "_qa/departments-v030/live-state-transitions.json"
+    }
+  ]
 }

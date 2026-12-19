@@ -1,0 +1,325 @@
+{
+  "schema_version": 1,
+  "acceptance": "accepted",
+  "run_id": 50458562435,
+  "run_number": 73,
+  "completed_at": "2026-12-19T08:21:07Z",
+  "game_commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+  "game_tree": "7797b8e33de5eb432cd8d86aaa5e55c72d79376c",
+  "public_url": "https://damiensandoval77-lang.github.io/Worlds-Collide/",
+  "version": "0.30-living-worlds",
+  "html_bytes": 1596032,
+  "html_sha256": "aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842",
+  "jobs": [
+    {
+      "id": 155692601823,
+      "name": "Verify candidate gameplay and phone interface",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155692601937,
+      "name": "Accept missions increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155692601963,
+      "name": "Accept spaceship increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155692601977,
+      "name": "Accept progression increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155692601999,
+      "name": "Accept art increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155692602046,
+      "name": "Accept enemies increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155692602141,
+      "name": "Accept combat increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155700036821,
+      "name": "Publish and verify live game",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155710100888,
+      "name": "Verify live missions increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155710100891,
+      "name": "Verify live spaceship increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155710100907,
+      "name": "Verify live art increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155710100909,
+      "name": "Verify live combat increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155710100934,
+      "name": "Verify live enemies increment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 155710100992,
+      "name": "Verify live progression increment",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "public_core": {
+    "rpg_groups": 97,
+    "hero_render_play_checks": 6,
+    "mission_input_smoke": "passed",
+    "artifact": {
+      "id": 17300430774,
+      "name": "live-screenshots-50458562435",
+      "size_in_bytes": 40110994,
+      "url": "https://api.github.com/repos/damiensandoval77-lang/Worlds-Collide/actions/artifacts/17300430774",
+      "archive_download_url": "https://api.github.com/repos/damiensandoval77-lang/Worlds-Collide/actions/artifacts/17300430774/zip",
+      "expired": false,
+      "created_at": "2026-12-19T08:14:40Z",
+      "expires_at": "2027-03-19T07:13:12Z",
+      "updated_at": "2026-12-19T08:14:40Z",
+      "digest": "sha256:3e513009973c7ca789cb59117f82ebf4f263252f961ff6b8f54682c8ad805544",
+      "workflow_run": {
+        "id": 50458562435,
+        "repository_id": 1501199530,
+        "head_repository_id": 1501199530,
+        "head_branch": "main",
+        "head_sha": "609ed3179e3e8b80106facde16a5577a9b3e134b"
+      }
+    },
+    "archive_digest_verification": "GitHub artifact metadata; public-core log independently recounted"
+  },
+  "candidate_coverage": {
+    "rpg_groups": 97,
+    "ship_screenshots": 98,
+    "real_input_ship_sequences": 20,
+    "hero_render_play_checks": 6,
+    "mission_input_smoke": "passed",
+    "focused_logic_groups": 79,
+    "art_array_checks": "separate"
+  },
+  "departments": {
+    "combat": {
+      "ticket": "COM-001",
+      "artifact_id": 17300725205,
+      "artifact_name": "live-combat-50458562435",
+      "archive_sha256": "718aaa7abd6c09aa1ac58b0c942cd9fa0741e654f4eee934f30ff08f083c9c90",
+      "archive_bytes": 30503470,
+      "download_sha256_verified": true,
+      "job_id": 155710100909,
+      "public_browser_groups": 6,
+      "report_sha256": "64fa8641423866ee154a7b71b231d867c8b33636ddc78349a327fa38a720a8d8",
+      "completed_at": "2026-12-19T08:17:21.137Z",
+      "independent_review": {
+        "editor": "/root/review_combat_enemies_v030",
+        "path": "company/departments/combat/COM-001-REVIEW.md",
+        "sha256": "f8518344b771b84a45e7c6ece8a82f7765a5e9ba7554a6d7af67db144a30074e",
+        "decision": "accepted"
+      },
+      "independent_state_review": {
+        "path": "company/departments/combat/review.json",
+        "sha256": "9539f8f07833579f7c0450572e91aac20593a3fcf3fe51268817e0dc39102e93"
+      }
+    },
+    "enemies": {
+      "ticket": "AI-001",
+      "artifact_id": 17299774397,
+      "artifact_name": "live-enemies-50458562435",
+      "archive_sha256": "f9c34bfbf7f055eafea98bfaf2a7a9fdc8e3c7bb4e8e51a2c321d2ecd50810a6",
+      "archive_bytes": 17543015,
+      "download_sha256_verified": true,
+      "job_id": 155710100934,
+      "public_browser_groups": 16,
+      "report_sha256": "2d68394fb98c7a2b523a1d5a8bfb8f73ecb8dc45f9288b367be176ceb75ac7c8",
+      "completed_at": "2026-12-19T08:16:55.463Z",
+      "independent_review": {
+        "editor": "/root/review_combat_enemies_v030",
+        "path": "company/departments/enemies/AI-001-REVIEW.md",
+        "sha256": "4afce0f6dc124e09691dca15e3ce7c300cdc732e0387ee9f49d9c65bde40f3e5",
+        "decision": "accepted"
+      },
+      "independent_state_review": {
+        "path": "company/departments/enemies/review.json",
+        "sha256": "608ba9e888489e2ea497cdd80265141b3cf3c3b3bdfe5a9cb06ff8ad69d96aee"
+      }
+    },
+    "art": {
+      "ticket": "ART-001",
+      "artifact_id": 17299808483,
+      "artifact_name": "live-art-50458562435",
+      "archive_sha256": "fab1b68992f625d61af3ce8ab47fe61c00342d5a8d32c759b920e3f7b860fe98",
+      "archive_bytes": 12807500,
+      "download_sha256_verified": true,
+      "job_id": 155710100907,
+      "public_browser_groups": 1,
+      "report_sha256": "3222053c92e0da05e3fdac380f665de48e0731180aae33952bdbef8746e90105",
+      "completed_at": "2026-12-19T08:18:28.628Z",
+      "independent_review": {
+        "editor": "/root/review_art_ship_v030",
+        "path": "company/departments/world_art/ART-001-REVIEW.md",
+        "sha256": "4c2fba8570bea4bee37ac764f130cb08af694d4f419ce2317689ae00c18daa7e",
+        "decision": "accepted"
+      },
+      "independent_state_review": {
+        "path": "company/departments/world_art/review.json",
+        "sha256": "2fc564c71afb4f43cbc67f0ad8999a297c790a6b8f5f4f9a45b87b9e1ff65ac1"
+      }
+    },
+    "spaceship": {
+      "ticket": "SHIP-001",
+      "artifact_id": 17299828556,
+      "artifact_name": "live-spaceship-50458562435",
+      "archive_sha256": "91181370a3e5ae3cba99196eb5591ceb3d0fd42e20df07c6d07001b54d17f6de",
+      "archive_bytes": 15047801,
+      "download_sha256_verified": true,
+      "job_id": 155710100891,
+      "public_browser_groups": 17,
+      "report_sha256": "b7ad126bcaf606dfec106493764b74bd4dff1d0f62fe2679e40e834290b02ca3",
+      "completed_at": "2026-12-19T08:21:04.257Z",
+      "independent_review": {
+        "editor": "/root/review_art_ship_v030",
+        "path": "company/departments/spaceship/SHIP-001-REVIEW.md",
+        "sha256": "28f8e33a0aac10c0c9487e12e932390f007683d33f26d65c67c365c813f39cc3",
+        "decision": "accepted"
+      },
+      "independent_state_review": {
+        "path": "company/departments/spaceship/review.json",
+        "sha256": "b41809faaee2d5d216cc3876291dda38844f36489cb95e634771261d3695ba97"
+      }
+    },
+    "missions": {
+      "ticket": "MIS-001",
+      "artifact_id": 17299808768,
+      "artifact_name": "live-missions-50458562435",
+      "archive_sha256": "46fe307a3ecb022b73c1f60f5d1c6cce8f385b3fdd5b96301036975ad93fd6ce",
+      "archive_bytes": 2928311,
+      "download_sha256_verified": true,
+      "job_id": 155710100888,
+      "public_browser_groups": 5,
+      "report_sha256": "eb0bcbc58330e6770fc2e9856c0e353f50b8ac1a1322ebd74a8072d96adf7fc3",
+      "completed_at": "2026-12-19T08:20:32.030Z",
+      "independent_review": {
+        "editor": "/root/review_missions_progression_v030",
+        "path": "company/departments/missions/MIS-001-REVIEW.md",
+        "sha256": "99de2d2228f9a03c6082b0b07fe71b2c99dc906276b778a9c7ad7a8b88807883",
+        "decision": "accepted"
+      },
+      "independent_state_review": {
+        "path": "company/departments/missions/review.json",
+        "sha256": "cc46ee58f53f7669adeffb25a44b0acb6899d263aaedc00143263c442f80edb7"
+      }
+    },
+    "progression": {
+      "ticket": "PROG-001",
+      "artifact_id": 17299988634,
+      "artifact_name": "live-progression-50458562435",
+      "archive_sha256": "dddaa926020a87e6d61d033a36464359f95be0962a67ff3b542616b407487cc2",
+      "archive_bytes": 1587514,
+      "download_sha256_verified": true,
+      "job_id": 155710100992,
+      "public_browser_groups": 10,
+      "report_sha256": "f70f8fa77ccdaf7abd66029d9f052a6ad40258fa5cfb9c8e953e6d393820ba5e",
+      "completed_at": "2026-12-19T08:16:16.575Z",
+      "independent_review": {
+        "editor": "/root/review_missions_progression_v030",
+        "path": "company/departments/progression/PROG-001-REVIEW.md",
+        "sha256": "cba801e81996c794048e2ef501c66cc993ab22ac1d6944c2dcf75136c26fe905",
+        "decision": "accepted"
+      },
+      "independent_state_review": {
+        "path": "company/departments/progression/review.json",
+        "sha256": "6d612265be6ae49bdd8c28ce2fafc9c280f43e1bd97e44079798b244a3a54776"
+      }
+    }
+  },
+  "state_transitions": [
+    {
+      "department": "combat",
+      "ticket": "COM-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "prior_backlog_sha256": "c503ab050cbcf3e29d62f0d07184864c39ccdefb3e80c938bcc105f50ac0e08e",
+      "new_backlog_sha256": "9e69d853154d0d1860388113f181089426ec712875ef5d3ea9ab687b262ffbaa"
+    },
+    {
+      "department": "enemies",
+      "ticket": "AI-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "prior_backlog_sha256": "dfe4ec96cbc8dfd47b088c1a0c3dfbf084493176d37c6ad6c46684768b034dd6",
+      "new_backlog_sha256": "dd0139eb0c60370e13a39af58d88119b004a0058c4ec3d0eff69ef6cd36f608a"
+    },
+    {
+      "department": "world_art",
+      "ticket": "ART-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "prior_backlog_sha256": "49d4cc9793a106de850a03d7d4e73ceaf7175580806278e6bf07fa473a36d7a8",
+      "new_backlog_sha256": "a32f10ae25091923560b4ad54dcef640ff482f639e125b4aa878e0e4bc2ad98b"
+    },
+    {
+      "department": "spaceship",
+      "ticket": "SHIP-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "prior_backlog_sha256": "58842c878d2817140617cc20c66911a59c83070561e7c52bcaee96b3dd1e1176",
+      "new_backlog_sha256": "01d5715e0234bbb4e4e6b64076f28c7b0e2517449e155da34ee3184a2fcac1f1"
+    },
+    {
+      "department": "missions",
+      "ticket": "MIS-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "prior_backlog_sha256": "13dbeb26f1f25e91b021ed4d1a259cededb4a11142bd6980b9c7bcfc887382c3",
+      "new_backlog_sha256": "7fe4203f3e5ac45ea2e2d51c61e67e7360853033ae44fa6500483e208bafabe0"
+    },
+    {
+      "department": "progression",
+      "ticket": "PROG-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "prior_backlog_sha256": "71b5012747f95d3fadc00d4f2d633efc2f659425fcb2785c4916c75c8c51697b",
+      "new_backlog_sha256": "3fac37ce98ba8c1d8e1165ab98de0836586e0ea96b109c9aff05d9d5f921d213"
+    }
+  ],
+  "queued_tickets_remaining": 18,
+  "limits": [
+    "Chromium desktop and emulated touch; physical iPhone, Safari and device FPS unmeasured.",
+    "Forty-eight hero/chapter combinations and 144 targets are route reachability, not full combat playthroughs.",
+    "Staged combat and controlled simulation fixtures are recorded in component reviews.",
+    "Automatic north-facing Meridian views retain facade/cutout limitations; normal manual camera exposes rescue formations.",
+    "ART-001 is a subtle material refinement; remaining hero artwork and 18 later tickets are future work."
+  ]
+}

@@ -2,7 +2,7 @@
 
 ## Current release state
 
-**Final public acceptance is pending.** All seven pre-publication jobs in production #73 passed. Version 0.30 is now served at the public URL and its exact byte comparison passed. The normal, unparameterized player page displays V0.30 and Board Zenith enters the rendered Operations Commons. The full public-game suite is running; the six live department jobs remain pending. Tickets are not marked live until all required gates and live-evidence reviews finish.
+**v0.30 is live and accepted. All 14 production jobs and all six independent public component reviews passed.** The public game matches the accepted build byte for byte. The normal, unparameterized player page displays V0.30 and Board Zenith enters the rendered Operations Commons. The six first department increments are now live; the remaining eighteen tickets continue as future work.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
@@ -57,7 +57,22 @@ The mission editor rejected an earlier small-phone view because a building obscu
 
 ## Public acceptance evidence
 
-Pending production #73. Record the exact public-byte result, public RPG/gameplay outcome, six live department artifacts and independent live-evidence decisions before marking tickets live.
+Production #73 completed successfully on December 19, 2026 at **3:21 AM Eastern** (`2026-12-19T08:21:07Z`), on the exact accepted main commit. All fourteen jobs passed: the retained full candidate, six candidate department gates, publication/public-core verification and six public department gates. The public-byte check at 2:39 AM Eastern returned the same HTML SHA-256 for the assembled artifact and public response. A separate normal player-page inspection showed V0.30 and entered the rendered Operations Commons.
+
+The public-core job `155700036821` recorded **97 RPG groups, all six heroes rendered and played, and MISSION INPUT SMOKE PASS**. Its artifact is [17300430774](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435/artifacts/17300430774), ZIP SHA-256 `3e513009973c7ca789cb59117f82ebf4f263252f961ff6b8f54682c8ad805544`. The main candidate independently repeated the 98 ship screenshots and 20 real-input ship sequences before publication.
+
+All six department artifact archives were downloaded, their SHA-256 values checked against GitHub's artifact metadata, and their contents inspected by independent editors. Each artifact belongs to this main commit and production run. Completed job logs identify the public Pages URL as `GAME_URL`.
+
+| Public department gate | Passing browser groups | Artifact | ZIP SHA-256 |
+| --- | ---: | --- | --- |
+| Combat | 6 | [17300725205](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435/artifacts/17300725205) | `718aaa7abd6c09aa1ac58b0c942cd9fa0741e654f4eee934f30ff08f083c9c90` |
+| Enemies | 16 | [17299774397](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435/artifacts/17299774397) | `f9c34bfbf7f055eafea98bfaf2a7a9fdc8e3c7bb4e8e51a2c321d2ecd50810a6` |
+| World Art | 1 matched-view/array group | [17299808483](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435/artifacts/17299808483) | `fab1b68992f625d61af3ce8ab47fe61c00342d5a8d32c759b920e3f7b860fe98` |
+| Spaceship | 17 | [17299828556](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435/artifacts/17299828556) | `91181370a3e5ae3cba99196eb5591ceb3d0fd42e20df07c6d07001b54d17f6de` |
+| Missions | 5 | [17299808768](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435/artifacts/17299808768) | `46fe307a3ecb022b73c1f60f5d1c6cce8f385b3fdd5b96301036975ad93fd6ce` |
+| Progression | 10 | [17299988634](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50458562435/artifacts/17299988634) | `dddaa926020a87e6d61d033a36464359f95be0962a67ff3b542616b407487cc2` |
+
+These groups differ in scope: one art group covers all eighteen matched view pairs and exact array checks; a mission group can cover all six heroes' routes. The counts are evidence inventory, not a percentage of game quality. All six independent public component reviews are accepted. The reviews linked above contain the exact public frames and metadata assessed, fixture limits and decisions. The [machine-readable acceptance record](v030-public-acceptance.json) binds the source, completed jobs, public artifacts and review hashes.
 
 ## Practical limits
 
@@ -73,4 +88,4 @@ Six department branches/worktrees preserve separate builder and independent edit
 
 The next bounded handoffs cover Stormwright's three basic poses, Meridian ranged-enemy spacing, Faultline's material study, two crew responses to Chapter 1 completion, one Nocturne disarm encounter, and reproducible mastery-pacing measurements. These are future preparation, not additional implemented features. Exact design approvals, dependencies and source bindings are linked from the [company board](../BOARD.md).
 
-Six first increments remain under release acceptance. Eighteen subsequent tickets retain their original scope and dependencies. Actual release evidence and independent state review must precede a live-state transition.
+The six first increments are live. Eighteen subsequent tickets retain their original scope, acceptance criteria and dependencies. The accepted v0.30 source is now available as their public baseline; future implementation still needs its own applicable shared-source agreement, candidate tests and independent rendered review. The next handoffs are preparation, not additional completed features.

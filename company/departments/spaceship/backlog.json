@@ -5,7 +5,7 @@
       "id": "SHIP-001",
       "title": "Activate one crew-led diagnostic in the existing drone service bay",
       "priority": 1,
-      "state": "review",
+      "state": "live",
       "scope": [
         "Implement one optional in-memory idle/running/complete activity under features/spaceship using the existing engineering technician and repair arm.",
         "Reuse one accepted Use activation through the existing input handlers; preserve movement and manual camera. Revalidate grounded/range/context eligibility at activation. Three simulation seconds complete the cycle; BRIEF.md defines running cancellation, pause/suspension, same-visit completed state and transition resets.",

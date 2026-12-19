@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/missions/BRIEF.md": "f1f73afe5fa511c15e1c939284c7faf783e9294584d4e580865961055a1b07c6",
-    "company/departments/missions/backlog.json": "13dbeb26f1f25e91b021ed4d1a259cededb4a11142bd6980b9c7bcfc887382c3"
+    "company/departments/missions/backlog.json": "7fe4203f3e5ac45ea2e2d51c61e67e7360853033ae44fa6500483e208bafabe0"
   },
   "findings": [
     {
@@ -54,6 +54,41 @@
       },
       "component_result": "Component approved: source, focused logic, all 5 Chromium groups, 12 native routes, 13 checkpoint/input states, and all 12 final native-arrival images independently reviewed. The 667x375 transfer visibility hold is resolved by measured ordinary native camera control. Automatic city facade framing remains a documented follow-up limitation; full candidate/public gates remain pending.",
       "pending_live_note": "The complete candidate and public deployment gates are pending. This state refresh does not mark the ticket live, completed, or production green; the original design review identity, status and findings remain intact."
+    },
+    {
+      "reviewer_agent": "/root/review_missions_progression_v030",
+      "kind": "state_only_live_acceptance",
+      "ticket": "MIS-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "prior_backlog_sha256": "13dbeb26f1f25e91b021ed4d1a259cededb4a11142bd6980b9c7bcfc887382c3",
+      "new_backlog_sha256": "7fe4203f3e5ac45ea2e2d51c61e67e7360853033ae44fa6500483e208bafabe0",
+      "comparison_base_commit": "afae41ba3a035727278ed1f5fb9e19d6c881ef9a",
+      "scope_and_acceptance_unchanged": true,
+      "unchanged_criteria": "Compared the full backlog against HEAD: exactly the first ticket state changes from review to live. All scope, acceptance, dependencies, priorities, titles, source paths and the later three queued tickets are unchanged. Original design reviewer identity, status and findings remain intact.",
+      "component_review": "company/departments/missions/MIS-001-REVIEW.md",
+      "component_review_sha256": "99de2d2228f9a03c6082b0b07fe71b2c99dc906276b778a9c7ad7a8b88807883",
+      "component_source_commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+      "production": {
+        "run_id": 50458562435,
+        "run_number": 73,
+        "commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+        "branch": "main",
+        "status": "completed",
+        "conclusion": "success",
+        "successful_jobs": 14,
+        "live_job_id": 155710100888,
+        "live_job_name": "Verify live missions increment",
+        "live_job_conclusion": "success",
+        "artifact_id": 17299808768,
+        "artifact_name": "live-missions-50458562435",
+        "artifact_zip_sha256": "46fe307a3ecb022b73c1f60f5d1c6cce8f385b3fdd5b96301036975ad93fd6ce",
+        "final_metadata_path": "_qa/departments-v030/main-production-final.json",
+        "state_transition_inventory": "_qa/departments-v030/live-state-transitions.json"
+      },
+      "component_result": "Public component accepted after independent archive integrity, both reports and all 12 original phone views: five passing groups, 12 native ground routes, 13 checkpoint/input states and four measured native camera drags. The 667x375 transfer formation is visible after ordinary camera movement. Automatic north-facing facade framing remains the documented follow-up limitation.",
+      "future_queue_note": "All 18 future tickets across the six departments remain queued; this live transition completes only the first increment per department and does not mark future work implemented or measured.",
+      "acceptance_limits": "This metadata acceptance binds the independently reviewed component artifacts to the completed production run. It adds no physical-device, Safari, device-frame-rate or human-playtime claim and changes no runtime, save, reward or future-ticket scope."
     }
   ]
 }

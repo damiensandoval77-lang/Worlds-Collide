@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/progression/BRIEF.md": "62e5840cd1757b30313d00bd9dc9690384f95df7b3af7314b1f8bb6cf4b1f7bb",
-    "company/departments/progression/backlog.json": "71b5012747f95d3fadc00d4f2d633efc2f659425fcb2785c4916c75c8c51697b"
+    "company/departments/progression/backlog.json": "3fac37ce98ba8c1d8e1165ab98de0836586e0ea96b109c9aff05d9d5f921d213"
   },
   "findings": [
     {
@@ -49,6 +49,41 @@
       },
       "component_result": "Component approved from run 50452430078: source, focused logic, 10 Chromium groups and 13 native-size images independently reviewed. Runtime fingerprints rechecked unchanged for current candidate 609ed3179e3e8b80106facde16a5577a9b3e134b; full candidate/public gates remain pending.",
       "pending_live_note": "The complete candidate and public deployment gates are pending. This state refresh does not mark the ticket live, completed, or production green; the original design review identity, status and findings remain intact."
+    },
+    {
+      "reviewer_agent": "/root/review_missions_progression_v030",
+      "kind": "state_only_live_acceptance",
+      "ticket": "PROG-001",
+      "prior_state": "review",
+      "new_state": "live",
+      "prior_backlog_sha256": "71b5012747f95d3fadc00d4f2d633efc2f659425fcb2785c4916c75c8c51697b",
+      "new_backlog_sha256": "3fac37ce98ba8c1d8e1165ab98de0836586e0ea96b109c9aff05d9d5f921d213",
+      "comparison_base_commit": "afae41ba3a035727278ed1f5fb9e19d6c881ef9a",
+      "scope_and_acceptance_unchanged": true,
+      "unchanged_criteria": "Compared the full backlog against HEAD: exactly the first ticket state changes from review to live. All scope, acceptance, dependencies, priorities, titles, source paths and the later three queued tickets are unchanged. Original design reviewer identity, status and findings remain intact.",
+      "component_review": "company/departments/progression/PROG-001-REVIEW.md",
+      "component_review_sha256": "cba801e81996c794048e2ef501c66cc993ab22ac1d6944c2dcf75136c26fe905",
+      "component_source_commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+      "production": {
+        "run_id": 50458562435,
+        "run_number": 73,
+        "commit": "609ed3179e3e8b80106facde16a5577a9b3e134b",
+        "branch": "main",
+        "status": "completed",
+        "conclusion": "success",
+        "successful_jobs": 14,
+        "live_job_id": 155710100992,
+        "live_job_name": "Verify live progression increment",
+        "live_job_conclusion": "success",
+        "artifact_id": 17299988634,
+        "artifact_name": "live-progression-50458562435",
+        "artifact_zip_sha256": "dddaa926020a87e6d61d033a36464359f95be0962a67ff3b542616b407487cc2",
+        "final_metadata_path": "_qa/departments-v030/main-production-final.json",
+        "state_transition_inventory": "_qa/departments-v030/live-state-transitions.json"
+      },
+      "component_result": "Public component accepted after independent archive integrity, both reports and all 13 original desktop/phone views: ten passing cases, actual capped XP deltas, distinct mastery/campaign/checkpoint saving failures, native one-use navigation and 844x390/667x375 orientation recovery.",
+      "future_queue_note": "All 18 future tickets across the six departments remain queued; this live transition completes only the first increment per department and does not mark future work implemented or measured.",
+      "acceptance_limits": "This metadata acceptance binds the independently reviewed component artifacts to the completed production run. It adds no physical-device, Safari, device-frame-rate or human-playtime claim and changes no runtime, save, reward or future-ticket scope."
     }
   ]
 }
