@@ -43,7 +43,7 @@ WC.shipDistrictArt=(()=>{
     control(r,'stellar-select','stellar',-110,70,-110,10);
    }else if(id==='research-lab'){
     feature(r,id+'-specimen','specimen',-220,85,112,88,174);
-    feature(r,id+'-probe','specimen',230,80,112,88,174,{variant:1});
+    feature(r,id+'-probe','specimen',140,-100,112,88,174,{variant:1});
     feature(r,id+'-analysis','labbench',-50,150,224,56,86);
    }else if(id==='crew-ready-room'){
     feature(r,id+'-lockers','lockers',195,30,60,140,128);
@@ -131,10 +131,14 @@ WC.shipDistrictArt=(()=>{
   }else if(f.kind==='specimen'){
    bevelBox(x,0,z,w,20,d,'#90aeae',9);bevelBox(x,20,z,w-12,16,d-12,'#315365',7);
    for(const q of[-1,1]){
-    const px=x+q*25;limb([px,36,z],[px,146,z],16,16,'#315965',0,8);limb([px,40,z],[px,142,z],11,11,q>0?'#7dced0':'#a1bfa7',.35,8);
+    const px=x+q*25,light=q>0?'#7dced0':'#a1bfa7';
+    // Open suspension frame: no opaque barrel encloses the specimen.
+    disc(px,38,z,17,17,'#587d89',.08,12);disc(px,144,z,17,17,'#90b5b7',.12,12);
+    box(px,46,z-16,6,89,2,light,.32);
+    limb([px,39,z],[px,61,z],1.2,1.2,light,.3,5);limb([px,115,z],[px,142,z],1.2,1.2,light,.3,5);
     for(const y of[38,86,144])hoop(px,y,z,18,2.2,'#c0d2c6',.08);
-    ellipsoid([px,87,z+6],[7,16+(f.variant||0)*8,7],q>0?'#d3c08a':'#ccdfb0',.35,0,3,6);
-    for(const s of[-1,1])limb([px+s*16,36,z-8],[px+s*16,149,z-8],1.7,1.7,'#99b8b9',0,5);
+    ellipsoid([px,87,z],[10,20+(f.variant||0)*5,10],q>0?'#d3c08a':'#ccdfb0',.35,0,4,6);
+    for(const s of[-1,1])for(const side of[-1,1])limb([px+s*14,36,z+side*10],[px+s*14,149,z+side*10],1.7,1.7,'#99b8b9',0,5);
    }
    bevelBox(x,151,z,w-8,20,d-8,'#a5beb6',7);screen(x,24,z+d/2-6,42,14,'#87c9d4');
   }else if(f.kind==='labbench'||f.kind==='sensorbench'){
