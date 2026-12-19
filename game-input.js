@@ -223,7 +223,14 @@ function wcPerformAction(id){
  else if(id==='ultimate')result=WC.ultimate();
  else if(id==='dash'){dash();result=p.dash>0;}
  else if(id==='jump'){if(WC.movement){WC.movement.jumpPress();WC.movement.jumpRelease();}else jump();result=p.jumpHeight>0||p.vJump>0||!!p.flight;}
- else if(id==='interact'){if(WC.contextInteraction().available){interact();result=true;}}
+ else if(id==='interact'){
+  const context=WC.contextInteraction(),priorWorld=buildings;
+  if(context.available){interact();result=true;
+   // Animate confirmed console/rescue use only; no motion on menu changes,
+   // lift travel, heavy cargo or the technician's matched service fixture.
+   if(!paused&&buildings===priorWorld&&!p.attack&&!p.dash&&!p.carry&&!p.flight&&WC.movement?.grounded()&&['relay','decode','mission-rescue'].includes(context.kind)&&rigAssets?.models[save.hero]?.motion?.interact)rigAction('interact',.65);
+  }
+ }
  wcInputState.lastAction=id;wcInputState.accepted=!!result;WC.updateHUD(true);return result;
 }
 // Some touch browsers emit a compatibility click with detail 0. That is

@@ -33,5 +33,7 @@ build['cameraControl']={'manualOrbit':True,'boundedPitch':True,'recenter':True,'
 build['touchControls']={'rightThumbJump':True,'customLayouts':True,'minimumTargetPixels':44,'joystickDeadzone':.07,'intentionalSteeringRebasesCamera':True,'separateLocalPreferences':True}
 build['movementResponse']={'speedBuffPercent':[25,15,18,10,12,22],'chargeWhileWalking':True,'responsiveStartStopTurn':True}
 build['departmentImprovements']={'combat':'confirmed-contact-finisher','enemyTurns':'chapter-1-ordinary-pilot','heroMaterial':'nightglass-face-collar-scarf','shipActivity':'technician-service-diagnostic','mission':'two-persistent-rescue-groups','progression':'actual-clear-receipt-and-replay'}
+animation=json.loads(Path('_site/assets/animations/catalog.json').read_text())
+build['animationPack']={'sourceSHA256':animation['sourceSHA256'],'sourceClips':43,'runtimeAssignments':sum(len(h['clips']) for h in animation['heroes']),'sourceJoints':65,'runtimeJoints':19,'rootMotion':False,'sourceCatalog':'assets/animations/catalog.json','motion':'source-retargeted-weighted-heroes'}
 Path('_site/build.json').write_text(json.dumps(build))
 print('Integrated reference-led ship art, original space vista and rear-readable hero materials')
