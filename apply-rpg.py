@@ -13,7 +13,7 @@ def replace_once(old, new):
 assert 'portrait-v16' in s, 'The working character renderer must be applied first'
 assert 'worlds-collide-rpg-v1' not in s, 'RPG layer already applied'
 css = Path('rpg-ui.css').read_text() + '\n' + Path('rpg-art.css').read_text()
-combat = Path('rpg-combat.js').read_text()
+combat = Path('rpg-combat.js').read_text() + '\n' + Path('features/combat/finisher-presentation.js').read_text()
 art_manifest = {}
 art_dir = Path('_site/assets/skills')
 art_dir.mkdir(parents=True, exist_ok=True)
@@ -37,7 +37,7 @@ replace_once("const stick=$('stick'),knob=$('knob');", '\n' + combat + '\n' + ar
 replace_once('<title>Worlds Collide</title>', '<title>Worlds Collide · Heroes Awaken</title>')
 replace_once("hub();menu();initRigs().then(", "document.documentElement.dataset.gameVersion='0.21-skill-art';hub();menu();initRigs().then(")
 # The query-gated verifier exercises the real game functions in isolated CI sessions.
-verify = Path('rpg-verify.js').read_text()
+verify = Path('rpg-verify.js').read_text() + '\n' + Path('tests/world_art/nightglass-study-fixture.js').read_text()
 replace_once("if(new URLSearchParams(location.search).has('verify'))window.__wcVerifyPixels=()=>{", verify + "\nif(new URLSearchParams(location.search).has('verify'))window.__wcVerifyPixels=()=>{")
 p.write_text(s)
 Path('_site/build.json').write_text(json.dumps({'version':'0.21-skill-art', 'sha256':hashlib.sha256(s.encode()).hexdigest(), 'skillArt':art_manifest}))

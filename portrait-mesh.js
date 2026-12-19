@@ -70,7 +70,7 @@ function wcMesh(v,idx,hero,positions){
  armor(0,29.7,0,[[-.8,7.0*broad,3.9],[.7,7.0*broad,3.9]],edge,0);
  plate(0,29.8,4.1,1.6,2.8,.5,trim,0);
  ell(0,50.0,0,2.3,3.6,2.2,pal[0],0,2,8,12);
- armor(0,49,-.1,[[-1.9,3.7,2.9],[1.2,3.5,2.7],[2.0,2.7,2.1]],dark,2);
+ armor(0,49,-.1,[[-1.9,3.7,2.9],[1.2,3.5,2.7],[2.0,2.7,2.1]],wcNightglassMaterials.color(hero,'neck-collar',dark),2);
  plate(0,42.8,5.25,hero===0?1.25:.9,4.0,.3,trim,2);
  // Tailored limbs follow the original joints exactly; elbows and knees remain narrow.
  for(const [u,l,h,t,k,f] of [[4,5,6,10,11,12],[7,8,9,13,14,15]]){
@@ -144,9 +144,9 @@ function wcMesh(v,idx,hero,positions){
  if(hero===3){
   for(const s of [-1,1]){plate(s*3.8,36.2,3.6,.8,8,.4,edge,1,s*-.25);plate(s*6.8,28.7,2.6,1.2,4.8,1.0,0x3c4055,0,s*.12);}
   // A short diagonal scarf and a narrow assassin silhouette, never a full heavy cape.
-  plate(0,46.1,-4.7,6.1,4.1,.65,0x8c67bd,16,-.12);
-  plate(-5.0,37.4,-7.0,2.15,12.8,.4,0x76549f,17,-.28);
-  plate(-7.7,27.0,-10.2,1.65,9.6,.32,0xb18af2,18,-.22);
+  plate(0,46.1,-4.7,6.1,4.1,.65,wcNightglassMaterials.color(hero,'scarf-root',0x8c67bd),16,-.12);
+  plate(-5.0,37.4,-7.0,2.15,12.8,.4,wcNightglassMaterials.color(hero,'scarf-middle',0x76549f),17,-.28);
+  plate(-7.7,27.0,-10.2,1.65,9.6,.32,wcNightglassMaterials.color(hero,'scarf-tip',0xb18af2),18,-.22);
   rearBadge(2.6,40.8,-4.54,3.0,3.3,0x60527e,2,-.16);
   seam(-5.9,45.8,5.2,37.0,1.35,-4.61,0xc8b5df,2);
   // A short high collar and a readable violet mask distinguish the assassin from the brawler.
@@ -183,15 +183,15 @@ function wcMesh(v,idx,hero,positions){
  }
  // The face stays organic and smaller than the armor silhouette. No oversized shiny shoulder spheres.
  const w=female?3.35:hero===0?4.0:3.65;
- ell(0,57.3,0,w,5.05,3.1,pal[0]);
- armor(0,54.5,.6,[[-2.0,w*.57,1.7],[-.2,w*.79,2.5],[1.9,w*.88,2.7]],pal[0],3);
+ ell(0,57.3,0,w,5.05,3.1,wcNightglassMaterials.color(hero,'head',pal[0]));
+ armor(0,54.5,.6,[[-2.0,w*.57,1.7],[-.2,w*.79,2.5],[1.9,w*.88,2.7]],wcNightglassMaterials.color(hero,'jaw',pal[0]),3);
  for(const s of[-1,1]){
-  ell(s*w*.96,57.0,0,.48,1.0,.55,pal[0],0,3,6,8);
+  ell(s*w*.96,57.0,0,.48,1.0,.55,wcNightglassMaterials.color(hero,'ear',pal[0]),0,3,6,8);
   ell(s*1.25,57.9,2.82,.65,.28,.22,0xd9d4c9,0,3,6,8);
   ell(s*1.25,57.9,3.02,.25,.25,.13,hero===2?trim:0x2d2d36,0,3,6,8);
   plate(s*1.25,58.65,2.89,.82,.37,.18,pal[1],3,s*.10);
  }
- ell(0,56.8,3.04,.5,.86,.53,pal[0],0,3,6,8);
+ ell(0,56.8,3.04,.5,.86,.53,wcNightglassMaterials.color(hero,'nose',pal[0]),0,3,6,8);
  plate(0,55.0,2.83,.93,.27,.16,0x805a52,3);
  armor(0,60.5,-.35,[[-1.5,w*.99,2.9],[.8,w,2.9],[2.4,w*.65,2.2],[2.8,w*.2,1]],pal[1],3);
  armor(0,57.2,-1.9,[[-2.3,w*.8,1.0],[1.6,w,1.5],[3.6,w*.7,1.2]],pal[1],3);

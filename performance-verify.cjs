@@ -90,6 +90,7 @@ function verifyRendererMath(){
     const originalPose=rigPose;
     function draw(){verts=[];for(const a of props)propMesh(a);for(const g of portals)gateMesh(g);wcDrawHubConsoles();for(const e of enemies)characterMesh(e,null,true);drawBuffer(db,verts.length/10,verts);rigDrawHero();}
   `,context);
+  vm.runInContext(fs.readFileSync('features/world_art/nightglass-materials.js','utf8'),context);
   vm.runInContext(fs.readFileSync('portrait-mesh.js','utf8'),context);
   context.decode=s=>{const b=Buffer.from(s,'base64');return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));};
   vm.runInContext(`rigAssets={parents:data.parents,models:data.models.map((m,h)=>{const[v,i]=wcMesh(null,null,h,m.pos),frame=new Float32Array(v.length/16*10),clips={};for(const[k,c]of Object.entries(m.anim))clips[k]={duration:c[0],frames:c[1],q:decode(c[2]),tr:decode(c[3])};return{name:names[h],v,i,frame,count:i.length,local:m.local,pos:m.pos,clips,ib:G.createBuffer(),vb:G.createBuffer()};})};`,context);

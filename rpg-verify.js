@@ -99,6 +99,9 @@ if (new URLSearchParams(location.search).has('verify')) {
     shipActivityAnchors:()=>WC.shipActivityVerification.anchors(),
     shipActivityVisibility:()=>WC.shipActivityVerification.visible(),
     shipCanonicalInteraction:()=>WC.shipActivityVerification.canonical(),
+    shipServiceDiagnostic:()=>WC.shipActivityVerification.serviceSnapshot(),
+    shipServiceAnchor:()=>WC.shipActivityVerification.serviceAnchor(),
+    shipServiceVisible:()=>WC.shipActivityVerification.serviceVisible(),
     shipContains:(x,y,r=17)=>WC.spaceship.contains(x,y,r),
     shipScreenInput:(x,y)=>WC.stationCamera.screenInput(x,y),
     shipCamera:()=>({camera:WC.stationCamera?.snapshot()||null,geometry:JSON.parse(JSON.stringify(WC.spaceship.cameraGeometry()))}),
@@ -247,6 +250,15 @@ if (new URLSearchParams(location.search).has('verify')) {
     resume() {close();},
     training() {WC.training();},
     refreshHUD() {WC.updateHUD(true);return wcTestSnapshot();},
+    finisher() {
+      const swing=WC.combat.presentationState(),angles=new Float32Array(57),enabled=WC.finisherPreviewEnabled!==false;
+      const flags=WC.finisherPresentation?.sampleInto(enabled?swing:null,time,angles)||0;
+      return {swing:swing?{...swing,aim:{...swing.aim}}:null,flags,angles:Array.from(angles),time,enabled};
+    },
+    finisherPreview(enabled) {
+      if(typeof enabled!=='boolean')throw Error('Finisher preview expects a boolean.');
+      WC.finisherPreviewEnabled=enabled;pausedRender=false;return this.finisher();
+    },
     render() {draw();return wcTestSnapshot();}
   };
 }

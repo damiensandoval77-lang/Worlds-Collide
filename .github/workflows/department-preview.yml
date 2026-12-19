@@ -1,0 +1,64 @@
+name: Department implementation preview
+on:
+  push:
+    branches: ['review/departments-v030']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: department-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    name: Review ${{ matrix.department }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        department: [art, combat, spaceship]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble exact preview
+        id: assemble
+        run: |
+          python assemble-game.py
+          node performance-verify.cjs
+      - name: Install Chromium
+        id: browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Capture original Nightglass materials
+        if: matrix.department == 'art'
+        env:
+          ART_PROFILE: baseline
+          ART_LABEL: baseline
+        run: node tests/world_art/nightglass-capture.cjs
+      - name: Capture live finisher baseline
+        if: matrix.department == 'combat'
+        env:
+          GAME_URL: https://damiensandoval77-lang.github.io/Worlds-Collide/
+        run: node tests/combat/finisher-presentation-verify.cjs --baseline
+      - name: Verify integrated finisher
+        if: ${{ !cancelled() && matrix.department == 'combat' && steps.assemble.outcome == 'success' && steps.browser.outcome == 'success' }}
+        run: node tests/combat/finisher-presentation-verify.cjs
+      - name: Capture live service-bay baseline
+        if: matrix.department == 'spaceship'
+        env:
+          GAME_URL: https://damiensandoval77-lang.github.io/Worlds-Collide/
+          SERVICE_BASELINE_ONLY: '1'
+          QA_PREFIX: baseline
+        run: node tests/spaceship/service-diagnostic-acceptance.cjs
+      - name: Verify integrated service diagnostic
+        if: ${{ !cancelled() && matrix.department == 'spaceship' && steps.assemble.outcome == 'success' && steps.browser.outcome == 'success' }}
+        run: node tests/spaceship/service-diagnostic-acceptance.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: department-${{ matrix.department }}-${{ github.run_id }}
+          path: |
+            _qa/art-001/
+            _qa/combat-finisher/
+            _qa/service-diagnostic/
+          if-no-files-found: ignore

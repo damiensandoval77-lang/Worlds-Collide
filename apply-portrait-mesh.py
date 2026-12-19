@@ -1,7 +1,7 @@
 from pathlib import Path
 p=Path('_site/index.html')
 s=p.read_text()
-code=Path('portrait-mesh.js').read_text()
+code=Path('features/world_art/nightglass-materials.js').read_text()+'\n'+Path('portrait-mesh.js').read_text()
 def sub(a,b):
  global s
  assert s.count(a)==1,a

@@ -1,9 +1,13 @@
 /* Optional ship activities use canonical input and shared collision geometry. */
 (()=>{
  'use strict';
- const activities=WC.shipActivities,art=WC.shipDistrictArt;
- if(!activities||!art)throw Error('Expanded ship activities require their authored controls and artwork.');
+ const activities=WC.shipActivities,service=WC.shipServiceDiagnostic,art=WC.shipDistrictArt;
+ if(!activities||!service||!art)throw Error('Ship activities require their authored providers, controls and artwork.');
  activities.configure(art.controls());
+ const providers=new Map(art.controls().map(anchor=>[anchor.id,activities]));
+ if(providers.has(service.anchor().id))throw Error('Duplicate ship activity anchor.');
+ providers.set(service.anchor().id,service);
+ const providerList=[activities,service];
  const priorContext=WC.contextInteraction,priorInteract=interact,priorUpdate=update;
  let pointerIntent=null,releaseIntent=null;
  function canSee(anchor){
@@ -26,13 +30,19 @@
   const active=WC.spaceship.active();
   return {active,deck:active?WC.spaceship.deck().id:null,
    worldId:active?WC.spaceship.cameraGeometry()?.revision:null,
-   player:{x:p.x,y:p.y,jumpHeight:p.jumpHeight||0,flight:p.flight||0,carry:!!p.carry},
+   player:{x:p.x,y:p.y,jumpHeight:p.jumpHeight||0,flight:p.flight||0,carry:!!p.carry,grounded:WC.movement.grounded()},
    canonical,paused,hidden:document.hidden,portrait:H>W,
-   transit:canonical.kind==='transit',canSee};
+   transit:canonical.kind==='transit',training:WC.movement.isTraining(),canSee};
+ }
+ function optionalContext(view){
+  // Observe both providers even when a canonical interaction takes priority.
+  const expansion=activities.context(view),diagnostic=service.context(view);
+  return expansion||diagnostic;
  }
  WC.contextInteraction=function(){
   const canonical=priorContext();
-  const current=canonical.kind==='none'&&WC.spaceship.active()?(activities.context(state(canonical))||canonical):canonical;
+  const optional=optionalContext(state(canonical));
+  const current=canonical.kind==='none'&&WC.spaceship.active()?(optional||canonical):canonical;
   if(releaseIntent&&(releaseIntent.kind==='ship-activity'||current.kind==='ship-activity')){
    const same=releaseIntent.kind==='ship-activity'&&current.kind==='ship-activity'&&releaseIntent.activityAnchorId===current.activityAnchorId&&releaseIntent.activityVisit===current.activityVisit;
    if(!same)return {...current,available:false};
@@ -41,8 +51,12 @@
  };
  interact=function(...args){
   const canonical=priorContext();
+  const view=state(canonical),current=optionalContext(view);
+  if(releaseIntent?.kind==='ship-activity'&&(!current||current.activityAnchorId!==releaseIntent.activityAnchorId||current.activityVisit!==releaseIntent.activityVisit))return false;
   if(canonical.kind!=='none'||!WC.spaceship.active())return priorInteract(...args);
-  const result=activities.activate(state(canonical),releaseIntent?.kind==='ship-activity'?releaseIntent:null);
+  const provider=current&&providers.get(current.activityAnchorId);
+  if(!provider)return priorInteract(...args);
+  const result=provider.activate(view,releaseIntent?.kind==='ship-activity'?releaseIntent:null);
   if(!result?.handled)return priorInteract(...args);
   if(result.message)say(result.message,2.8);
   pausedRender=false;
@@ -50,8 +64,8 @@
  };
  update=function(dt){
   const result=priorUpdate(dt);
-  const event=activities.update(dt,state());
-  if(event?.message)say(event.message,2.8);
+  const view=state();
+  for(const provider of providerList){const event=provider.update(dt,view);if(event?.message)say(event.message,2.8);}
   return result;
  };
  // Preserve the existing pointer owner and compatibility-click behavior.
@@ -81,7 +95,8 @@
  WC.spaceship.drawLabels=function(index=0){
   index=priorLabels(index);
   if(!WC.spaceship.active())return index;
-  for(const label of activities.labels(state()))labelAt(index++,label.text,label.x,label.height||112,label.y,label.color||'#9acbc0');
+  const view=state();
+  for(const provider of providerList)for(const label of provider.labels(view))labelAt(index++,label.text,label.x,label.height||112,label.y,label.color||'#9acbc0');
   return index;
  };
  if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify')){
@@ -89,7 +104,10 @@
    snapshot:()=>activities.snapshot(),
    anchors:()=>art.controls(),
    visible:()=>art.controls().filter(a=>a.deck===WC.spaceship.deck().id).map(a=>({id:a.id,visible:canSee(a)})),
-   canonical:()=>priorContext()
+   canonical:()=>priorContext(),
+   serviceSnapshot:()=>{service.observe(state());return service.snapshot();},
+   serviceAnchor:()=>service.anchor(),
+   serviceVisible:()=>canSee(service.anchor())
   });
  }
 })();

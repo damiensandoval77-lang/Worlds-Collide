@@ -581,16 +581,18 @@ WC.spaceship=(()=>{
  }
  function workingCrew(){
   const gesture=Math.sin(time*1.9)*.6,soft=Math.sin(time*.8)*.4;
+  WC.shipServiceDiagnostic?.observe({active:active(),deck:currentId,worldId:cameraData?.revision,transit:!!transit,training:WC.movement.isTraining()});
   if(currentId==='command'){
    crew(-415,190,'#a4b5ab','#ac8160',Math.PI,false,gesture);crew(225,-73,'#b7bdab','#92684f',Math.PI,false,soft);
   }else if(currentId==='operations'){
    crew(-216,-52,'#a3b8b6','#ab7d5b',Math.PI,false,gesture);crew(288,300,'#c5b88e','#815f4e',Math.PI/2,false,soft);
    const lift=71+Math.sin(time*1.1)*3;disc(-216,lift,-130,5,5,'#c6e5df',.65,12);
   }else{
-   crew(-286,-285,'#c4a36c','#9f7655',-Math.PI/2,false,gesture);crew(220,-32,'#b49b6b','#805d4c',Math.PI,false,soft);
-   const x=-270,z=-155,a=[x,21,z],b=[x-17,72+Math.sin(time*.9)*4,z-8],end=[x+13+Math.sin(time*.9)*5,52,z+11];
-   limb(a,b,5,4,'#a69b7d',0,7);ellipsoid(b,[7,7,7],'#405e6c',0,0,4,7);limb(b,end,4,3,'#b7bca9',0,7);
-   for(const side of[-1,1])limb([end[0]+side*4,end[1],end[2]],[end[0]+side*3,end[1]-9,end[2]],1.7,1.3,'#718d91',0,5);
+   const diagnostic=WC.shipServiceDiagnostic?.visualState(),service=diagnostic?.override?diagnostic:null;
+   crew(-286,-285,'#c4a36c','#9f7655',-Math.PI/2,false,service?service.gesture:gesture);crew(220,-32,'#b49b6b','#805d4c',Math.PI,false,soft);
+   const x=-270,z=-155,a=[x,21,z],b=service?service.elbow:[x-17,72+Math.sin(time*.9)*4,z-8],end=service?service.end:[x+13+Math.sin(time*.9)*5,52,z+11],span=service?service.clawSpan:4;
+   limb(a,b,5,4,service?service.upperColor:'#a69b7d',0,7);ellipsoid(b,[7,7,7],service?service.jointColor:'#405e6c',0,0,4,7);limb(b,end,4,3,service?service.lowerColor:'#b7bca9',0,7);
+   for(const side of[-1,1])limb([end[0]+side*span,end[1],end[2]],[end[0]+side*(span*.75),end[1]-9,end[2]],1.7,1.3,service?service.clawColor:'#718d91',0,5);
   }
  }
  function spaceView(){if(typeof wcDrawShipSky==='function')wcDrawShipSky();}

@@ -67,7 +67,7 @@ const WC = (() => {
     return {xp,level,points:available,ranks,loadout};
   });
   const runtime=kits.map(()=>({charge:0,ready:{},barrier:0,barrierUntil:0,smoke:0,conductor:0,ambush:0,counter:0,trail:0,skillLockUntil:0,dashHits:new Set(),lastHit:0,guardHeld:false,guardStarted:-Infinity,guardUsed:false,riposte:0}));
-  let fields=[],chargeSuppressed=false,change=null,pending=null,swing=null;
+  let fields=[],chargeSuppressed=false,change=null,pending=null,swing=null,swingSequence=0;
   const combatEvents=[];
   function combatEvent(kind,detail={}){combatEvents.push({kind,hero:save.hero,time,...detail});if(combatEvents.length>48)combatEvents.shift();}
   const valid=i=>Number.isInteger(i)&&i>=0&&i<6;
@@ -118,6 +118,7 @@ const WC = (() => {
     hit.hit=true;p.wcAttackPhase='recovery';
     const i=hit.hero,k=kits[i],r=rt(),step=hit.step,range=hit.range,aim=hit.aim;
     const targets=visible(range).filter(e=>{const d=distance(p,e)||1;return ((e.x-p.x)*aim.x+(e.y-p.y)*aim.y)/d>-.35;}).slice(0,i===0&&step===2?4:i===3?1:2);
+    hit.confirmedHits=targets.length;
     const empowered=i===3&&r.ambush>time;
     for(const e of targets){
       const controlled=e.stun>0||(e.wcRootUntil||0)>time;let amount=k.basic.damage[step];
@@ -158,7 +159,7 @@ const WC = (() => {
     p.attack=duration;p.comboSide=-(p.comboSide||1);
     rigAction(i===2?'punch_right':i===5?'punch_left':step===2&&i===0?'power':p.comboSide===1?'punch_right':'punch_left',duration);
     const range=i===1&&p.flight?220:k.basic.range[step],target=aimed(range)[0],aim=face(target,Math.max(.16,windup+.1));
-    swing={hero:i,step,range,aim,started:time,at:time+windup,until:time+duration,hit:false,riposte};
+    swing={id:++swingSequence,action:'basic',hero:i,step,range,aim,started:time,at:time+windup,until:time+duration,hit:false,confirmedHits:0,riposte};
     p.wcAttackPhase=windup>0?'windup':'active';p.wcAttackImpactAt=swing.at;
     combatEvent('attack-start',{step:step+1,windup,duration,riposte});
     resolveSwing();return true;
@@ -224,8 +225,9 @@ const WC = (() => {
   function tick(dt){getPending();resolveSwing();if(swing&&time>=swing.until){swing=null;p.wcAttackPhase='idle';}const r=rt();if(r.barrierUntil<=time)r.barrier=0;for(const f of fields){if(f.owner!==save.hero)continue;while(f.next<=Math.min(time,f.until)+1e-7){f.next+=.5;const ult=f.kind.startsWith('ultimate')||f.kind==='quake'||f.kind==='solar';const prior=chargeSuppressed;if(ult)chargeSuppressed=true;try{for(const e of visible(f.radius,f)){if(f.kind.includes('Web')||f.kind==='web')bind(e,.7);damage(e,f.damage,f.kind==='storm'||f.kind==='ultimateStorm'?.12:f.kind==='quake'?.35:0);}ring(f.x,f.y,f.color,f.radius);}finally{chargeSuppressed=prior;}}}fields=fields.filter(f=>f.until>time&&f.owner===save.hero);if(save.hero===5&&p.dash>0){for(const e of visible(62)){if(!r.dashHits.has(e)){r.dashHits.add(e);damage(e,18,.25);push(e,15);}}}if(stage<0)for(const e of enemies){e.stun=Math.max(0,e.stun-dt);e.hit=Math.max(0,e.hit-dt);}if((r.barrier>0||r.smoke>time||r.conductor>time)&&time>r.trail){r.trail=time+.45;ring(p.x,p.y,kits[save.hero].color,r.smoke>time?60:35);}}
   return {kits,getProgress,getState,skillStatus,skillForSlot,unlock,respec,equip,cast,ultimate,switchHero,training,tick,gainXP,rank,runtime,clearInput,getPending,consumePending,guardChanged,basicAttack,queueAttack:()=>queueAction('attack'),
     combat:{
+      presentationState(){return !swing||paused||cleared||p.hp<=0||guarding||swing.hero!==save.hero||time>=swing.until?null:swing;},
       cancelForDodge(){if(paused||cleared||p.hp<=0)return false;clearInput();p.attack=0;p.attackBufferedUntil=0;rt().skillLockUntil=0;p.rigUntil=0;p.rigAction=null;combatEvent('dodge-cancel');return true;},
-      snapshot(){const r=rt();return {phase:p.wcAttackPhase||'idle',swing:swing?{hero:swing.hero,step:swing.step+1,windup:swing.at-swing.started,impactAt:swing.at,until:swing.until,hit:swing.hit}:null,perfectGuard:save.hero===5&&r.guardHeld&&!r.guardUsed&&time-r.guardStarted<=.18,riposteRemaining:Math.max(0,r.riposte-time),events:combatEvents.map(e=>({...e}))};},
+      snapshot(){const r=rt();return {phase:p.wcAttackPhase||'idle',swing:swing?{id:swing.id,action:swing.action,hero:swing.hero,step:swing.step+1,windup:swing.at-swing.started,impactAt:swing.at,until:swing.until,hit:swing.hit,confirmedHits:swing.confirmedHits}:null,perfectGuard:save.hero===5&&r.guardHeld&&!r.guardUsed&&time-r.guardStarted<=.18,riposteRemaining:Math.max(0,r.riposte-time),events:combatEvents.map(e=>({...e}))};},
       guardWindow:.18
     },
     get onChange(){return change;},set onChange(fn){change=fn;},
