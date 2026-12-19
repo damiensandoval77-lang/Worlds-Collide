@@ -6,7 +6,7 @@ Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
 ## Version 0.29 — an expanded, inhabited Zenith
 
-The three connected decks now contain 25 rooms. Six new destinations and twelve broad connecting passages add alternate routes around the ship. The union of walkable room and corridor floors grows from 4,958,600 to 7,114,000 square world units, an increase of 43.47%; this measures the actual floor footprint without counting overlaps twice.
+The three connected decks now contain 25 rooms. Six new destinations and twelve broad connecting passages add alternate routes around the ship. The union of room and corridor floors grows from 4,958,600 to 7,114,000 square world units, an increase of 43.47%; this measures the floor footprint without counting overlaps twice, before subtracting furniture.
 
 | Deck | New room | Visual identity and purpose |
 | --- | --- | --- |

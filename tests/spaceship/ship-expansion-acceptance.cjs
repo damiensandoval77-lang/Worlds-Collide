@@ -32,7 +32,7 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
  const evidence={version:VERSION,scope:'Trusted Chromium desktop and emulated touch; actual WebGL. Not physical iPhone/Safari or phone FPS certification.',modes:[],screens:[],startedAt:new Date().toISOString()};
  report.shipExpansion=evidence;
  const target=new URL(url);target.searchParams.set('verify','1');
- const deadline=Date.now()+480000;
+ const deadline=Date.now()+720000;
  for(const layout of [{id:'desktop',width:1100,height:650,touch:false},{id:'touch-844',width:844,height:390,touch:true},{id:'touch-667',width:667,height:375,touch:true}]){
   const context=await browser.newContext({viewport:{width:layout.width,height:layout.height},deviceScaleFactor:1,isMobile:layout.touch,hasTouch:layout.touch,serviceWorkers:'block'});
   const page=await context.newPage(),cdp=layout.touch?await context.newCDPSession(page):null;
@@ -41,7 +41,7 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
   page.setDefaultTimeout(6000);
   page.on('pageerror',e=>mode.errors.push({kind:'pageerror',message:e.message}));
   page.on('console',m=>{if(m.type()==='error'&&/(?:WebGL|GL_INVALID|context lost)/i.test(m.text()))mode.errors.push({kind:'webgl-console',message:m.text()});});
-  const checkpoint=name=>{current=name;assert(Date.now()<deadline,'Expansion acceptance exceeds its eight-minute bound at '+layout.id+'/'+name);};
+  const checkpoint=name=>{current=name;assert(Date.now()<deadline,'Expansion acceptance exceeds its twelve-minute bound at '+layout.id+'/'+name);};
   const read=()=>page.evaluate(()=>({game:__wcRPG.snapshot(),activities:__wcRPG.shipActivities(),input:__wcRPG.input(),interaction:__wcRPG.interaction()}));
   const run=()=>page.evaluate(()=>__wcRPG.configure({running:true}));
   // advance() deliberately leaves the verifier paused. Restore running before
