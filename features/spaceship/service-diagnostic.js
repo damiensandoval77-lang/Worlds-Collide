@@ -38,7 +38,7 @@
   }
   function context(view) {
    if(!availableApproach(view,false))return null;
-   const prompt=phase==='running'?'ARM DIAGNOSTIC · '+Math.min(99,Math.floor(elapsed/DURATION*100))+'%':phase==='complete'?'DIAGNOSTIC COMPLETE · ARM READY':'TECHNICIAN · RUN ARM DIAGNOSTIC';
+   const prompt=phase==='running'?'ARM DIAGNOSTIC · '+Math.min(99,Math.floor(elapsed/DURATION*100))+'%':phase==='complete'?'DIAGNOSTIC COMPLETE · ARM READY':'DRAG TO VIEW ARM · DIAGNOSE';
    return {available:phase==='idle',label:phase==='idle'?'DIAGNOSE':'CHECK',prompt,kind:'ship-activity',activityId:ANCHOR.activity,anchorId:ANCHOR.id,activityAnchorId:ANCHOR.id,activityVisit:visitId,targetName:'Drone service technician'};
   }
   function outcome(handled,accepted,message='',event=null){return {handled,accepted,message,event,anchorId:handled?ANCHOR.id:null,activityId:handled?ANCHOR.activity:null,visitId,revision};}

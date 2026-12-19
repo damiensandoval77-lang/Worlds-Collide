@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        department: [art, combat, enemies, missions, progression]
+        department: [spaceship, missions]
     steps:
       - uses: actions/checkout@v4
       - name: Assemble exact preview

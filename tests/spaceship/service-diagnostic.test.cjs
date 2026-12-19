@@ -9,6 +9,7 @@ test('existing technician identity, target-only collider and fixed use boundary'
  const api=createServiceDiagnostic(),view=state();let target;
  view.canSee=a=>(target=a,true);
  assert.equal(api.context(view).activityAnchorId,'drone-service-technician');assert.equal(target.colliderId,'working-crew-0');
+ assert.equal(api.context(view).prompt,'DRAG TO VIEW ARM · DIAGNOSE');assert.equal(api.context(view).label,'DIAGNOSE');
  assert.deepEqual([target.x,target.y,target.height,target.radius],[-286,-285,60,72]);
  assert(Object.isFrozen(api.anchor()));assert(Object.isFrozen(api.anchor().approach));
  view.player.x=ANCHOR.x+72;assert.equal(api.context(view).available,true);

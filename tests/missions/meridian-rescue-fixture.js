@@ -43,7 +43,14 @@ if(new URLSearchParams(location.search).has('verify')){
    return {...group,radius:60};
   }
   function place(point,keepContacts=false){
-   if(typeof point==='string'){const group=target(point);point={x:group.x,y:group.y+55};}
+   if(typeof point==='string'){
+    const id=point,group=target(id),preferred={x:group.x,y:group.y+55};
+    // Keep the south-side crossing pose for the sight-obstruction test. The
+    // transfer's equivalent offset is inside a real campaign building; use
+    // the already verified ground planner's reachable endpoint in that case.
+    point=!collide(preferred.x,preferred.y,21)&&WC.movement.clearPathAt(preferred.x,preferred.y,0,21)&&lineClear(preferred,group)
+     ?preferred:pathTo(id).points.at(-1);
+   }
    if(!point||!Number.isFinite(point.x)||!Number.isFinite(point.y)||collide(point.x,point.y,17))throw Error('Mission fixture position must be clear campaign ground.');
    if(!keepContacts)WC.input.clear();
    WC.movement.placeForVerification(point);paused=false;pausedRender=false;last=performance.now();render();return snapshot();
