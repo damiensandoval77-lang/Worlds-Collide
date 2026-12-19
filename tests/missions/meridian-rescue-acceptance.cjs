@@ -38,7 +38,7 @@ module.exports=async function verifyMeridianRescue({browser,url,prefix='local',r
   }
   async function upUse(){
    if(mode==='keyboard'){await page.keyboard.up('e');keys.delete('e');}
-   else if(contacts.has('use')){await run();await touch('touchEnd',contacts.get('use'));contacts.delete('use');await waitOwner('interactPointer',false);}
+   else if(contacts.has('use')){await touch('touchEnd',contacts.get('use'));contacts.delete('use');await waitOwner('interactPointer',false);}
    return state();
   }
   async function use(){await downUse();return upUse();}
@@ -168,7 +168,10 @@ module.exports=async function verifyMeridianRescue({browser,url,prefix='local',r
    await downUse();await place(GROUPS[1],true);await upUse();assert.equal((await state()).objective.count,0,'A held press cannot rescue a different eligible group');
    await place(GROUPS[0]);await downUse();await place({x:0,y:60},true);await upUse();assert.equal((await state()).objective.count,0,'Leaving range invalidates native Use release');
    await place(GROUPS[0]);await downUse();await run();await page.locator('#pause').click();await waitOwner('interactPointer',false);
-   await upUse();await page.locator('#resume').click();assert.equal((await state()).objective.count,0,'Pausing clears the pending Use without progressing');
+   assert.equal((await state()).game.paused,true,'Native Pause owns the suspended state');
+   await upUse();assert.equal((await state()).game.paused,true,'Releasing the canceled contact must not unpause the game');
+   await page.locator('#resume').click();assert.equal((await state()).game.paused,false,'Only native Resume clears the pause');
+   assert.equal((await state()).objective.count,0,'Pausing clears the pending Use without progressing');
    await setup(0);await place(GROUPS[0]);await downUse();await place({x:0,y:60},true);await page.evaluate(()=>__wcRPG.mission.addCar());await upUse();
    assert.equal((await state()).game.carrying,false,'A rescue press cannot release into an unkeyed vehicle interaction');
    assert.equal((await state()).objective.count,0);
