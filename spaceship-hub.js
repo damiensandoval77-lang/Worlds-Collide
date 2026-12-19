@@ -600,14 +600,16 @@ WC.spaceship=(()=>{
   spaceView();deckFloorAndCeiling();commonsFloor();for(const e of plan.edges)drawWall(e);for(const d of doors)drawDoor(d);for(const l of lifts())drawLift(l);
   for(const a of visibleStations())stationConsole(a);
   if(currentId==='command')commandFurnishings();else if(currentId==='operations')operationsFurnishings();else engineeringFurnishings();commonsFurniture();
-  districtContext.time=time;districtContext.player=p;districtContext.activities=WC.shipActivities?.visualState?.()||null;
-  WC.shipDistrictArt?.draw(currentId,districtHelpers,districtContext);
  }
  stationMesh=function(){if(active())shipMesh();else priorStationMesh();};
  const priorConsoles=wcDrawHubConsoles;
  wcDrawHubConsoles=function(){
   if(!active())return priorConsoles();
   workingCrew();
+  // The station mesh is cached at rebuild. Room visibility and activity
+  // animation must be evaluated for the current view on every rendered frame.
+  districtContext.time=time;districtContext.player=p;districtContext.activities=WC.shipActivities?.visualState?.()||null;
+  WC.shipDistrictArt?.draw(currentId,districtHelpers,districtContext);
   for(const a of visibleStations())if(distance(p,a)<150)hoop(a.x,1.9,a.y,43,.7,hubClaims.includes(a.id)?'#759a95':roomAt(a.x,a.y).accent,.18);
   if(transit){
    const l=liftLinks.find(l=>l.id===transit.liftId),closing=transit.elapsed<.35?transit.elapsed/.35:transit.elapsed>.95?Math.max(0,(1.3-transit.elapsed)/.35):1;
