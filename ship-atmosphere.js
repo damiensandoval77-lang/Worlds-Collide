@@ -183,6 +183,37 @@ const wcInteriorCamera=wcMakeInteriorCamera();
 function wcStationCamera(options){return wcInteriorCamera.solve(options);}
 function wcWorldCamera(options){return wcInteriorCamera.world(options);}
 WC.stationCamera=Object.freeze({snapshot:()=>wcInteriorCamera.snapshot(),mapInput:wcCameraControl.mapInput,steerInput:wcCameraControl.steerInput,screenInput:wcCameraControl.screenInput,clearInput:wcCameraControl.clearInput});
+// Eight source maps packed into two 2048-square sheets with edge gutters.
+// This stays within WebGL1's minimum sampler and texture-size budgets.
+const wcModularTextures=(()=>{
+ const images=@@MODULAR_TEXTURE_IMAGES@@;
+ const samplers=[G.getUniformLocation(pr,'uModAtlas0'),G.getUniformLocation(pr,'uModAtlas1')];
+ const enabled=G.getUniformLocation(pr,'uModEnabled');
+ if(images.length!==2||samplers.some(s=>s===null)||enabled===null||G.getParameter(G.MAX_TEXTURE_IMAGE_UNITS)<3||G.getParameter(G.MAX_TEXTURE_SIZE)<2048)throw Error('UV material shader unavailable');
+ const textures=samplers.map(()=>G.createTexture());let readyCount=0,on=true;
+ document.documentElement.dataset.modularTextures='loading';
+ const ready=Promise.all(images.map((b64,a)=>new Promise((resolve,reject)=>{
+  const image=new Image();
+  image.onload=()=>{try{
+   if(image.width!==2048||image.height!==2048)throw Error('Wrong packed atlas size');
+   G.activeTexture(G.TEXTURE0+a+1);G.bindTexture(G.TEXTURE_2D,textures[a]);G.pixelStorei(G.UNPACK_FLIP_Y_WEBGL,false);
+   G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,image);
+   G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE);
+   G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MAG_FILTER,G.LINEAR);
+   G.activeTexture(G.TEXTURE0);
+   if(G.getError()!==G.NO_ERROR)throw Error('WebGL rejected packed modular atlas '+a);
+   readyCount+=4;resolve();
+  }catch(e){reject(e);}};
+  image.onerror=()=>reject(Error('Could not decode packed atlas '+a));image.src='data:image/webp;base64,'+b64;
+ }))).then(()=>{document.documentElement.dataset.modularTextures='ready';pausedRender=false;}).catch(e=>{document.documentElement.dataset.modularTextures='failed';throw e;});
+ function bind(){for(let i=0;i<textures.length;i++){G.activeTexture(G.TEXTURE0+i+1);G.bindTexture(G.TEXTURE_2D,textures[i]);G.uniform1i(samplers[i],i+1);}G.activeTexture(G.TEXTURE0);G.uniform1f(enabled,on?1:0);}
+ if(new URLSearchParams(location.search).get('verify')==='1')window.__wcModularVisual=Object.freeze({
+  snapshot:()=>({readyCount,modelCount:WC.modularScifi.inventory().length,catalogCount:WC.modularScifi.catalogCount,used:WC.modularScifi.usage(),on}),
+  enabled:value=>{on=!!value;pausedRender=false;}
+ });
+ return {ready,bind};
+})();
+
 const wcArtDirection=(()=>{
   const ship=G.getUniformLocation(pr,'uShipArt'),heroLight=G.getUniformLocation(pr,'uHeroArt'),vista=G.getUniformLocation(pr,'uShipVista'),opacity=G.getUniformLocation(pr,'uHeroOpacity');
   if(ship===null||heroLight===null||vista===null||opacity===null)throw Error('Art-direction shader integration is incomplete');
@@ -207,7 +238,7 @@ const wcArtDirection=(()=>{
     img.src=wcShipSkyURL;
   });
   const priorInit=initRigs;
-  initRigs=async function(){await ready;return priorInit();};
+  initRigs=async function(){await Promise.all([ready,wcModularTextures.ready]);return priorInit();};
   const priorTheme=theme;
   theme=function(){const t=priorTheme();return wcShipInterior()?{...t,fog:'#080f1b',sun:[1.05,1.02,.98]}:t;};
   const priorDraw=draw;
@@ -216,7 +247,7 @@ const wcArtDirection=(()=>{
     const interior=wcShipInterior();
     if(!interior)wcInteriorCamera.reset();
     G.useProgram(pr);G.uniform1f(ship,interior?1:0);G.uniform1f(heroLight,0);G.uniform1f(opacity,1);
-    G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,texture);G.uniform1i(vista,0);
+    G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,texture);G.uniform1i(vista,0);wcModularTextures.bind();
     if(interior!==lastInterior){document.documentElement.dataset.shipInterior=interior?'true':'false';lastInterior=interior;}
     return priorDraw();
   };

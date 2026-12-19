@@ -14,6 +14,10 @@ fragment=Path('ship-atmosphere.frag').read_text().replace('/* WC_CAMERA_CUTAWAY 
 source,count=re.subn(r'const FSH=`[\s\S]*?`;',lambda _: 'const FSH=`'+fragment+'`;',source,count=1)
 assert count==1,'Expected shared world and hero shader'
 runtime=Path('ship-atmosphere.js').read_text().replace('@@SHIP_VISTA@@',base64.b64encode(Path('assets/environment/zenith-vista.webp').read_bytes()).decode())
+texture_file=Path('_site/.modular-textures.json')
+assert runtime.count('@@MODULAR_TEXTURE_IMAGES@@')==1
+runtime=runtime.replace('@@MODULAR_TEXTURE_IMAGES@@',texture_file.read_text())
+texture_file.unlink()
 marker='// Available only in explicitly requested verification sessions.'
 once(marker,runtime+'\n'+marker)
 once('</head>','<style>'+Path('art-direction.css').read_text()+'\n'+Path('control-settings.css').read_text()+'</style></head>')
@@ -23,6 +27,7 @@ once("dataset.gameVersion='0.24-zenith-starship'","dataset.gameVersion='0.30-liv
 path.write_text(source)
 build=json.loads(Path('_site/build.json').read_text())
 build.update(version='0.30-living-worlds',sha256=hashlib.sha256(source.encode()).hexdigest())
+build['assetRelease']={'id':'zenith-complete-assets','characterSourceExports':18,'characterHeads':6,'weightedBodies':6,'sourceJoints':65,'runtimeJoints':19,'baseColorAtlases':8,'packedAtlases':2}
 build['artDirection']={'hull':'enclosed-three-deck-station','heroMaterials':'rear-readable-v25','vistaSHA256':hashlib.sha256(Path('assets/environment/zenith-vista.webp').read_bytes()).hexdigest(),'embeddedVistaBytes':Path('assets/environment/zenith-vista.webp').stat().st_size,'originalArtwork':True,'camera':'manual-orbit-and-interior-collision-follow','preservedGameplay':True}
 build['cameraControl']={'manualOrbit':True,'boundedPitch':True,'recenter':True,'heldMovementBasis':True,'shipAndMissions':True}
 build['touchControls']={'rightThumbJump':True,'customLayouts':True,'minimumTargetPixels':44,'joystickDeadzone':.07,'intentionalSteeringRebasesCamera':True,'separateLocalPreferences':True}

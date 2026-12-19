@@ -1,0 +1,230 @@
+{
+  "palettes": {
+    "command": {
+      "walls": [
+        "WallAstra_Straight",
+        "WallAstra_Straight_Divided",
+        "WallBand_Straight",
+        "WallAstra_Straight_Flat"
+      ],
+      "lower": [
+        "ShortWall_AccentStrip_Straight",
+        "ShortWall_WhitePlate2_Straight",
+        "ShortWall_Simple1_Straight"
+      ],
+      "upper": [
+        "TopAstra_Straight",
+        "TopSimple_Straight"
+      ],
+      "floors": [
+        "Platform_3Plates",
+        "Platform_CenterPlate",
+        "Platform_Simple",
+        "Platform_Simple2"
+      ],
+      "columns": [
+        "Column_Astra",
+        "Column_Simple"
+      ],
+      "decals": [
+        "Decal_0",
+        "Decal_1",
+        "Decal_2",
+        "Decal_3",
+        "Decal_A",
+        "Decal_K",
+        "Decal_Logo",
+        "Decal_Logo_Letters",
+        "Decal_Line_90_Round",
+        "Decal_Line_Straight"
+      ],
+      "lights": [
+        "Prop_Light_Wide",
+        "Prop_Light_Small",
+        "Prop_Light_Corner"
+      ]
+    },
+    "operations": {
+      "walls": [
+        "WallAstra_Straight_Flat",
+        "WallBand_Straight",
+        "WallAstra_Straight_Divided"
+      ],
+      "lower": [
+        "ShortWall_Band2_Straight",
+        "ShortWall_Metal2_Straight",
+        "ShortWall_Triangles_Straight",
+        "ShortWall_Simple2_Straight"
+      ],
+      "upper": [
+        "TopPlastic_Straight",
+        "TopAstra_Straight"
+      ],
+      "floors": [
+        "Platform_Squares",
+        "Platform_Metal",
+        "Platform_CenterPlate",
+        "Platform_X"
+      ],
+      "columns": [
+        "Column_Round",
+        "Column_Astra"
+      ],
+      "decals": [
+        "Decal_4",
+        "Decal_5",
+        "Decal_6",
+        "Decal_V",
+        "Decal_X",
+        "Decal_Sign",
+        "Decal_Logo_Small",
+        "Decal_Line_Bend1_L",
+        "Decal_Line_Bend1_R",
+        "Decal_Line_90_Round_Large"
+      ],
+      "lights": [
+        "Prop_Light_Small",
+        "Prop_Light_Wide",
+        "Prop_Light_Floor"
+      ]
+    },
+    "engineering": {
+      "walls": [
+        "WallBand_Straight",
+        "WallAstra_Straight_Flat",
+        "WallAstra_Straight_Divided"
+      ],
+      "lower": [
+        "ShortWall_DarkMetal2_Straight",
+        "ShortWall_DarkPlastic_Straight",
+        "ShortWall_MetalPlates_Straight"
+      ],
+      "upper": [
+        "TopCables_Straight",
+        "TopPlastic_Straight",
+        "TopSimple_Straight"
+      ],
+      "floors": [
+        "Platform_DarkPlates",
+        "Platform_Metal2",
+        "Platform_Metal",
+        "Platform_X"
+      ],
+      "columns": [
+        "Column_Large_Straight",
+        "Column_Simple"
+      ],
+      "decals": [
+        "Decal_7",
+        "Decal_8",
+        "Decal_9",
+        "Decal_Z",
+        "Decal_XSign",
+        "Decal_Dashes",
+        "Decal_Line_90",
+        "Decal_Line_Bend2_L",
+        "Decal_Line_Bend2_R"
+      ],
+      "lights": [
+        "Prop_Light_Wide",
+        "Prop_Light_Floor",
+        "Prop_Light_Small"
+      ]
+    }
+  },
+  "selected": [
+    "Alien_Cyclop",
+    "Alien_Oculichrysalis",
+    "Alien_Scolitex",
+    "BottomMetal_Straight",
+    "BottomSimple_Straight",
+    "Column_Astra",
+    "Column_Large_Straight",
+    "Column_MetalSupport",
+    "Column_MetalSupport_Curve",
+    "Column_Round",
+    "Column_Simple",
+    "Decal_0",
+    "Decal_1",
+    "Decal_2",
+    "Decal_3",
+    "Decal_4",
+    "Decal_5",
+    "Decal_6",
+    "Decal_7",
+    "Decal_8",
+    "Decal_9",
+    "Decal_A",
+    "Decal_Dashes",
+    "Decal_K",
+    "Decal_Line_90",
+    "Decal_Line_90_Round",
+    "Decal_Line_90_Round_Large",
+    "Decal_Line_Bend1_L",
+    "Decal_Line_Bend1_R",
+    "Decal_Line_Bend2_L",
+    "Decal_Line_Bend2_R",
+    "Decal_Line_Straight",
+    "Decal_Logo",
+    "Decal_Logo_Letters",
+    "Decal_Logo_Small",
+    "Decal_Sign",
+    "Decal_V",
+    "Decal_X",
+    "Decal_XSign",
+    "Decal_Z",
+    "Door_DarkMetal",
+    "Door_Metal",
+    "Door_Simple",
+    "Platform_3Plates",
+    "Platform_CenterPlate",
+    "Platform_DarkPlates",
+    "Platform_Metal",
+    "Platform_Metal2",
+    "Platform_Round1",
+    "Platform_Simple",
+    "Platform_Simple2",
+    "Platform_Squares",
+    "Platform_X",
+    "Prop_AccessPoint",
+    "Prop_Barrel_Large",
+    "Prop_Cable_1",
+    "Prop_Cable_3",
+    "Prop_Chest",
+    "Prop_Clamp",
+    "Prop_Computer",
+    "Prop_Crate3",
+    "Prop_Crate4",
+    "Prop_Fan_Small",
+    "Prop_ItemHolder",
+    "Prop_Light_Corner",
+    "Prop_Light_Floor",
+    "Prop_Light_Small",
+    "Prop_Light_Wide",
+    "Prop_PipeHolder",
+    "Prop_Vent_Big",
+    "Prop_Vent_Small",
+    "Prop_Vent_Wide",
+    "ShortWall_AccentStrip_Straight",
+    "ShortWall_Band2_Straight",
+    "ShortWall_DarkMetal2_Straight",
+    "ShortWall_DarkPlastic_Straight",
+    "ShortWall_Metal2_Straight",
+    "ShortWall_MetalPlates_Straight",
+    "ShortWall_Simple1_Straight",
+    "ShortWall_Simple2_Straight",
+    "ShortWall_Triangles_Straight",
+    "ShortWall_WhitePlate2_Straight",
+    "TopAstra_Straight",
+    "TopCables_Straight",
+    "TopPlastic_Straight",
+    "TopSimple_Straight",
+    "TopWindow_Straight",
+    "WallAstra_Straight",
+    "WallAstra_Straight_Divided",
+    "WallAstra_Straight_Flat",
+    "WallBand_Straight",
+    "WallWindow_Cap_A",
+    "WallWindow_Cap_B"
+  ]
+}

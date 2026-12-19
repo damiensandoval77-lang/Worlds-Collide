@@ -1,0 +1,3 @@
+# Combined environment and character candidate
+
+All 190 environment meshes are compiled; 93 are selected for existing deck placement. Eight source color maps are packed offline into two 2048 WebP sheets, avoiding client-side canvas resampling at load. Existing camera, controller, collision and campaign tests remain required. Service verifier wall-clock budget is separated from the unchanged gameplay timing checks, and page reload explicitly allows full initialization. The character library retains all 18 glTF exports, original textures, and six weighted body/head configurations. This is a candidate, not a production-verification claim.

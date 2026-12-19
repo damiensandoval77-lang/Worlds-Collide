@@ -5,9 +5,23 @@ uniform vec3 uEye,uFog,uSun;
 uniform vec4 uHeroCutaway;
 uniform float uShipArt,uHeroArt,uHeroOpacity;
 uniform sampler2D uShipVista;
+uniform sampler2D uModAtlas0,uModAtlas1;
+uniform float uModEnabled;
 void main(){
   bool shipBulkhead=vGlow< -1.5;
   float glow=shipBulkhead?-vGlow-2.:vGlow;
+  vec3 baseColor=vColor;
+  if(uShipArt>.5&&uHeroArt<.5&&abs(vGlow-1.375)<.001){
+    glow=0.;
+    if(uModEnabled>.5){
+      float index=floor(vColor.z+.5),slot=mod(index,4.);
+      vec2 tile=vec2(mod(slot,2.),floor(slot/2.));
+      vec2 uv=(tile*1024.+8.+fract(vColor.xy)*1008.)/2048.;
+      vec4 sampleColor=index<3.5?texture2D(uModAtlas0,uv):texture2D(uModAtlas1,uv);
+      if(sampleColor.a<.45)discard;
+      baseColor=sampleColor.rgb;
+    }else baseColor=vec3(.35,.42,.46);
+  }
   // The station camera stays inside its architecture. Keep the existing
   // outdoor mission cutaway, but never punch a hole through an interior wall.
   if(uShipArt<.5){
@@ -22,7 +36,7 @@ void main(){
     gl_FragColor=vec4(texture2D(uShipVista,uv).rgb,1.);
     return;
   }
-  if(glow<-.01){gl_FragColor=vec4(vColor,-glow);return;}
+  if(glow<-.01){gl_FragColor=vec4(baseColor,-glow);return;}
   vec3 n=normalize(vNormal),view=normalize(uEye-vPos);
   float rim=pow(1.-max(dot(n,view),0.),3.);
   float d=length(uEye-vPos),edge=1.-smoothstep(0.,.19,abs(dot(n,view)));
@@ -33,28 +47,28 @@ void main(){
     // A soft camera-side fill preserves rear costume colors at phone scale.
     vec3 key=normalize(vec3(-.35,.82,.45));
     float diffuse=max(dot(n,key),0.),backFill=max(dot(n,normalize(vec3(.45,.42,.78))),0.);
-    c=vColor*(.37+.15*n.y+diffuse*.77)+vColor*vec3(.16,.21,.28)*backFill;
+    c=baseColor*(.37+.15*n.y+diffuse*.77)+baseColor*vec3(.16,.21,.28)*backFill;
     c+=pow(max(dot(n,normalize(view+key)),0.),42.)*.08;
     if(uShipArt>.5)c+=vec3(.025,.041,.055)*rim;
-    c+=(vColor*.15+vec3(.018))*rim;
+    c+=(baseColor*.15+vec3(.018))*rim;
     c*=1.-edge*.12;
     fog=(uShipArt>.5?smoothstep(650.,1950.,d)*.29:smoothstep(390.,1450.,d)*.76)*.5;
   }else if(uShipArt>.5){
     // Neutral ivory hull, dark deck and warm key light remain separate materials.
     vec3 key=normalize(vec3(-.35,.86,.48));
     float diffuse=max(dot(n,key),0.),bounce=max(dot(n,normalize(vec3(.65,.28,-.66))),0.);
-    c=vColor*(.29+.12*n.y+diffuse*.68)*vec3(1.065,1.025,.96);
+    c=baseColor*(.29+.12*n.y+diffuse*.68)*vec3(1.065,1.025,.96);
     // Broad, low-cost overhead light pools suggest alternating ceiling bays.
     // World anchored so lighting does not swim with the camera.
     vec2 bay=abs(fract(vPos.xz/150.+.5)-.5)*2.;
     float pool=1.-smoothstep(.15,1.,min(bay.x,bay.y));
     float ceilingBounce=smoothstep(35.,270.,vPos.y);
-    c+=vColor*(.045+pool*.10)*vec3(1.08,1.035,.92)*(1.-ceilingBounce*.45);
-    c+=vColor*vec3(.12,.18,.22)*bounce;
-    c+=vColor*.11*max(dot(n,view),0.);
+    c+=baseColor*(.045+pool*.10)*vec3(1.08,1.035,.92)*(1.-ceilingBounce*.45);
+    c+=baseColor*vec3(.12,.18,.22)*bounce;
+    c+=baseColor*.11*max(dot(n,view),0.);
     c*=mix(.66,1.,smoothstep(0.,52.,vPos.y));
     c+=pow(max(dot(n,normalize(view+key)),0.),48.)*.09;
-    c+=vColor*vec3(.10,.12,.14)*rim;
+    c+=baseColor*vec3(.10,.12,.14)*rim;
     // Fine material variation, without the noisy blue concrete grain of the prototype.
     float grain2=fract(sin(dot(floor(vPos*.14),vec3(19.19,71.13,24.7)))*43758.5453);
     c*=1.+(grain2-.5)*(vPos.y<3.?.025:.012);
@@ -64,9 +78,9 @@ void main(){
     float sun=max(dot(n,normalize(vec3(-.55,.82,.32))),0.);
     float fill=max(dot(n,normalize(vec3(.6,.35,-.8))),0.);
     float hemi=.31+.20*n.y;
-    c=vColor*(hemi+sun*.91)*uSun+vColor*vec3(.16,.23,.31)*fill;
+    c=baseColor*(hemi+sun*.91)*uSun+baseColor*vec3(.16,.23,.31)*fill;
     float spec=pow(max(dot(n,normalize(view+normalize(vec3(-.55,.82,.32)))),0.),36.);
-    c+=spec*.25*(1.-glow)+vColor*vec3(.12,.16,.24)*rim;
+    c+=spec*.25*(1.-glow)+baseColor*vec3(.12,.16,.24)*rim;
     float grain=fract(sin(dot(floor(vPos*1.65),vec3(12.9898,78.233,39.425)))*43758.5453);
     float grain2=fract(sin(dot(floor(vPos*.14),vec3(19.19,71.13,24.7)))*43758.5453);
     float amount=vPos.y<3.?0.055:0.008;
@@ -74,7 +88,7 @@ void main(){
     c*=1.-edge*.17;
     fog=smoothstep(390.,1450.,d)*.76;
   }
-  c=mix(c,vColor*1.2,clamp(glow,0.,1.));
+  c=mix(c,baseColor*1.2,clamp(glow,0.,1.));
   c=mix(c,uFog,fog);
   gl_FragColor=vec4(pow(max(c,vec3(0.)),vec3(uShipArt>.5||uHeroArt>.5?.90:.87)),uHeroArt>.5?uHeroOpacity:1.);
 }

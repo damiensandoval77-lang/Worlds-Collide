@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {assertInteriorCamera,readInteriorCamera}=require('./camera-verify.cjs');
 const output=path.join('_qa','ship-visual-preview');
-const report={screens:[],motions:[],errors:[],framingViolations:[],startedAt:new Date().toISOString()};
+const report={screens:[],motions:[],errors:[],framingViolations:[],materialChecks:[],startedAt:new Date().toISOString()};
 fs.mkdirSync(output,{recursive:true});
 const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
 
@@ -29,6 +29,7 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
     deviceScaleFactor:1,isMobile:mode==='touch',hasTouch:mode==='touch',serviceWorkers:'block'});
    try{
     const page=await context.newPage();currentPage=page;
+    const testedTextures=new Set();
     const keys=new Set(),contacts=new Map(),cdp=mode==='touch'?await context.newCDPSession(page):null;
     const touch=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:[point]});
     const run=()=>page.evaluate(()=>__wcRPG.configure({running:true}));
@@ -82,6 +83,21 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
      assert(observation.active&&observation.insideHull,'Capture shows the actual playable enclosed ship');
      assert.equal(observation.deck,scene.deck);assert.equal(observation.artwork,'ready');
      assert.equal(observation.frozen,true);assert.equal(observation.gameError,null);assert.equal(observation.glError,0);
+     if(phase==='static'&&!testedTextures.has(scene.deck)){
+      const proof=await page.evaluate(()=>{
+       const visual=window.__wcModularVisual,canvas=document.getElementById('world'),gl=canvas.getContext('webgl');
+       const state=visual.snapshot();
+       const a=new Uint8Array(canvas.width*canvas.height*4),b=new Uint8Array(a.length);
+       visual.enabled(true);__wcRPG.render();gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,a);
+       visual.enabled(false);__wcRPG.render();gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,b);
+       visual.enabled(true);__wcRPG.render();
+       let changed=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>24)changed++;
+       return {...state,changed,total:a.length/4,glError:gl.getError(),status:document.documentElement.dataset.modularTextures};
+      });
+      assert.equal(proof.status,'ready');assert.equal(proof.readyCount,8);assert.equal(proof.modelCount,93);assert.equal(proof.catalogCount,190);assert(proof.used[scene.deck]?.length>=15,'Deck must actually draw diverse source meshes');assert.equal(proof.glError,0);
+      assert(proof.changed>proof.total*.01,'Actual source texture sampling must visibly affect at least 1% of this deck view');
+      report.materialChecks.push({deck:scene.deck,mode,...proof});testedTextures.add(scene.deck);
+     }
      assert.equal(observation.contextLost,false);assert(observation.canvas.width>0&&observation.canvas.height>0);
      const camera=assertInteriorCamera(await page.evaluate(readInteriorCamera),mode+' '+label);
      const pixels=await page.evaluate(()=>__wcVerifyPixels());

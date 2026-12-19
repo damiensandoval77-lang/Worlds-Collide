@@ -137,7 +137,7 @@ WC.shipDistrictArt=(()=>{
     box(px,46,z-16,6,89,2,light,.32);
     limb([px,39,z],[px,61,z],1.2,1.2,light,.3,5);limb([px,115,z],[px,142,z],1.2,1.2,light,.3,5);
     for(const y of[38,86,144])hoop(px,y,z,18,2.2,'#c0d2c6',.08);
-    ellipsoid([px,87,z],[10,20+(f.variant||0)*5,10],q>0?'#d3c08a':'#ccdfb0',.35,0,4,6);
+    if(!WC.modularScifi)ellipsoid([px,87,z],[10,20+(f.variant||0)*5,10],q>0?'#d3c08a':'#ccdfb0',.35,0,4,6);
     for(const s of[-1,1])for(const side of[-1,1])limb([px+s*14,36,z+side*10],[px+s*14,149,z+side*10],1.7,1.7,'#99b8b9',0,5);
    }
    bevelBox(x,151,z,w-8,20,d-8,'#a5beb6',7);screen(x,24,z+d/2-6,42,14,'#87c9d4');
@@ -196,6 +196,14 @@ WC.shipDistrictArt=(()=>{
   for(const r of rooms)if(r.deck===deck&&visible(r))floorDetails(r,H);
   for(const f of featureMap.get(deck)||[])if(visible(roomMap.get(f.room)))drawFeature(f,H,context);
  }
+ function drawStaticAssets(deck){
+  if(!WC.modularScifi)return;
+  const names=['Alien_Cyclop','Alien_Oculichrysalis','Alien_Scolitex','Alien_Cyclop'];let i=0;
+  // Static specimens use the existing four lab pods, never enemy controllers or collision.
+  for(const f of featureMap.get(deck)||[])if(f.kind==='specimen')for(const side of[-1,1]){
+   WC.modularScifi.draw(names[i++%names.length],f.x+side*25,44,f.z,22,78,22);
+  }
+ }
  function snapshot(){return {configured,rooms:rooms.map(r=>({id:r.id,deck:r.deck,floor:r.floor,accent:r.accent})),featureCount:features.length,solidsByDeck:Object.fromEntries([...solidMap].map(([deck,a])=>[deck,a.length])),controls:controls(),provenance:'Original procedural geometry; no imported franchise assets.',cullingDistance:1100};}
- return Object.freeze({configure,controls,solids,draw,floorStyle,wallStyle,snapshot});
+ return Object.freeze({configure,controls,solids,draw,drawStaticAssets,floorStyle,wallStyle,snapshot});
 })();

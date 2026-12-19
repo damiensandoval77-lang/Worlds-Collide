@@ -52,7 +52,7 @@ module.exports=async function verifyServiceDiagnostic({browser,url,prefix='local
  const out=path.join(ROOT,'_qa','service-diagnostic');fs.mkdirSync(out,{recursive:true});
  const tag=path.basename(prefix).replace(/[^a-zA-Z0-9_-]/g,'-'),target=new URL(url);target.searchParams.set('verify','1');
  const evidence={scope:'Chromium desktop and native browser touch emulation; not physical iPhone/Safari or phone FPS.',baselineOnly,modes:[],screens:[],startedAt:new Date().toISOString()};report.serviceDiagnostic=evidence;
- const deadline=Date.now()+540000;
+ const deadline=Date.now()+1200000; // software-rendered three-layout suite; gameplay timing assertions remain unchanged
  for(const layout of [{id:'desktop',width:1100,height:650,touch:false},{id:'touch-844',width:844,height:390,touch:true},{id:'touch-667',width:667,height:375,touch:true}]){
   const context=await browser.newContext({viewport:{width:layout.width,height:layout.height},deviceScaleFactor:1,isMobile:layout.touch,hasTouch:layout.touch,serviceWorkers:'block'});
   const page=await context.newPage(),cdp=layout.touch?await context.newCDPSession(page):null,contacts=new Map(),keys=new Set();
@@ -240,7 +240,7 @@ module.exports=async function verifyServiceDiagnostic({browser,url,prefix='local
     await page.evaluate(transition=>{if(transition==='rebuild')__wcRPG.shipSetup(0,{deck:'engineering',x:-230,y:-285});else if(transition==='deck')__wcRPG.shipPlace({deck:'operations',x:0,y:0});else if(transition==='training')__wcRPG.training();else __wcRPG.setup(0);},transition);
     await useUp();const after=await read();assert.equal(after.service.phase,'idle');assert.equal(after.service.events.starts,0);assert.equal(after.service.visual.override,false);mode.lifecycle.push({case:transition+'-stale-release',passed:true});
    }
-   await setup();await tapUse();await frame(3);await page.reload({waitUntil:'load'});await page.waitForFunction(()=>window.__wcRPG?.shipServiceDiagnostic);
+   await setup();await tapUse();await frame(3);await page.reload({waitUntil:'load',timeout:60000});await page.waitForFunction(()=>window.__wcRPG?.shipServiceDiagnostic,{},{timeout:45000});
    if(layout.touch)await page.locator('#play').tap();else await page.locator('#play').click();await page.evaluate(()=>__wcRPG.freezeClock(true));await setup();assert.equal((await read()).service.phase,'idle');
    record('Provider, deck, rebuild, training, mission and reload transitions reset service safely on '+layout.id);
    assert.deepEqual(mode.errors,[]);mode.passed=true;

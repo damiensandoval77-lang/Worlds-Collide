@@ -4,6 +4,7 @@ const WC_NAMES=['Faultline','Daybreak','Stormwright','Nightglass','Silkshift','A
 const WC_PALETTES=[[0xa57457,0x201b18,0x514c48,0xffb143],[0xd9a582,0x613d27,0xefe9d8,0xffc459],[0xc6a38c,0xc8d5df,0x345a82,0x86e6ff],[0xc59b83,0x181725,0x484365,0xb18af2],[0x99634c,0x39201e,0xb93d58,0x77e4e6],[0xb77d58,0x30201b,0x3d6384,0xe9c57a]];
 function wcMesh(v,idx,hero,positions){
  const out=[],faces=[],female=[1,3,4].includes(hero),P=positions,pal=WC_PALETTES[hero];
+ const importedBody=typeof WC_IMPORTED_BODIES!=='undefined';
  const suit=pal[2],trim=pal[3],dark=[0x292b30,0x746e68,0x20354c,0x25243c,0x263342,0x24374c][hero];
  const broad=hero===0?1.26:hero===5?1.1:female?.88:1;
  const edge=hero===0?0x9a9185:hero===1?0xffedba:hero===2?0xb3ccd9:hero===3?0x777395:hero===4?0xe18394:0xacbcc6;
@@ -57,9 +58,9 @@ function wcMesh(v,idx,hero,positions){
   inlay(outline.map(p=>[x+p[0]*w*co-p[1]*h*si,y+p[0]*w*si+p[1]*h*co]),z,color,bone);
  }
  // A long chest plane, a narrow flexible waist and a separate pelvis read as a person in armor.
- armor(0,27.2,0,[[-3.8,6.8*broad,3.5],[-2,7.3*broad,4.1],[1.5,7.1*broad,4.1],[3,6.4*broad,3.4]],dark,0);
- armor(0,34.5,0,[[-4.5,5.7*broad,3.3],[1.8,6.5*broad,3.6],[5.3,7.8*broad,4]],dark,1,0,.65);
- armor(0,42,0,[[-4.7,6.7*broad,3.6],[-2.4,8.4*broad,4.3],[3.4,10.2*broad,4.2],[5.8,8.1*broad,3.2]],suit,2);
+ if(!importedBody)armor(0,27.2,0,[[-3.8,6.8*broad,3.5],[-2,7.3*broad,4.1],[1.5,7.1*broad,4.1],[3,6.4*broad,3.4]],dark,0);
+ if(!importedBody)armor(0,34.5,0,[[-4.5,5.7*broad,3.3],[1.8,6.5*broad,3.6],[5.3,7.8*broad,4]],dark,1,0,.65);
+ if(!importedBody)armor(0,42,0,[[-4.7,6.7*broad,3.6],[-2.4,8.4*broad,4.3],[3.4,10.2*broad,4.2],[5.8,8.1*broad,3.2]],suit,2);
  // Overlapping breastplate facets and raised collar; accent is a seam, not an inflated shoulder.
  for(const s of [-1,1]){
   plate(s*4.3*broad,43.6,4.15,4.5*broad,7.6,.58,hero===1?0xf1ebd9:edge,2,s*-.11);
@@ -69,30 +70,30 @@ function wcMesh(v,idx,hero,positions){
  }
  armor(0,29.7,0,[[-.8,7.0*broad,3.9],[.7,7.0*broad,3.9]],edge,0);
  plate(0,29.8,4.1,1.6,2.8,.5,trim,0);
- ell(0,50.0,0,2.3,3.6,2.2,pal[0],0,2,8,12);
+ if(!importedBody)ell(0,50.0,0,2.3,3.6,2.2,pal[0],0,2,8,12);
  armor(0,49,-.1,[[-1.9,3.7,2.9],[1.2,3.5,2.7],[2.0,2.7,2.1]],wcNightglassMaterials.color(hero,'neck-collar',dark),2);
  plate(0,42.8,5.25,hero===0?1.25:.9,4.0,.3,trim,2);
  // Tailored limbs follow the original joints exactly; elbows and knees remain narrow.
  for(const [u,l,h,t,k,f] of [[4,5,6,10,11,12],[7,8,9,13,14,15]]){
   const s=P[u][0]<0?-1:1,arm=hero===0?3.7:hero===5?3.1:female?2.25:2.75;
-  segment(P[u],P[l],arm,arm*.93,suit,u);
-  segment(P[l],P[h],arm*.87,arm*.84,dark,l);
-  ell(...P[l],arm*.65,arm*.65,arm*.65,dark,0,l,6,10);
+  if(!importedBody)segment(P[u],P[l],arm,arm*.93,suit,u);
+  if(!importedBody)segment(P[l],P[h],arm*.87,arm*.84,dark,l);
+  if(!importedBody)ell(...P[l],arm*.65,arm*.65,arm*.65,dark,0,l,6,10);
   plate(P[u][0]*.96,P[u][1]+.9,.0,arm*1.15,4.7,arm*.96,suit,u,s*-.23);
   plate(P[u][0]*.96,P[u][1]+2.15,2.1,arm*.91,1.1,.45,edge,u,s*-.23);
   const fore=[(P[l][0]+P[h][0])/2,(P[l][1]+P[h][1])/2,(P[l][2]+P[h][2])/2];
   plate(fore[0],fore[1],2.15,arm*.77,5.7,.8,hero===0?edge:suit,l,s*-.17);
   plate(fore[0],fore[1]+1,3.02,arm*.5,1.2,.22,trim,l,s*-.17);
-  armor(P[h][0],P[h][1],P[h][2],[[-2.6,arm*.64,arm*.63],[-1.6,arm*.8,arm*.74],[1.8,arm*.72,arm*.72],[2.5,arm*.55,arm*.58]],dark,h);
+  if(!importedBody)armor(P[h][0],P[h][1],P[h][2],[[-2.6,arm*.64,arm*.63],[-1.6,arm*.8,arm*.74],[1.8,arm*.72,arm*.72],[2.5,arm*.55,arm*.58]],dark,h);
   if(hero===0)for(let n=-1;n<=1;n++)plate(P[h][0]+n*1.3,P[h][1]-.4,P[h][2]+2.6,.53,1.7,.25,edge,h);
   const thigh=hero===0?4:hero===5?3.7:female?2.9:3.3;
-  segment(P[t],P[k],thigh,thigh*.87,suit,t);
-  segment(P[k],P[f],thigh*.74,thigh*.69,dark,k);
+  if(!importedBody)segment(P[t],P[k],thigh,thigh*.87,suit,t);
+  if(!importedBody)segment(P[k],P[f],thigh*.74,thigh*.69,dark,k);
   plate(P[k][0],P[k][1]+.3,2.7,thigh*.7,3.7,.9,edge,k);
   plate(P[k][0],P[k][1]+.3,3.6,thigh*.48,2.5,.26,suit,k);
   plate(P[k][0],P[k][1]-4.5,2.6,thigh*.62,5.5,.65,suit,k);
   plate(P[k][0],P[k][1]-4.6,3.25,.40,3.0,.18,trim,k);
-  armor(P[f][0],2.6,1.6,[[-2.2,thigh*.82,3.7],[.0,thigh*.8,3.9],[2.9,thigh*.63,2.5,0,-.8],[4.5,thigh*.55,1.9,0,-1.25]],dark,f);
+  if(!importedBody)armor(P[f][0],2.6,1.6,[[-2.2,thigh*.82,3.7],[.0,thigh*.8,3.9],[2.9,thigh*.63,2.5,0,-.8],[4.5,thigh*.55,1.9,0,-1.25]],dark,f);
   plate(P[f][0],1.1,5.55,thigh*.65,1.2,.28,edge,f);
   // Boots and forearms keep a deliberate color break in the normal rear camera.
   rearBadge(fore[0],fore[1],-arm*.88,arm*.64,2.5,hero===1?0xe4d7ac:suit,l,s*-.17);
@@ -180,6 +181,41 @@ function wcMesh(v,idx,hero,positions){
   inlay([[-2.3,46.5],[2.3,46.5],[2.3,41.6],[0,38.9],[-2.3,41.6]],-5.2,trim,2);
   rearBadge(0,29.8,-4.04,6.1,.72,trim,0);
   plate(0,42.7,5.5,1.8,5.5,.3,trim,2);
+ }
+ // Imported Quaternius face, eye, eyebrow and hair geometry.
+ // Existing unit fixtures intentionally exercise the procedural fallback only;
+ // assembled game always defines WC_IMPORTED_HEADS and fails explicitly on bad data.
+ if(typeof WC_IMPORTED_HEADS!=='undefined'){
+  const h=WC_IMPORTED_HEADS.heads[hero];
+  if(importedBody){
+   const source=WC_IMPORTED_BODIES.bodies[hero],reserve=Math.min(2600,h.levels[0].triangles);
+   const level=source.levels.find(v=>v.triangles<=12000-faces.length/3-reserve-400&&out.length/16+v.vertices<63000);
+   if(!level||source.hero!==hero)throw Error('Imported body exceeds budget: '+hero);
+   const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),vb=bytes(level.data),ib=bytes(level.indices),v=new DataView(vb.buffer),i=new DataView(ib.buffer),offset=out.length/16;
+   if(v.byteLength!==level.vertices*44||i.byteLength!==level.triangles*6)throw Error('Imported body data length mismatch');
+   const baseColors=[dark,dark,suit,pal[0],suit,dark,dark,suit,dark,dark,suit,dark,dark,suit,dark,dark];
+   for(let j=0;j<level.vertices;j++){
+    const b=j*44,point=[0,4,8].map(k=>v.getFloat32(b+k,true)),normal=[12,16,20].map(k=>v.getFloat32(b+k,true));
+    const bones=[0,1,2,3].map(k=>v.getUint8(b+24+k)),weights=[0,1,2,3].map(k=>v.getFloat32(b+28+k*4,true));
+    if(!point.concat(normal,weights).every(Number.isFinite)||bones.some(b=>b>15)||Math.abs(weights.reduce((a,b)=>a+b,0)-1)>.001)throw Error('Invalid weighted body');
+    const channels=[16,8,0].map(shift=>Math.round(weights.reduce((sum,w,k)=>sum+w*((baseColors[bones[k]]>>shift)&255),0)));
+    const color=(channels[0]<<16)|(channels[1]<<8)|(channels[2]&254);
+    out.push(...point,...normal,-1-(color&0xfffffe)/16777216,-1,...bones,...weights);
+   }
+   for(let j=0;j<i.byteLength;j+=2){const index=i.getUint16(j,true);if(index>=level.vertices)throw Error('Imported body index');faces.push(offset+index);}
+   if(typeof document!=='undefined')document.documentElement.dataset.importedCharacterBodies='weighted-65-to-19';
+  }
+  const budget=12000-faces.length/3-400;
+  if(!h||h.hero!==WC_NAMES[hero])throw Error('Imported head identity mismatch');
+  const lod=h.levels.find(v=>v.triangles<=budget&&out.length/16+v.vertices<65536);
+  if(!lod)throw Error('Imported head exceeds existing geometry budget: '+h.hero);
+  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),vb=bytes(lod.data),ib=bytes(lod.indices),v=new DataView(vb.buffer),i=new DataView(ib.buffer),offset=out.length/16;
+  if(v.byteLength!==lod.vertices*28||i.byteLength!==lod.triangles*6)throw Error('Imported head data length mismatch');
+  for(let j=0;j<lod.vertices;j++){const b=j*28,point=[0,4,8].map(k=>v.getFloat32(b+k,true)),normal=[12,16,20].map(k=>v.getFloat32(b+k,true)),color=v.getUint32(b+24,true);if(!point.concat(normal).every(Number.isFinite))throw Error('Invalid imported vertex');vertex(point,normal,color,3);}
+  for(let j=0;j<i.byteLength;j+=2){const index=i.getUint16(j,true);if(index>=lod.vertices)throw Error('Invalid imported index');faces.push(offset+index);}
+  if(hero===3){plate(0,58.1,4.0,3.3,1.1,.35,dark,3);for(const s of[-1,1])plate(s*1.2,57.95,4.25,.63,.33,.16,trim,3);}
+  if(typeof document!=='undefined')document.documentElement.dataset.importedCharacterHeads=WC_IMPORTED_HEADS.sourceSHA256.slice(0,12);
+  return [Float32Array.from(out),Uint16Array.from(faces)];
  }
  // The face stays organic and smaller than the armor silhouette. No oversized shiny shoulder spheres.
  const w=female?3.35:hero===0?4.0:3.65;
