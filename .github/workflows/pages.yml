@@ -17,10 +17,16 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install character asset compiler dependency
+        run: python -m pip install --disable-pip-version-check Pillow==12.3.0
       - name: Assemble and verify game
         id: assemble
         run: |
           python assemble-game.py
+          node tests/world_art/imported-heads.test.cjs
           node performance-verify.cjs
           node tests/missions/ship-activities.test.cjs
           node tests/spaceship/expansion-plan.cjs
@@ -77,6 +83,11 @@ jobs:
         department: [art, combat, spaceship, enemies, missions, progression]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install character asset compiler dependency
+        run: python -m pip install --disable-pip-version-check Pillow==12.3.0
       - name: Assemble exact candidate and check department logic
         run: |
           python assemble-game.py
@@ -111,6 +122,11 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install character asset compiler dependency
+        run: python -m pip install --disable-pip-version-check Pillow==12.3.0
       - name: Reassemble exact verified build
         run: python assemble-game.py
       - uses: actions/configure-pages@v5
@@ -182,6 +198,11 @@ jobs:
         department: [art, combat, spaceship, enemies, missions, progression]
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install character asset compiler dependency
+        run: python -m pip install --disable-pip-version-check Pillow==12.3.0
       - name: Assemble exact published source
         run: python assemble-game.py
       - name: Install browser test

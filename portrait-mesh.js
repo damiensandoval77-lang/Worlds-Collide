@@ -181,6 +181,22 @@ function wcMesh(v,idx,hero,positions){
   rearBadge(0,29.8,-4.04,6.1,.72,trim,0);
   plate(0,42.7,5.5,1.8,5.5,.3,trim,2);
  }
+ // Imported Quaternius face, eye, eyebrow and hair geometry.
+ // Existing unit fixtures intentionally exercise the procedural fallback only;
+ // assembled game always defines WC_IMPORTED_HEADS and fails explicitly on bad data.
+ if(typeof WC_IMPORTED_HEADS!=='undefined'){
+  const h=WC_IMPORTED_HEADS.heads[hero],budget=12000-faces.length/3;
+  if(!h||h.hero!==WC_NAMES[hero])throw Error('Imported head identity mismatch');
+  const lod=h.levels.find(v=>v.triangles<=budget&&out.length/16+v.vertices<65536);
+  if(!lod)throw Error('Imported head exceeds existing geometry budget: '+h.hero);
+  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),vb=bytes(lod.data),ib=bytes(lod.indices),v=new DataView(vb.buffer),i=new DataView(ib.buffer),offset=out.length/16;
+  if(v.byteLength!==lod.vertices*28||i.byteLength!==lod.triangles*6)throw Error('Imported head data length mismatch');
+  for(let j=0;j<lod.vertices;j++){const b=j*28,point=[0,4,8].map(k=>v.getFloat32(b+k,true)),normal=[12,16,20].map(k=>v.getFloat32(b+k,true)),color=v.getUint32(b+24,true);if(!point.concat(normal).every(Number.isFinite))throw Error('Invalid imported vertex');vertex(point,normal,color,3);}
+  for(let j=0;j<i.byteLength;j+=2){const index=i.getUint16(j,true);if(index>=lod.vertices)throw Error('Invalid imported index');faces.push(offset+index);}
+  if(hero===3){plate(0,58.1,4.0,3.3,1.1,.35,dark,3);for(const s of[-1,1])plate(s*1.2,57.95,4.25,.63,.33,.16,trim,3);}
+  if(typeof document!=='undefined')document.documentElement.dataset.importedCharacterHeads=WC_IMPORTED_HEADS.sourceSHA256.slice(0,12);
+  return [new Float32Array(out),new Uint16Array(faces)];
+ }
  // The face stays organic and smaller than the armor silhouette. No oversized shiny shoulder spheres.
  const w=female?3.35:hero===0?4.0:3.65;
  ell(0,57.3,0,w,5.05,3.1,wcNightglassMaterials.color(hero,'head',pal[0]));

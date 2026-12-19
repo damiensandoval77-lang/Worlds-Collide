@@ -1,7 +1,13 @@
 from pathlib import Path
 p=Path('_site/index.html')
 s=p.read_text()
-code=Path('features/world_art/nightglass-materials.js').read_text()+'\n'+Path('portrait-mesh.js').read_text()
+from importlib.util import spec_from_file_location,module_from_spec
+import json
+spec=spec_from_file_location('wc_character_compiler','features/world_art/compile_character_heads.py')
+compiler=module_from_spec(spec);spec.loader.exec_module(compiler)
+heads=compiler.compile_heads(compiler.archive())
+assert len(heads['heads'])==6 and heads['joint']==3
+code='const WC_IMPORTED_HEADS='+json.dumps(heads,separators=(',',':'))+';\n'+Path('features/world_art/nightglass-materials.js').read_text()+'\n'+Path('portrait-mesh.js').read_text()
 def sub(a,b):
  global s
  assert s.count(a)==1,a
