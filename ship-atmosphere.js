@@ -189,33 +189,23 @@ const wcModularTextures=(()=>{
  const images=@@MODULAR_TEXTURE_IMAGES@@;
  const samplers=[G.getUniformLocation(pr,'uModAtlas0'),G.getUniformLocation(pr,'uModAtlas1')];
  const enabled=G.getUniformLocation(pr,'uModEnabled');
- if(images.length!==8||samplers.some(s=>s===null)||enabled===null||G.getParameter(G.MAX_TEXTURE_IMAGE_UNITS)<3||G.getParameter(G.MAX_TEXTURE_SIZE)<2048)throw Error('UV material shader unavailable');
+ if(images.length!==2||samplers.some(s=>s===null)||enabled===null||G.getParameter(G.MAX_TEXTURE_IMAGE_UNITS)<3||G.getParameter(G.MAX_TEXTURE_SIZE)<2048)throw Error('UV material shader unavailable');
  const textures=samplers.map(()=>G.createTexture());let readyCount=0,on=true;
  document.documentElement.dataset.modularTextures='loading';
- const ready=Promise.all(images.map((b64,i)=>new Promise((resolve,reject)=>{
-  const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error('Could not decode source atlas '+i));image.src='data:image/png;base64,'+b64;
- }))).then(decoded=>{
-  for(let a=0;a<2;a++){
-   const sheet=document.createElement('canvas');sheet.width=sheet.height=2048;const ctx=sheet.getContext('2d');
-   for(let k=0;k<4;k++){
-    const tile=document.createElement('canvas');tile.width=tile.height=1008;
-    tile.getContext('2d').drawImage(decoded[a*4+k],0,0,1008,1008);
-    const x=(k%2)*1024+8,y=Math.floor(k/2)*1024+8;
-    ctx.drawImage(tile,x,y);
-    ctx.drawImage(tile,0,0,1008,1,x,y-8,1008,8);ctx.drawImage(tile,0,1007,1008,1,x,y+1008,1008,8);
-    ctx.drawImage(tile,0,0,1,1008,x-8,y,8,1008);ctx.drawImage(tile,1007,0,1,1008,x+1008,y,8,1008);
-    for(const dx of[-1,1])for(const dy of[-1,1])ctx.drawImage(tile,dx<0?0:1007,dy<0?0:1007,1,1,x+(dx<0?-8:1008),y+(dy<0?-8:1008),8,8);
-    readyCount++;
-   }
+ const ready=Promise.all(images.map((b64,a)=>new Promise((resolve,reject)=>{
+  const image=new Image();
+  image.onload=()=>{try{
+   if(image.width!==2048||image.height!==2048)throw Error('Wrong packed atlas size');
    G.activeTexture(G.TEXTURE0+a+1);G.bindTexture(G.TEXTURE_2D,textures[a]);G.pixelStorei(G.UNPACK_FLIP_Y_WEBGL,false);
-   G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,sheet);
+   G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,image);
    G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE);
    G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MAG_FILTER,G.LINEAR);
+   G.activeTexture(G.TEXTURE0);
    if(G.getError()!==G.NO_ERROR)throw Error('WebGL rejected packed modular atlas '+a);
-   sheet.width=sheet.height=1;
-  }
-  G.activeTexture(G.TEXTURE0);document.documentElement.dataset.modularTextures='ready';pausedRender=false;
- }).catch(e=>{document.documentElement.dataset.modularTextures='failed';throw e;});
+   readyCount+=4;resolve();
+  }catch(e){reject(e);}};
+  image.onerror=()=>reject(Error('Could not decode packed atlas '+a));image.src='data:image/webp;base64,'+b64;
+ }))).then(()=>{document.documentElement.dataset.modularTextures='ready';pausedRender=false;}).catch(e=>{document.documentElement.dataset.modularTextures='failed';throw e;});
  function bind(){for(let i=0;i<textures.length;i++){G.activeTexture(G.TEXTURE0+i+1);G.bindTexture(G.TEXTURE_2D,textures[i]);G.uniform1i(samplers[i],i+1);}G.activeTexture(G.TEXTURE0);G.uniform1f(enabled,on?1:0);}
  if(new URLSearchParams(location.search).get('verify')==='1')window.__wcModularVisual=Object.freeze({
   snapshot:()=>({readyCount,modelCount:WC.modularScifi.inventory().length,catalogCount:WC.modularScifi.catalogCount,used:WC.modularScifi.usage(),on}),

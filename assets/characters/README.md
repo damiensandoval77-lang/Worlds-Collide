@@ -1,0 +1,8 @@
+# Universal Base Characters — Standard
+
+Source: Quaternius, CC0 1.0. The user's uploaded archive was 128,968,391 bytes, SHA-256 fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40. The public release mirror has this exact digest. Set WC_CHARACTER_ZIP to use the original local archive; the compiler rejects every other digest.
+
+This candidate uses source-derived faces, eyes, eyebrows and all six supplied hair/facial-hair styles across the existing heroes. Original armor, movement, ability and 19-joint animation contracts are retained. Texture colors are sampled into vertices; full UV/PBR rendering and complete 65-joint body retargeting remain separate. The existing phone triangle limit is maintained using adaptive levels. The original base geometry includes underwear rather than hero armor, so wholesale replacement would remove the existing hero identity. Do not claim publication before all visual and gameplay checks pass.
+
+## Combined release
+The full-body candidate uses source-weighted fitted meshes, original gloves/suit colors and retained costume/weapon accents. It adapts 65 source joints to the 19 existing animation joints; fingers are grouped with the hand, not independently animated. The full 18-export glTF library with source skeletons, dependencies, corrected texture references and original maps is archived under the generated site assets; not fetched at game startup. The original Nightglass material contract remains tested through its unchanged procedural fixture; runtime weighted geometry and imported heads have their own validation. No claim of full PBR, native 65-joint animation, or physical device acceptance.

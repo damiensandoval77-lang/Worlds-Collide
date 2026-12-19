@@ -1,7 +1,32 @@
 from pathlib import Path
 p=Path('_site/index.html')
 s=p.read_text()
-code=Path('features/world_art/nightglass-materials.js').read_text()+'\n'+Path('portrait-mesh.js').read_text()
+from importlib.util import spec_from_file_location,module_from_spec
+import json
+spec=spec_from_file_location('wc_character_compiler','features/world_art/compile_character_heads.py')
+compiler=module_from_spec(spec);spec.loader.exec_module(compiler)
+archive=compiler.archive()
+heads=compiler.compile_heads(archive)
+# Only two/three useful detail bands travel in the startup document.
+for head in heads['heads']:
+    choices=[]
+    for budget in (3200,1700,1000):
+        level=next((l for l in head['levels'] if l['triangles']<=budget),None)
+        if level and level not in choices:choices.append(level)
+    if head['levels'][-1] not in choices:choices.append(head['levels'][-1])
+    head['levels']=choices
+import re
+rig=json.loads(re.search(r'<script[^>]*id=["\']rigdata["\'][^>]*>([\s\S]*?)</script>',s).group(1))
+bs=spec_from_file_location('wc_bodies','features/world_art/compile_character_bodies.py')
+bc=module_from_spec(bs);bs.loader.exec_module(bc)
+bodies=bc.compile_bodies(archive,rig)
+assert len(bodies['bodies'])==6
+# Retain complete source assets independently of the runtime payload.
+es=spec_from_file_location('wc_source_library','features/world_art/export_character_library.py')
+ec=module_from_spec(es);es.loader.exec_module(ec)
+ec.export_library(archive,'_site')
+assert len(heads['heads'])==6 and heads['joint']==3
+code='const WC_IMPORTED_HEADS='+json.dumps(heads,separators=(',',':'))+';\nconst WC_IMPORTED_BODIES='+json.dumps(bodies,separators=(',',':'))+';\n'+Path('features/world_art/nightglass-materials.js').read_text()+'\n'+Path('portrait-mesh.js').read_text()
 def sub(a,b):
  global s
  assert s.count(a)==1,a

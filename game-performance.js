@@ -212,6 +212,21 @@ const wcPerformance = (() => {
     const v=model.v,out=model.frame;
     for(let k=0,j=0;k<v.length;k+=16,j+=10){
       const bone=v[k+8],b=bone*16,n=bone*9,x=v[k],y=v[k+1],z=v[k+2],nx=v[k+3],ny=v[k+4],nz=v[k+5];
+      // Preserve the exact rigid path for armor and original mesh tests.
+      // Real imported body vertices retain up to four normalized influences.
+      if(v[k+13]>0||v[k+14]>0||v[k+15]>0){
+       let X=0,Y=0,Z=0,NX=0,NY=0,NZ=0;
+       for(let q=0;q<4;q++){
+        const w=v[k+12+q];if(!w)continue;const b=v[k+8+q]*16,n=v[k+8+q]*9;
+        X+=w*(world[b]*x+world[b+4]*y+world[b+8]*z+world[b+12]);
+        Y+=w*(world[b+1]*x+world[b+5]*y+world[b+9]*z+world[b+13]);
+        Z+=w*(world[b+2]*x+world[b+6]*y+world[b+10]*z+world[b+14]);
+        NX+=w*(normals[n]*nx+normals[n+3]*ny+normals[n+6]*nz);
+        NY+=w*(normals[n+1]*nx+normals[n+4]*ny+normals[n+7]*nz);
+        NZ+=w*(normals[n+2]*nx+normals[n+5]*ny+normals[n+8]*nz);
+       }
+       const L=Math.hypot(NX,NY,NZ)||1;out[j]=X;out[j+1]=Y;out[j+2]=Z;out[j+3]=NX/L;out[j+4]=NY/L;out[j+5]=NZ/L;continue;
+      }
       out[j]=world[b]*x+world[b+4]*y+world[b+8]*z+world[b+12];out[j+1]=world[b+1]*x+world[b+5]*y+world[b+9]*z+world[b+13];out[j+2]=world[b+2]*x+world[b+6]*y+world[b+10]*z+world[b+14];
       out[j+3]=normals[n]*nx+normals[n+3]*ny+normals[n+6]*nz;out[j+4]=normals[n+1]*nx+normals[n+4]*ny+normals[n+7]*nz;out[j+5]=normals[n+2]*nx+normals[n+5]*ny+normals[n+8]*nz;
     }

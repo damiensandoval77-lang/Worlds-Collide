@@ -57,7 +57,10 @@ catalog.write_text(json.dumps({'sourceSHA256':uv['sourceSHA256'],'models':uv['mo
 embedded={'models':{k:uv['models'][k] for k in selected},'aliases':uv['aliases'],'palettes':placement['palettes'],'catalogCount':len(uv['models'])}
 runtime=runtime.replace('@@MODULAR_UV_MESHES@@',json.dumps(embedded,separators=(',',':')))
 # Pass the original verified texture bytes to the subsequent art-direction assembly.
-Path('_site/.modular-textures.json').write_text(json.dumps(uv['textures'],separators=(',',':')))
+ps=spec_from_file_location('wc_pack_atlas','features/world_art/pack_modular_atlases.py')
+pc=module_from_spec(ps);ps.loader.exec_module(pc)
+sheets=pc.pack(uv['textures'])
+Path('_site/.modular-textures.json').write_text(json.dumps(sheets,separators=(',',':')))
 modules=['features/missions/ship-activities.js','features/spaceship/service-diagnostic.js','features/world_art/ship-districts.js','spaceship-hub.js','ship-activity-adapter.js']
 source=source.replace(marker,runtime+'\n'+'\n'.join(Path(module).read_text() for module in modules)+'\n'+marker)
 once("say('ZENITH STATION · Visit Command, train, or deploy from the launch deck',5)","say('ZENITH · '+WC.spaceship.deck().label+'. Follow the marked lifts between decks.',5)")
@@ -66,6 +69,6 @@ path.write_text(source)
 build=json.loads(Path('_site/build.json').read_text())
 build['sha256']=hashlib.sha256(source.encode()).hexdigest()
 build['spaceship']={'decks':3,'deckIDs':['command','operations','engineering'],'enclosed':True,'inWorldLiftTravel':True,'stationActions':5,'chapterGates':8,'hullContainment':True,'groundRoutesForAllHeroes':True,'interiorCamera':True}
-build['modularScifi']={'license':'CC0-1.0','source':'Quaternius Modular SciFi MegaKit Standard','sourceSHA256':uv['sourceSHA256'],'materialMode':'authored-base-color-UV','textureCount':len(uv['textures']),'catalogCount':len(uv['models']),'embeddedCount':len(selected),'embeddedAssets':selected,'catalogPath':'assets/modular-scifi/catalog.json','assets':{k:{'triangles':v['triangles'],'source':v['source']} for k,v in uv['models'].items()}}
+build['modularScifi']={'license':'CC0-1.0','source':'Quaternius Modular SciFi MegaKit Standard','sourceSHA256':uv['sourceSHA256'],'materialMode':'authored-base-color-UV','textureCount':len(uv['textures']),'packedAtlasCount':len(sheets),'packedAtlasBytes':sum(len(base64.b64decode(s)) for s in sheets),'catalogCount':len(uv['models']),'embeddedCount':len(selected),'embeddedAssets':selected,'catalogPath':'assets/modular-scifi/catalog.json','assets':{k:{'triangles':v['triangles'],'source':v['source']} for k,v in uv['models'].items()}}
 Path('_site/build.json').write_text(json.dumps(build))
 print('Integrated enclosed Zenith decks with connected hallways, in-world lifts and preserved stations')
