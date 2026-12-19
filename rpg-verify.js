@@ -246,6 +246,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     equip(i,slot,id) {return WC.equip(i,slot,id);},
     resume() {close();},
     training() {WC.training();},
+    refreshHUD() {WC.updateHUD(true);return wcTestSnapshot();},
     render() {draw();return wcTestSnapshot();}
   };
 }

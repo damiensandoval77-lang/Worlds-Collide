@@ -32,16 +32,16 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
  const evidence={version:VERSION,scope:'Trusted Chromium desktop and emulated touch; actual WebGL. Not physical iPhone/Safari or phone FPS certification.',modes:[],screens:[],startedAt:new Date().toISOString()};
  report.shipExpansion=evidence;
  const target=new URL(url);target.searchParams.set('verify','1');
- const deadline=Date.now()+300000;
+ const deadline=Date.now()+480000;
  for(const layout of [{id:'desktop',width:1100,height:650,touch:false},{id:'touch-844',width:844,height:390,touch:true},{id:'touch-667',width:667,height:375,touch:true}]){
   const context=await browser.newContext({viewport:{width:layout.width,height:layout.height},deviceScaleFactor:1,isMobile:layout.touch,hasTouch:layout.touch,serviceWorkers:'block'});
   const page=await context.newPage(),cdp=layout.touch?await context.newCDPSession(page):null;
-  const mode={layout,rooms:[],approaches:[],activities:[],rejections:[],screens:[],errors:[]};evidence.modes.push(mode);
+  const mode={layout,rooms:[],landmarks:[],approaches:[],activities:[],rejections:[],screens:[],errors:[]};evidence.modes.push(mode);
   const contacts=new Map(),keys=new Set();let mouseHeld=false,usePointerId=null,current='load';
   page.setDefaultTimeout(6000);
   page.on('pageerror',e=>mode.errors.push({kind:'pageerror',message:e.message}));
   page.on('console',m=>{if(m.type()==='error'&&/(?:WebGL|GL_INVALID|context lost)/i.test(m.text()))mode.errors.push({kind:'webgl-console',message:m.text()});});
-  const checkpoint=name=>{current=name;assert(Date.now()<deadline,'Expansion acceptance exceeds its five-minute bound at '+layout.id+'/'+name);};
+  const checkpoint=name=>{current=name;assert(Date.now()<deadline,'Expansion acceptance exceeds its eight-minute bound at '+layout.id+'/'+name);};
   const read=()=>page.evaluate(()=>({game:__wcRPG.snapshot(),activities:__wcRPG.shipActivities(),input:__wcRPG.input(),interaction:__wcRPG.interaction()}));
   const run=()=>page.evaluate(()=>__wcRPG.configure({running:true}));
   // advance() deliberately leaves the verifier paused. Restore running before
@@ -128,7 +128,7 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    const pixels=await page.evaluate(()=>{
     // The pixel probe draws its final HUD while temporarily paused. Refresh
     // only after its finally block restores the actual running state.
-    try{return __wcVerifyPixels();}finally{WC.updateHUD(true);__wcRPG.render();}
+    try{return __wcVerifyPixels();}finally{__wcRPG.refreshHUD();__wcRPG.render();}
    });assert.equal(pixels.glError,0);
    const ui=await page.evaluate(()=>({paused:__wcRPG.snapshot().paused,interaction:__wcRPG.interaction()}));
    assert.equal(ui.paused,false,'Screenshot observes the restored running state');
@@ -172,18 +172,42 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
   }
   async function lookToward(targetPoint){
    for(let n=0;n<10;n++){
-    const s=await page.evaluate(()=>({p:__wcRPG.snapshot().player,c:__wcRPG.cameraControl()})),desired=Math.atan2(s.p.x-targetPoint.x,s.p.y-targetPoint.z),delta=ANGLE(desired,s.c.yaw);
-    if(Math.abs(delta)<.04&&s.c.manual)return;
+    const s=await page.evaluate(()=>({p:__wcRPG.snapshot().player,c:__wcRPG.cameraControl()})),desired=Math.atan2(s.p.x-targetPoint.x,s.p.y-targetPoint.z),delta=ANGLE(desired,s.c.yaw),pitchDelta=Number.isFinite(targetPoint.pitch)?targetPoint.pitch-s.c.pitch:0;
+    if(Math.abs(delta)<.04&&Math.abs(pitchDelta)<.03&&s.c.manual)return;
     const point=await page.evaluate(()=>{const c=document.querySelector('#world'),b=c.getBoundingClientRect(),panels=[...document.querySelectorAll('#status,#radar,#zone,#bossHUD,#prompt,#message')].filter(n=>{const s=getComputedStyle(n);return n.getClientRects().length&&s.visibility!=='hidden'&&Number(s.opacity)>.01&&(n.id==='radar'||n.textContent.trim());}).map(n=>n.getBoundingClientRect());for(const fy of [.43,.5,.34,.58])for(const fx of [.55,.62,.48,.7]){const x=b.left+b.width*fx,y=b.top+b.height*fy;if(document.elementFromPoint(x,y)===c&&!panels.some(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom))return {x,y};}throw Error('No real empty canvas for manual orbit');});
-    const dx=Math.abs(delta)<.04?8:Math.max(-80,Math.min(80,-delta/.006));
+    let dx=Math.abs(delta)<.04?0:Math.max(-80,Math.min(80,-delta/.006));
+    const dy=Math.abs(pitchDelta)<.03?0:Math.max(-50,Math.min(50,pitchDelta/.005));if(!dx&&!dy)dx=8;
     if(layout.touch){const p=finger(13,point);contacts.set('look',p);await touch('touchStart',p);}
     else{await page.mouse.move(point.x,point.y);await page.mouse.down();mouseHeld=true;}
     await page.waitForFunction(()=>__wcRPG.input().cameraPointer!==null);
-    if(layout.touch){const p={...contacts.get('look'),x:point.x+dx};contacts.set('look',p);await touch('touchMove',p);await touch('touchEnd',p);contacts.delete('look');}
-    else{await page.mouse.move(point.x+dx,point.y,{steps:4});await page.mouse.up();mouseHeld=false;}
+    if(layout.touch){const p={...contacts.get('look'),x:point.x+dx,y:point.y+dy};contacts.set('look',p);await touch('touchMove',p);await touch('touchEnd',p);contacts.delete('look');}
+    else{await page.mouse.move(point.x+dx,point.y+dy,{steps:4});await page.mouse.up();mouseHeld=false;}
     await page.waitForFunction(()=>__wcRPG.input().cameraPointer===null);await frame(0);
    }
-   assert.fail('Trusted camera drag cannot frame the actual stellar display');
+   assert.fail('Trusted camera drag cannot frame the actual landmark');
+  }
+  async function captureLandmark(label,id,pitch){
+   checkpoint(label);
+   const before=(await read()).game.player,solid=await page.evaluate(id=>__wcRPG.shipCamera().geometry.solids.find(s=>s.id===id),id);
+   assert(solid,'Authored landmark solid '+id);
+   await lookToward({x:(solid.xmin+solid.xmax)/2,z:(solid.zmin+solid.zmax)/2,pitch});
+   const observed=await page.evaluate(id=>{
+    __wcRPG.render();const {camera,geometry}=__wcRPG.shipCamera(),solid=geometry.solids.find(s=>s.id===id),canvas=document.querySelector('#world');
+    const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0),norm=a=>{const n=Math.hypot(...a);return a.map(v=>v/n);},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    const z=norm(sub(camera.eye,camera.target)),x=norm(cross([0,1,0],z)),y=cross(z,x),scale=1/Math.tan(camera.fov*Math.PI/360),corners=[];
+    for(const wx of [solid.xmin,solid.xmax])for(const wy of [solid.ymin,solid.ymax])for(const wz of [solid.zmin,solid.zmax]){
+     const v=sub([wx,wy,wz],camera.eye),depth=-dot(v,z);
+     corners.push({x:(dot(v,x)*scale/(canvas.width/canvas.height)/depth*.5+.5)*canvas.width,y:(.5-dot(v,y)*scale/depth*.5)*canvas.height,depth});
+    }
+    return {camera,geometry,solid,center:[(solid.xmin+solid.xmax)/2,(solid.ymin+solid.ymax)/2,(solid.zmin+solid.zmax)/2],canvas:{width:canvas.width,height:canvas.height},corners,
+     bounds:{left:Math.min(...corners.map(p=>p.x)),top:Math.min(...corners.map(p=>p.y)),right:Math.max(...corners.map(p=>p.x)),bottom:Math.max(...corners.map(p=>p.y))}};
+   },id);
+   const b=observed.bounds;
+   assert(observed.corners.every(p=>p.depth>observed.camera.near),'Every landmark bound is in front of the camera');
+   assert(b.left>2&&b.top>2&&b.right<observed.canvas.width-2&&b.bottom<observed.canvas.height-2,'Full '+label+' bounds fit inside the actual render: '+JSON.stringify(b));
+   assert.deepEqual(observed.geometry.solids.filter(s=>s.id!==id&&intersects(observed.camera.eye,observed.center,s)).map(s=>s.id),[],'Landmark center has independent clear sight through the real solids');
+   const after=(await read()).game.player;assert.equal(after.x,before.x);assert.equal(after.y,before.y);
+   const shot=await capture(label);mode.landmarks.push({label,id,position:{x:after.x,y:after.y},bounds:b,canvas:observed.canvas,solid,camera:shot.camera,file:shot.file});
   }
   async function stellarPixels(){
    return page.evaluate(()=>{
@@ -212,7 +236,10 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    const anchor=id=>{const a=anchors.find(a=>a.id===id);assert(a,'Anchor '+id);return a;};
    const rooms=await page.evaluate(()=>__wcRPG.shipSnapshot().visualCases.filter(c=>c.kind==='room'&&c.tags?.includes('expansion')));
    assert.deepEqual(rooms.map(r=>r.room).sort(),[...ROOM_IDS].sort());
-   for(const room of rooms){checkpoint(room.id);await setup({deck:room.deck,caseId:room.id});const rendered=await capture('room-'+room.room,true);mode.rooms.push({room:room.room,deck:room.deck,file:rendered.file});}
+   for(const room of rooms){
+    checkpoint(room.id);await setup({deck:room.deck,caseId:room.id});const rendered=await capture('room-'+room.room,true);mode.rooms.push({room:room.room,deck:room.deck,file:rendered.file});
+    if(room.room==='sensor-workshop')await captureLandmark('sensor-dish','district-sensor-workshop-dish');
+   }
    record('Six furnished expansion rooms render with enclosed cameras at '+layout.width+'×'+layout.height,{mode:layout.id,rooms:mode.rooms.length});
    for(const a of anchors){
     checkpoint('approach-'+a.id);await setup({deck:a.deck,scene:'spawn'});const route=await approachRoute(a);
@@ -289,7 +316,11 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    if(layout.touch)await page.locator('#resume').tap();else await page.locator('#resume').click();
    await frame(.6);s=await tapUse();assert.equal(s.activities.cargo.phase,'complete');assert.equal(s.activities.events.cargoComplete,1);
    await frame(.22);s=await tapUse();assert.equal(s.activities.events.cargoComplete,1);assert.equal(s.activities.events.cargoStarts,2);
-   await capture('cargo-locked');assert.deepEqual(await saved(),cargoSaved,'Cargo-only activity and pause do not change canonical saves or rewards');
+   await capture('cargo-locked');
+   // The nearby freight shortens the boom. A real upward look includes the
+   // tall gantry while preserving the cargo approach and collision geometry.
+   await captureLandmark('cargo-gantry','district-cargo-foundry-crane',-.08);
+   assert.deepEqual(await saved(),cargoSaved,'Cargo-only activity and pause do not change canonical saves or rewards');
    mode.activities.push({kind:'cargo',state:s.activities.cargo,events:s.activities.events,pauseElapsed:paused.activities.cargo.elapsed,savesUnchanged:true});
    await setup({deck:cargo.deck,...cargo.approach});const walkingSaved=await saved();await tapUse();
    const escape=await page.evaluate(a=>{
