@@ -223,8 +223,13 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    });
   }
   try{
-   await page.addInitScript(()=>{window.__wcExpansionEvents=[];window.__wcExpansionContextLost=false;
+   await page.addInitScript(()=>{window.__wcExpansionEvents=[];window.__wcExpansionResumeEvents=[];window.__wcExpansionContextLost=false;
     for(const kind of ['pointerdown','pointerup','pointercancel','gotpointercapture','lostpointercapture','keydown'])addEventListener(kind,e=>{if(window.__wcExpansionEvents.length<2500)window.__wcExpansionEvents.push({type:e.type,trusted:e.isTrusted,target:e.target.closest?.('button')?.id||e.target.id||e.target.tagName,key:e.key,pointerType:e.pointerType,pointerId:e.pointerId});},true);
+    // Observe the actual click after the Resume handler, before another RAF.
+    addEventListener('click',e=>{if(e.target.closest?.('#resume')){
+     const button=document.querySelector('#interact');
+     window.__wcExpansionResumeEvents.push({trusted:e.isTrusted,paused:__wcRPG.snapshot().paused,overlayOpen:document.querySelector('#overlay').classList.contains('open'),hudInert:document.querySelector('#hud').inert,available:__wcRPG.interaction().available,useVisible:!!button&&!button.hidden&&button.getClientRects().length>0});
+    }});
     addEventListener('webglcontextlost',()=>{window.__wcExpansionContextLost=true;},true);
    });
    await page.goto(target.href,{waitUntil:'load',timeout:60000});
@@ -313,7 +318,14 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    // bypass paused state, so it is deliberately absent from this assertion.
    await page.evaluate(()=>__wcRPG.freezeClock(false));await page.waitForTimeout(320);await page.evaluate(()=>__wcRPG.freezeClock(true));
    const stillPaused=await read();assert.equal(stillPaused.game.paused,true);assert.equal(stillPaused.activities.clock,paused.activities.clock);assert.equal(stillPaused.activities.cargo.elapsed,paused.activities.cargo.elapsed);assert.equal(stillPaused.activities.cargo.cursor,paused.activities.cargo.cursor);
+   const resumeEventStart=await page.evaluate(()=>window.__wcExpansionResumeEvents.length);
    if(layout.touch)await page.locator('#resume').tap();else await page.locator('#resume').click();
+   // Observe the real Resume result before frame() restores verifier run state.
+   await page.waitForFunction(start=>window.__wcExpansionResumeEvents.length>start,resumeEventStart);
+   const resume=await page.evaluate(()=>window.__wcExpansionResumeEvents.at(-1));
+   assert.deepEqual(resume,{trusted:true,paused:false,overlayOpen:false,hudInert:false,available:true,useVisible:true},'The native Resume handler synchronously restores the cargo control');
+   await page.waitForFunction(()=>!__wcRPG.snapshot().paused&&!document.querySelector('#overlay').classList.contains('open')&&!document.querySelector('#hud').inert);
+   assert(await page.locator('#interact').isVisible(),'Resume immediately restores the available cargo control');
    await frame(.6);s=await tapUse();assert.equal(s.activities.cargo.phase,'complete');assert.equal(s.activities.events.cargoComplete,1);
    await frame(.22);s=await tapUse();assert.equal(s.activities.events.cargoComplete,1);assert.equal(s.activities.events.cargoStarts,2);
    await capture('cargo-locked');
@@ -321,7 +333,7 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    // tall gantry while preserving the cargo approach and collision geometry.
    await captureLandmark('cargo-gantry','district-cargo-foundry-crane',-.08);
    assert.deepEqual(await saved(),cargoSaved,'Cargo-only activity and pause do not change canonical saves or rewards');
-   mode.activities.push({kind:'cargo',state:s.activities.cargo,events:s.activities.events,pauseElapsed:paused.activities.cargo.elapsed,savesUnchanged:true});
+   mode.activities.push({kind:'cargo',state:s.activities.cargo,events:s.activities.events,pauseElapsed:paused.activities.cargo.elapsed,resume,savesUnchanged:true});
    await setup({deck:cargo.deck,...cargo.approach});const walkingSaved=await saved();await tapUse();
    const escape=await page.evaluate(a=>{
     const solids=__wcRPG.shipCamera().geometry.solids.filter(b=>b.ymin<1&&b.ymax>0),clear=(x,y)=>__wcRPG.shipContains(x,y,20)&&!solids.some(b=>x>b.xmin-20&&x<b.xmax+20&&y>b.zmin-20&&y<b.zmax+20);

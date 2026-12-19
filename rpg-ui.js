@@ -71,6 +71,8 @@ close = function() {
   wcMenuPointerStarts.clear();wcRememberScroll();wcClearMenuInput();wcBaseClose();wcSetScreen('');$('hud').inert=false;$('overlay').removeAttribute('aria-modal');++wcModalFocusTicket;
   WC.controls?.apply();
   const world=$('world');world.tabIndex=0;world.setAttribute('aria-label','Game field. Move with WASD, hold Space to attack. Drag empty space to look around. Press C to reset the camera.');world.focus({preventScroll:true});
+  // Restore contextual controls immediately; ordinary HUD refreshes are throttled.
+  WC.updateHUD?.(true);
 };
 function wcModal(html, screen) { modal(html); wcSetScreen(screen); }
 function wcButton(label, id, icon = 'arrow', primary = false) { return `<button id="${id}" class="${primary ? 'wc-primary' : 'wc-secondary'}">${wcIcon(icon)}<span>${label}</span></button>`; }
