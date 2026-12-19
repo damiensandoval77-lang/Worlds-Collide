@@ -1,0 +1,200 @@
+{
+  "baselineCommit": "51e7d91a432f5b7194c267fa528401491193b3a2",
+  "source": "portrait-mesh.js",
+  "sourceSha256": "b50f288bee28536def1bae45d1493de00122e4c279476b8217d31cd63e238435",
+  "allowedComponent": 6,
+  "vertexStride": 16,
+  "heroes": [
+    {
+      "hero": 0,
+      "name": "Faultline",
+      "vertices": 13781,
+      "triangles": 5718,
+      "vertexBytes": 881984,
+      "indexBytes": 34308,
+      "heroFrameBytes": 551240,
+      "vSha256": "153bc07eeb32f5b8dcb08578945f7992f3e62723948ede4e266c4c2aca161843",
+      "iSha256": "877cb0a7db97d674e75fd7687c4d3693ca15d85a32a2522c02397158fd67296a",
+      "bounds": {
+        "min": [
+          -26.43199920654297,
+          0.4000000059604645,
+          -5.820000171661377
+        ],
+        "max": [
+          26.43199920654297,
+          63.29999923706055,
+          5.829999923706055
+        ]
+      },
+      "rigSha256": "c825ef7a6d485bb27c4afc5d436417fc77607f27200a12e5bc1376ed63ae322d"
+    },
+    {
+      "hero": 1,
+      "name": "Daybreak",
+      "vertices": 12215,
+      "triangles": 5196,
+      "vertexBytes": 781760,
+      "indexBytes": 31176,
+      "heroFrameBytes": 488600,
+      "vSha256": "670268e6da6f6fc5d8af600b40652da539ecdc2ddfb1681d2b55e49abde73668",
+      "iSha256": "54a396c38fb907be573af3a80f88d2fa9af479dd904d243ec41cb69d01e2feb8",
+      "bounds": {
+        "min": [
+          -18.099998474121094,
+          0.4000000059604645,
+          -12.420000076293945
+        ],
+        "max": [
+          18.099998474121094,
+          63.29999923706055,
+          5.829999923706055
+        ]
+      },
+      "rigSha256": "59d33103d6ecde17938ee335b268fe811c159ac718e44b8ef3b1491aecc844bb"
+    },
+    {
+      "hero": 2,
+      "name": "Stormwright",
+      "vertices": 13502,
+      "triangles": 5625,
+      "vertexBytes": 864128,
+      "indexBytes": 33750,
+      "heroFrameBytes": 540080,
+      "vSha256": "358652ec984963ebd3424a566a19a3ede4b9639eeee7b18b557012d4e8fe90f6",
+      "iSha256": "9566c39d4bab49afe3b83cf5342e41dfe84699898345fadcc1603f7c3cca257a",
+      "bounds": {
+        "min": [
+          -19.152000427246094,
+          0.4000000059604645,
+          -12.449999809265137
+        ],
+        "max": [
+          22.75933074951172,
+          63.29999923706055,
+          5.829999923706055
+        ]
+      },
+      "rigSha256": "b37f284711303eab0c4a1cb5fc45c0d099ff728265a6885178d93a3458baf48c"
+    },
+    {
+      "hero": 3,
+      "name": "Nightglass",
+      "vertices": 13811,
+      "triangles": 5728,
+      "vertexBytes": 883904,
+      "indexBytes": 34368,
+      "heroFrameBytes": 552440,
+      "vSha256": "b896f0239877f8a9bffb38c4c74795af00a5c42f946734831a93e536459fd9cd",
+      "iSha256": "abdbca3f4221d4b4236eb89c6437c25bbac5a209d77a58b9aab3fdc327349421",
+      "bounds": {
+        "min": [
+          -18.099998474121094,
+          0.4000000059604645,
+          -10.520000457763672
+        ],
+        "max": [
+          18.099998474121094,
+          63.29999923706055,
+          5.829999923706055
+        ]
+      },
+      "rigSha256": "59d33103d6ecde17938ee335b268fe811c159ac718e44b8ef3b1491aecc844bb"
+    },
+    {
+      "hero": 4,
+      "name": "Silkshift",
+      "vertices": 13485,
+      "triangles": 6414,
+      "vertexBytes": 863040,
+      "indexBytes": 38484,
+      "heroFrameBytes": 539400,
+      "vSha256": "3616e87ac0ebaa86d86f6e6052d2152bf0977dd09fa39c67798c32bc0e85890a",
+      "iSha256": "0990319d78fd56b12d9c80dd9f1c8f39f8a89ca354e0d3ac48b1bce954786a87",
+      "bounds": {
+        "min": [
+          -16.51799964904785,
+          0.4000000059604645,
+          -6.78000020980835
+        ],
+        "max": [
+          16.51799964904785,
+          63.29999923706055,
+          5.829999923706055
+        ]
+      },
+      "rigSha256": "5273d70b875f7c43140912ba5052ff11691774e01176b424de5aa4e6b2cbadb4"
+    },
+    {
+      "hero": 5,
+      "name": "Aegis",
+      "vertices": 13724,
+      "triangles": 5699,
+      "vertexBytes": 878336,
+      "indexBytes": 34194,
+      "heroFrameBytes": 548960,
+      "vSha256": "b9c3b93e0ee0b604f868226286943a0ed3195a83677cad6e7772e538adac3dcb",
+      "iSha256": "1ad161a73ae2bddcfcace41584dadcaa7c3395e537b8df178bef43b275c0d9a9",
+      "bounds": {
+        "min": [
+          -21.01947021484375,
+          0.4000000059604645,
+          -5.199999809265137
+        ],
+        "max": [
+          16.823999404907227,
+          63.29999923706055,
+          6.050000190734863
+        ]
+      },
+      "rigSha256": "bc8b25b3027e120cec41c0a4d7d9b8b3de34d27f1066ee3024e53e1e8dc36beb"
+    }
+  ],
+  "ranges": [
+    {
+      "surface": "neck-collar",
+      "first": 2469,
+      "end": 2613
+    },
+    {
+      "surface": "scarf-root",
+      "first": 9991,
+      "end": 10183
+    },
+    {
+      "surface": "scarf-middle",
+      "first": 10183,
+      "end": 10375
+    },
+    {
+      "surface": "scarf-tip",
+      "first": 10375,
+      "end": 10567
+    },
+    {
+      "surface": "head",
+      "first": 10783,
+      "end": 10970
+    },
+    {
+      "surface": "jaw",
+      "first": 10970,
+      "end": 11114
+    },
+    {
+      "surface": "ear",
+      "first": 11114,
+      "end": 11177
+    },
+    {
+      "surface": "ear",
+      "first": 11495,
+      "end": 11558
+    },
+    {
+      "surface": "nose",
+      "first": 11876,
+      "end": 11939
+    }
+  ]
+}

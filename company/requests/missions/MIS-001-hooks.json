@@ -1,0 +1,77 @@
+{
+  "ticket": "MIS-001",
+  "base": "51e7d91a432f5b7194c267fa528401491193b3a2",
+  "warning": "Coordinator applies to assembled runtime/shared source only. build-parts stays immutable. Input release intent comparison is owned by the existing shared adapter, not this hook list.",
+  "hooks": [
+    {
+      "id": "reset",
+      "source": "engine",
+      "count": 1,
+      "old": "function resetPlayer(){guarding=false;",
+      "new": "function resetPlayer(){WC.missionRescue?.reset();guarding=false;"
+    },
+    {
+      "id": "begin",
+      "source": "engine",
+      "count": 1,
+      "old": "function beginSite(){phase='task';siteHp=3;siteHold=0;saveCheckpoint();",
+      "new": "function beginSite(){phase='task';siteHp=3;siteHold=0;WC.missionRescue?.begin();saveCheckpoint();"
+    },
+    {
+      "id": "checkpoint",
+      "source": "engine",
+      "count": 1,
+      "old": "checkpoint={stage,phase,x:p.x,y:p.y};try{localStorage.setItem(checkpointKey",
+      "new": "checkpoint=WC.missionRescue?WC.missionRescue.checkpoint({stage,phase,x:p.x,y:p.y}):{stage,phase,x:p.x,y:p.y};try{localStorage.setItem(checkpointKey"
+    },
+    {
+      "id": "restore",
+      "source": "engine",
+      "count": 1,
+      "old": "if(phase==='boss'){bossMade=true;spawn(0,-230,true)}close();say('Checkpoint restored.",
+      "new": "if(phase==='boss'){bossMade=true;spawn(0,-230,true)}WC.missionRescue?.restore(c);close();say('Checkpoint restored."
+    },
+    {
+      "id": "interact",
+      "source": "engine",
+      "count": 1,
+      "old": "if(p.carry){throwCar();return}if(stage<0){let a=hubSites.find(a=>distance(p,a)<85);",
+      "new": "if(p.carry){throwCar();return}if(WC.missionRescue?.active()){WC.missionRescue.interact();return}if(stage<0){let a=hubSites.find(a=>distance(p,a)<85);"
+    },
+    {
+      "id": "world",
+      "source": "engine",
+      "count": 1,
+      "old": "if(stage>=0&&phase==='task'){let a=routeSite(),c=missions[stage].color;",
+      "new": "if(stage>=0&&phase==='task'&&!WC.missionRescue?.draw()){let a=routeSite(),c=missions[stage].color;"
+    },
+    {
+      "id": "labels",
+      "source": "engine",
+      "count": 1,
+      "old": "if(stage>=0&&phase==='task'){let a=routeSite();labelAt(i++,a.task.toUpperCase(),a.x,68,a.y,'#ffe4a1')}",
+      "new": "if(stage>=0&&phase==='task'){if(WC.missionRescue?.active())i=WC.missionRescue.labels(i);else{let a=routeSite();labelAt(i++,a.task.toUpperCase(),a.x,68,a.y,'#ffe4a1')}}"
+    },
+    {
+      "id": "radar",
+      "source": "engine",
+      "count": 1,
+      "old": "if(stage>=0&&phase==='task')dot(routeSite(),'#f9db7b',7);",
+      "new": "if(stage>=0&&phase==='task'){if(WC.missionRescue?.active())for(const target of WC.missionRescue.markers())dot(target,target.color,target.radius);else dot(routeSite(),'#f9db7b',7);}"
+    },
+    {
+      "id": "context",
+      "source": "input",
+      "count": 1,
+      "old": " if(stage<0){\n  const station=hubSites.find",
+      "new": " if(WC.missionRescue?.active())return WC.missionRescue.context();\n if(stage<0){\n  const station=hubSites.find"
+    },
+    {
+      "id": "hud",
+      "source": "input",
+      "count": 1,
+      "old": " else if(phase==='task'){const site=routeSite();objective=site.task+(site.kind==='destroy'?' \u00b7 '+siteHp+'/3':siteHold>0?' \u00b7 decoding\u2026':'');}",
+      "new": " else if(phase==='task'){const site=routeSite();objective=WC.missionRescue?.objectiveText()??(site.task+(site.kind==='destroy'?' \u00b7 '+siteHp+'/3':siteHold>0?' \u00b7 decoding\u2026':''));}"
+    }
+  ]
+}

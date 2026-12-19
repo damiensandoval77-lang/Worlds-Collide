@@ -1,40 +1,44 @@
 # Worlds Collide company board
 
-The company foundation is established. All six packages have a separate lead and independent editor. This board records the foundation implementation scope; it does not mark the queued features as built or live.
+All six departments have separate branches, builders and independent editors. Each department has implemented its first bounded increment for v0.30. Component review and focused browser acceptance are underway; the public game is still verified v0.29 until the combined candidate and publication gates pass.
 
-## Expanded ship release
+## Current all-department pass
+
+The [v0.30 improvement program](programs/department-improvement-v030.md) records exact source, test evidence, concrete corrections and the remaining release gates. Combat, enemy pacing, Nightglass materials and the clear receipt have passed focused browser checks. Mission state/render acceptance and visible service-arm motion are being rerun after query-fixture corrections. No v0.30 ticket is live yet.
+
+## Previous expanded ship release
 
 The user's larger, more varied spaceship request is live through the [Zenith expansion program](programs/ship-expansion.md), with separate Architecture, World Art and Missions worktrees. The integrated build adds six rooms, twelve corridor connections, original room landmarks and four kinds of optional activity. Independent geometry/art and interaction editors reviewed the combined build. Version `0.29-expanded-zenith`, game commit `e00df9cacd68fd302c9e5e99a06d8c5fa78e6578`, passed candidate #67 and [production workflow #68](https://github.com/damiensandoval77-lang/Worlds-Collide/actions/runs/50428708626), including exact public-byte verification and the full live RPG/campaign suites. The [release record](programs/ship-expansion-release.md) contains measured scope, exact source and observed acceptance evidence.
 
-This program supersedes the initial small ship diagnostic scope for this release. It does not complete the separate combat, enemy, character-art, campaign-mission or progression tickets below.
+That expansion shipped separately from the six first increments now under review. The optional service diagnostic continues on top of the expanded ship.
 
-## Foundation queue
+## Department queue
 
-Six first increments are ready to build. Eighteen later tickets are queued.
+Six implemented increments are in review. Eighteen later tickets retain their original ordered scope and dependencies. They are not marked complete by this pass.
 
 | Department | Ticket | State | Player outcome |
 | --- | --- | --- | --- |
-| [Combat & Animation](departments/combat/BRIEF.md) | COM-001 | ready | Align Faultline's third-hit presentation with existing windup and confirmed contact |
+| [Combat & Animation](departments/combat/BRIEF.md) | COM-001 | review | Align Faultline's third-hit presentation with existing windup and confirmed contact |
 | [Combat & Animation](departments/combat/BRIEF.md) | COM-002 | queued | Refine the remaining heroes' existing basic-attack poses |
 | [Combat & Animation](departments/combat/BRIEF.md) | COM-003 | queued | Clarify existing skill and ultimate presentation without changing hit geometry |
 | [Combat & Animation](departments/combat/BRIEF.md) | COM-004 | queued | Refine existing guard, barrier and HP-loss reaction distinctions |
-| [Enemy AI & Bosses](departments/enemies/BRIEF.md) | AI-001 | ready | Coordinate ordinary enemy attack turns in the first chapter |
+| [Enemy AI & Bosses](departments/enemies/BRIEF.md) | AI-001 | review | Coordinate ordinary enemy attack turns in the first chapter |
 | [Enemy AI & Bosses](departments/enemies/BRIEF.md) | AI-002 | queued | Give ordinary ranged enemies readable spacing without evasive jitter |
 | [Enemy AI & Bosses](departments/enemies/BRIEF.md) | AI-003 | queued | Make Null Regent approach for its third melee attack and expose recovery |
 | [Enemy AI & Bosses](departments/enemies/BRIEF.md) | AI-004 | queued | Roll accepted enemy coordination through the eight-chapter campaign |
-| [World Art & Rendering](departments/world_art/BRIEF.md) | ART-001 | ready | Nightglass face, collar and scarf material study at playing distance |
+| [World Art & Rendering](departments/world_art/BRIEF.md) | ART-001 | review | Nightglass face, collar and scarf material study at playing distance |
 | [World Art & Rendering](departments/world_art/BRIEF.md) | ART-002 | queued | Finish the remaining five heroes through individual material and contour reviews |
 | [World Art & Rendering](departments/world_art/BRIEF.md) | ART-003 | queued | Create one mission landmark and adjacent building material slice |
 | [World Art & Rendering](departments/world_art/BRIEF.md) | ART-004 | queued | Refine one occupied ship room with coordinated original dressing |
-| [Living Spaceship](departments/spaceship/BRIEF.md) | SHIP-001 | ready | Activate one crew-led diagnostic in the existing drone service bay |
+| [Living Spaceship](departments/spaceship/BRIEF.md) | SHIP-001 | review | Activate one crew-led diagnostic in the existing drone service bay |
 | [Living Spaceship](departments/spaceship/BRIEF.md) | SHIP-002 | queued | Make two crew roles react to an established campaign milestone |
 | [Living Spaceship](departments/spaceship/BRIEF.md) | SHIP-003 | queued | Give one additional existing room a coherent optional activity |
 | [Living Spaceship](departments/spaceship/BRIEF.md) | SHIP-004 | queued | Audit the integrated living ship for interruption, density and accessibility |
-| [Mission Design](departments/missions/BRIEF.md) | MIS-001 | ready | Give Meridian's rescue two persistent, independently reachable groups |
+| [Mission Design](departments/missions/BRIEF.md) | MIS-001 | review | Give Meridian's rescue two persistent, independently reachable groups |
 | [Mission Design](departments/missions/BRIEF.md) | MIS-002 | queued | Author one active signal-disarm encounter in Nocturne Ward |
 | [Mission Design](departments/missions/BRIEF.md) | MIS-003 | queued | Give storm-conductor recovery an authored route choice |
 | [Mission Design](departments/missions/BRIEF.md) | MIS-004 | queued | Review and roll accepted objective patterns through the campaign |
-| [Progression & Replayability](departments/progression/BRIEF.md) | PROG-001 | ready | Show an honest Chapter 1 clear receipt and direct replay action |
+| [Progression & Replayability](departments/progression/BRIEF.md) | PROG-001 | review | Show an honest Chapter 1 clear receipt and direct replay action |
 | [Progression & Replayability](departments/progression/BRIEF.md) | PROG-002 | queued | Measure mastery pacing before proposing reward changes |
 | [Progression & Replayability](departments/progression/BRIEF.md) | PROG-003 | queued | Prototype one optional Chapter 1 replay goal |
 | [Progression & Replayability](departments/progression/BRIEF.md) | PROG-004 | queued | Extend accepted replay presentation across the campaign |

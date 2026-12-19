@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/combat/BRIEF.md": "f402fbf9ab726f2fd76420acc137d96a0856fa9f6b548edc6e1b021cabb1a11a",
-    "company/departments/combat/backlog.json": "1feca3bd0dad765f16c859495540fe4c15c0dcdfe9f0fdab9705a379aa420d63"
+    "company/departments/combat/backlog.json": "c503ab050cbcf3e29d62f0d07184864c39ccdefb3e80c938bcc105f50ac0e08e"
   },
   "findings": [
     {
@@ -33,6 +33,22 @@
       "severity": "low",
       "finding": "The brief omitted the owned requests prefix.",
       "resolution": "Added company/requests/combat/**."
+    }
+  ],
+  "state_review": [
+    {
+      "editor_agent": "/root/review_combat_enemies_v030",
+      "date": "2026-12-19",
+      "ticket": "COM-001",
+      "prior_state": "ready",
+      "new_state": "review",
+      "prior_backlog_sha256": "1feca3bd0dad765f16c859495540fe4c15c0dcdfe9f0fdab9705a379aa420d63",
+      "new_backlog_sha256": "c503ab050cbcf3e29d62f0d07184864c39ccdefb3e80c938bcc105f50ac0e08e",
+      "scope_and_acceptance_unchanged": true,
+      "later_tickets_unchanged": true,
+      "component_review": "company/departments/combat/COM-001-REVIEW.md",
+      "preview_source": "83d5e09d55dcdb9d0b21d43822d39020e6292ddc",
+      "note": "Independent editor verified the backlog diff changes only this first ticket state. Component source and rendered evidence are accepted; full candidate release and exact public verification remain pending. Original design review identity, status and findings are retained."
     }
   ]
 }

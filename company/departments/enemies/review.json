@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/enemies/BRIEF.md": "d00badc1e551b5bdd28199a9ce2f64346426d72d5d8672275a6434328d317549",
-    "company/departments/enemies/backlog.json": "b3c716eb661ecdb0d95c12fd853d7cadc00ec74c97150e5db8f1852697ed1765"
+    "company/departments/enemies/backlog.json": "dfe4ec96cbc8dfd47b088c1a0c3dfbf084493176d37c6ad6c46684768b034dd6"
   },
   "findings": [
     {
@@ -38,6 +38,22 @@
       "severity": "low",
       "finding": "Ownership table omitted the department request prefix.",
       "resolution": "Document company/requests/enemies and that a request is not a lease."
+    }
+  ],
+  "state_review": [
+    {
+      "editor_agent": "/root/review_combat_enemies_v030",
+      "date": "2026-12-19",
+      "ticket": "AI-001",
+      "prior_state": "ready",
+      "new_state": "review",
+      "prior_backlog_sha256": "b3c716eb661ecdb0d95c12fd853d7cadc00ec74c97150e5db8f1852697ed1765",
+      "new_backlog_sha256": "dfe4ec96cbc8dfd47b088c1a0c3dfbf084493176d37c6ad6c46684768b034dd6",
+      "scope_and_acceptance_unchanged": true,
+      "later_tickets_unchanged": true,
+      "component_review": "company/departments/enemies/AI-001-REVIEW.md",
+      "preview_source": "83d5e09d55dcdb9d0b21d43822d39020e6292ddc",
+      "note": "Independent editor verified the backlog diff changes only this first ticket state. Component source and rendered evidence are accepted; full candidate release and exact public verification remain pending. Original design review identity, status and findings are retained."
     }
   ]
 }

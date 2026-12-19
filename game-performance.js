@@ -113,8 +113,8 @@ const wcPerformance = (() => {
     let state=poseStates.get(model);
     if(!state){
       const rest=new Float32Array(RIG_N*3);for(let j=0;j<RIG_N;j++)rest.set(model.pos[j],j*3);
-      state={rest,global:new Float32Array(RIG_N*16),skin:new Float32Array(RIG_N*16),local:new Float32Array(16),q:new Float32Array(RIG_N*4),from:new Float32Array(RIG_N*4),root:new Float32Array(3),fromRoot:new Float32Array(3),world:new Float32Array(RIG_N*16),normals:new Float32Array(RIG_N*9),valid:false,key:'',started:-Infinity,duration:.1,time:-1};
-      poseStates.set(model,state);count('poseStorageAllocations',10);
+      state={rest,global:new Float32Array(RIG_N*16),skin:new Float32Array(RIG_N*16),local:new Float32Array(16),q:new Float32Array(RIG_N*4),from:new Float32Array(RIG_N*4),root:new Float32Array(3),fromRoot:new Float32Array(3),world:new Float32Array(RIG_N*16),normals:new Float32Array(RIG_N*9),finisherAngles:new Float32Array(RIG_N*3),finisherQuaternion:new Float32Array(4),valid:false,key:'',started:-Infinity,duration:.1,time:-1};
+      poseStates.set(model,state);count('poseStorageAllocations',12);
     }
     return state;
   }
@@ -156,6 +156,8 @@ const wcPerformance = (() => {
     const blending=state.valid&&time-state.started<state.duration&&state.key!=='';
     const blend=blending?Math.max(0,Math.min(1,(time-state.started)/state.duration)):1;
     const eased=blend*blend*(3-2*blend),local=state.local,global=state.global,skin=state.skin;
+    const finisher=typeof WC!=='undefined'?WC.finisherPresentation:null;
+    const finisherFlags=finisher?finisher.sampleInto(WC.finisherPreviewEnabled===false?null:WC.combat.presentationState(),time,state.finisherAngles):0;
     // The shield moves with the left arm, so guarding and rushing read in the actual silhouette.
     const braceTarget=save.hero===5&&((typeof guarding!=='undefined'&&guarding)||p.dash>0)?1:0;
     const poseDt=Math.max(0,Math.min(.1,time-state.time));
@@ -168,6 +170,8 @@ const wcPerformance = (() => {
       let inv=1/(Math.hypot(x,y,z,w)||1);x*=inv;y*=inv;z*=inv;w*=inv;
       if(blending){const s=state.from[q]*x+state.from[q+1]*y+state.from[q+2]*z+state.from[q+3]*w<0?-1:1;x=state.from[q]*(1-eased)+x*eased*s;y=state.from[q+1]*(1-eased)+y*eased*s;z=state.from[q+2]*(1-eased)+z*eased*s;w=state.from[q+3]*(1-eased)+w*eased*s;inv=1/(Math.hypot(x,y,z,w)||1);x*=inv;y*=inv;z*=inv;w*=inv;}
       state.q[q]=x;state.q[q+1]=y;state.q[q+2]=z;state.q[q+3]=w;
+      // Keep the presentation delta out of retained transition quaternions.
+      if(finisherFlags){const fq=state.finisherQuaternion;finisher.composeInto(state.finisherAngles,j,x,y,z,w,fq);x=fq[0];y=fq[1];z=fq[2];w=fq[3];}
       if(state.brace>.001){
         const angle=(j===4?-.82:j===5?-.12:j===1?.10:j===3?-.10:0)*state.brace;
         if(angle){const sa=Math.sin(angle/2),ca=Math.cos(angle/2),ox=x,oy=y,oz=z,ow=w;x=ca*ox+sa*ow;y=ca*oy-sa*oz;z=ca*oz+sa*oy;w=ca*ow-sa*ox;}

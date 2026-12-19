@@ -4,6 +4,23 @@ A landscape action RPG with six original heroes and an eight-chapter campaign.
 
 Play: https://damiensandoval77-lang.github.io/Worlds-Collide/
 
+## Version 0.30 — Living Worlds
+
+This pass adds one playable improvement from each of the six studio departments. The [company board](https://github.com/damiensandoval77-lang/Worlds-Collide/blob/company/integration/company/BOARD.md) records the current candidate or live state and links the acceptance evidence.
+
+| Department | Player-facing change |
+| --- | --- |
+| Combat & Animation | Faultline's third basic attack has a clearer anticipation pose and a brief upper-body accent when it actually hits an enemy. |
+| Enemy AI & Bosses | Ordinary enemies in Meridian take fair attack turns, retaining their warning time and leaving a short gap between attacks. |
+| World Art & Rendering | Nightglass's warmer face, darker collar and lighter violet scarf separate more clearly in ship and mission lighting. |
+| Living Spaceship | The Engineering technician can start a three-second service-arm diagnostic. Drag the camera to view the arm; the cycle can be watched and interrupted. |
+| Mission Design | Meridian has two survivor groups. Rescue them in either order; a successful checkpoint save retains the first rescue across reloads. |
+| Progression & Replayability | Meridian's clear screen reports the mastery XP and skill points actually gained, with Replay, Next Chapter and Return to Zenith actions. |
+
+The rescue still leads to the existing two-enemy reinforcement wave, relay and boss. The clear receipt respects the mastery cap and reports saving failures. Replaying starts the chapter through the existing campaign path. The optional service cycle grants no reward and returns to idle on a new Engineering visit. These changes preserve the existing movement, manual camera, touch layout preferences, six hero kits, ship geometry and canonical reward amounts.
+
+Each increment has its own branch, builder, independent editor and focused acceptance. The release workflow runs all six department gates alongside the existing rendered ship, six-hero, controls, save and campaign checks; public verification repeats the department checks against the deployed game. Later department tickets remain in the queue, with individual scope and acceptance criteria.
+
 ## Version 0.29 — an expanded, inhabited Zenith
 
 The three connected decks now contain 25 rooms. Six new destinations and twelve broad connecting passages add alternate routes around the ship. The union of room and corridor floors grows from 4,958,600 to 7,114,000 square world units, an increase of 43.47%; this measures the floor footprint without counting overlaps twice, before subtracting furniture.

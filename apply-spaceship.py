@@ -14,8 +14,8 @@ once('let a=hubSites.find(a=>distance(p,a)<85);',
      'let a=hubSites.find(a=>(!WC.spaceship?.active()||WC.spaceship.stationActive(a))&&distance(p,a)<85);')
 # Cargo uses the existing heavy-object mechanics, but should not be described
 # as a vehicle inside the ship. Preserve the original mission vehicle wording.
-once("say('Vehicle grabbed · USE to throw',3)",
-     "say(a.shipCargo?'Cargo grabbed · USE to throw':'Vehicle grabbed · USE to throw',3)")
+once("p.carry=a;say('Vehicle grabbed · USE to throw',3)",
+     "p.carry=a;say(a.shipCargo?'Cargo grabbed · USE to throw':'Vehicle grabbed · USE to throw',3)")
 once("say('Vehicle throw',1.2)",
      "say(a.shipCargo?'Cargo throw':'Vehicle throw',1.2)")
 once('p.throwFx={x:p.x+p.dx*35,y:p.y+p.dy*35,z:65,t:0,dx:p.dx,dy:p.dy};',
@@ -33,7 +33,7 @@ source=source.replace('for(let a of hubSites)',
     'for(let a of (WC.spaceship?.active()?WC.spaceship.visibleStations():hubSites))')
 marker='// Available only in explicitly requested verification sessions.'
 assert source.count(marker)==1, 'Expected one verification marker for ship integration'
-modules=['features/missions/ship-activities.js','features/world_art/ship-districts.js','spaceship-hub.js','ship-activity-adapter.js']
+modules=['features/missions/ship-activities.js','features/spaceship/service-diagnostic.js','features/world_art/ship-districts.js','spaceship-hub.js','ship-activity-adapter.js']
 source=source.replace(marker,'\n'.join(Path(module).read_text() for module in modules)+'\n'+marker)
 once("say('ZENITH STATION · Visit Command, train, or deploy from the launch deck',5)","say('ZENITH · '+WC.spaceship.deck().label+'. Follow the marked lifts between decks.',5)")
 once("""items+='<circle r="5" fill="white" stroke="#8de0ff" stroke-width="2"/>';""", """items+='<circle r="5" fill="white" stroke="#8de0ff" stroke-width="2"/>';if(WC.spaceship?.active()){const a=Math.atan2(p.dx,-p.dy)*180/Math.PI;items+='<text x="0" y="-79" text-anchor="middle" fill="#d5e2e7" font-size="12">N</text><path d="M0 -18L-5 -8H5Z" fill="#ffffff" transform="rotate('+a+')"/>';}""")

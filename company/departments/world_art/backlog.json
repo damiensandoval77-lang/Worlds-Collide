@@ -5,7 +5,7 @@
       "id": "ART-001",
       "title": "Nightglass face, collar and scarf material study at playing distance",
       "priority": 1,
-      "state": "ready",
+      "state": "review",
       "scope": [
         "Capture the live-baseline code's Nightglass appearance in Engineering and one existing mission scene before choosing color changes; treat improved surface separation as a hypothesis to test.",
         "Refine only approved Nightglass head-skin, y=49 neck-collar and three scarf-plate colors; preserve the existing skin-tone family, violet costume identity, geometry, normals, indices, weights, nineteen-bone rig and animation clips. Keep neck skin, face/mask plate, eyes, hair, mask trim and all other suit/gear colors unchanged; no global palette-variable recolor.",

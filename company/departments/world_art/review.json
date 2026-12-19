@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/world_art/BRIEF.md": "8f574248267482de0904d6ca87aac5fc95ad777329201ed32d73b7f6d16fdde4",
-    "company/departments/world_art/backlog.json": "b8c0b8a67f76267de9ab1b17a6446176dce05244bc42fe73cf5f24a6d42ffbae"
+    "company/departments/world_art/backlog.json": "49d4cc9793a106de850a03d7d4e73ceaf7175580806278e6bf07fa473a36d7a8"
   },
   "findings": [
     {
@@ -34,5 +34,18 @@
       "finding": "Department request directory omitted from brief ownership list.",
       "resolution": "Added manifest-owned company/requests/world_art prefix."
     }
-  ]
+  ],
+  "state_review": {
+    "editor_agent": "/root/review_art_ship_v030",
+    "ticket": "ART-001",
+    "from_state": "ready",
+    "to_state": "review",
+    "prior_backlog_sha256": "b8c0b8a67f76267de9ab1b17a6446176dce05244bc42fe73cf5f24a6d42ffbae",
+    "reviewed_backlog_sha256": "49d4cc9793a106de850a03d7d4e73ceaf7175580806278e6bf07fa473a36d7a8",
+    "scope_and_acceptance_unchanged": true,
+    "other_ticket_states_unchanged": true,
+    "component_review": "company/departments/world_art/ART-001-REVIEW.md",
+    "preview_source_commit": "83d5e09d55dcdb9d0b21d43822d39020e6292ddc",
+    "publication_status": "Component material and visual review accepted; combined release-candidate and public/live acceptance remain pending."
+  }
 }

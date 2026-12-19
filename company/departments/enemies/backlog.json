@@ -5,7 +5,7 @@
       "id": "AI-001",
       "title": "Coordinate ordinary enemy attack turns in the first chapter",
       "priority": 1,
-      "state": "ready",
+      "state": "review",
       "scope": [
         "Implement an encounter-local attack director under features/enemies/ for the ordinary waves of chapter index 0; first module and fixture work can begin while shared integration contracts are reviewed.",
         "Grant one windup/contact-resolution slot at a time, with a proposed 0.25-second simulation-time gap after completion or cancellation. Choose least recently served from the complete eligible set before the step grants a turn, recheck at commitment, and do not reorder the shared enemy array.",

@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/progression/BRIEF.md": "62e5840cd1757b30313d00bd9dc9690384f95df7b3af7314b1f8bb6cf4b1f7bb",
-    "company/departments/progression/backlog.json": "6c50106a7380ab3167370ba5ce41b01579a18a0e564e491454b6ff31d5b8afe0"
+    "company/departments/progression/backlog.json": "71b5012747f95d3fadc00d4f2d633efc2f659425fcb2785c4916c75c8c51697b"
   },
   "findings": [
     {
@@ -28,6 +28,27 @@
       "severity": "medium",
       "finding": "Receipt values must not drift to a later active hero or changed available-point balance.",
       "resolution": "Freeze credited hero and exact before/after progress snapshots for that clear."
+    }
+  ],
+  "state_review": [
+    {
+      "reviewer_agent": "/root/review_missions_progression_v030",
+      "kind": "state_only_refresh",
+      "ticket": "PROG-001",
+      "prior_state": "ready",
+      "new_state": "review",
+      "prior_backlog_sha256": "6c50106a7380ab3167370ba5ce41b01579a18a0e564e491454b6ff31d5b8afe0",
+      "new_backlog_sha256": "71b5012747f95d3fadc00d4f2d633efc2f659425fcb2785c4916c75c8c51697b",
+      "scope_and_acceptance_unchanged": true,
+      "unchanged_criteria": "All ticket scope, acceptance, dependencies, priorities, titles and source paths are unchanged; the other three queue states and BRIEF.md are unchanged.",
+      "component_review": "company/departments/progression/PROG-001-REVIEW.md",
+      "component_source_commit": "83d5e09d55dcdb9d0b21d43822d39020e6292ddc",
+      "current_preview": {
+        "commit": "184598c89173ac3fb90d080718945d7420dd5c82",
+        "run_id": 50453073681
+      },
+      "component_result": "Component source, focused logic, 10 Chromium groups and 13 native-size images independently approved; full candidate/public gates pending.",
+      "pending_live_note": "The complete candidate and public deployment gates are pending. This state refresh does not mark the ticket live, completed, or production green; the original design review identity, status and findings remain intact."
     }
   ]
 }

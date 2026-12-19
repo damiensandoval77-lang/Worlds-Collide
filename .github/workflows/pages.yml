@@ -67,10 +67,43 @@ jobs:
             _qa/ship-visual-preview/
             _qa/ship-expansion/
           if-no-files-found: ignore
+  departments:
+    name: Accept ${{ matrix.department }} increment
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        department: [art, combat, spaceship, enemies, missions, progression]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble exact candidate and check department logic
+        run: |
+          python assemble-game.py
+          node --test tests/combat/finisher-presentation.test.cjs tests/combat/finisher-resolver.test.cjs tests/enemies/attack-director.test.cjs tests/missions/meridian-rescue.test.cjs tests/missions/meridian-rescue-campaign.test.cjs tests/progression/clear-receipt.test.cjs tests/spaceship/service-diagnostic.test.cjs
+      - name: Install browser test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Check rendered and playable department increment
+        run: node department-acceptance.cjs ${{ matrix.department }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-${{ matrix.department }}-${{ github.run_id }}
+          path: |
+            _qa/departments/
+            _qa/art-001/
+            _qa/combat-finisher/
+            _qa/service-diagnostic/
+            _qa/progression/
+          if-no-files-found: ignore
   deploy:
     name: Publish and verify live game
     if: github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [verify, departments]
+    outputs:
+      game_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -136,4 +169,37 @@ jobs:
             *performance-report.json
             rpg-results.json
             _qa/ship-expansion/
+          if-no-files-found: ignore
+  live_departments:
+    name: Verify live ${{ matrix.department }} increment
+    if: github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        department: [art, combat, spaceship, enemies, missions, progression]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble exact published source
+        run: python assemble-game.py
+      - name: Install browser test
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Check the public game's department increment
+        env:
+          GAME_URL: ${{ needs.deploy.outputs.game_url }}
+        run: node department-acceptance.cjs ${{ matrix.department }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-${{ matrix.department }}-${{ github.run_id }}
+          path: |
+            _qa/departments/
+            _qa/art-001/
+            _qa/combat-finisher/
+            _qa/service-diagnostic/
+            _qa/progression/
           if-no-files-found: ignore

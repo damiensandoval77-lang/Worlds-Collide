@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/missions/BRIEF.md": "f1f73afe5fa511c15e1c939284c7faf783e9294584d4e580865961055a1b07c6",
-    "company/departments/missions/backlog.json": "40f570f463f060a5fcc11ddf218a685e99d00d60f9c742d119d113128f795dc5"
+    "company/departments/missions/backlog.json": "13dbeb26f1f25e91b021ed4d1a259cededb4a11142bd6980b9c7bcfc887382c3"
   },
   "findings": [
     {
@@ -33,6 +33,27 @@
       "severity": "medium",
       "finding": "Existing generic fixtures do not prove real mission phase transitions.",
       "resolution": "Actual campaign task path, no practice AI, one canonical completeSite transition and exactly two reinforcements including duplicate and restore cases."
+    }
+  ],
+  "state_review": [
+    {
+      "reviewer_agent": "/root/review_missions_progression_v030",
+      "kind": "state_only_refresh",
+      "ticket": "MIS-001",
+      "prior_state": "ready",
+      "new_state": "review",
+      "prior_backlog_sha256": "40f570f463f060a5fcc11ddf218a685e99d00d60f9c742d119d113128f795dc5",
+      "new_backlog_sha256": "13dbeb26f1f25e91b021ed4d1a259cededb4a11142bd6980b9c7bcfc887382c3",
+      "scope_and_acceptance_unchanged": true,
+      "unchanged_criteria": "All ticket scope, acceptance, dependencies, priorities, titles and source paths are unchanged; the other three queue states and BRIEF.md are unchanged.",
+      "component_review": "company/departments/missions/MIS-001-REVIEW.md",
+      "component_source_commit": "184598c89173ac3fb90d080718945d7420dd5c82",
+      "current_preview": {
+        "commit": "184598c89173ac3fb90d080718945d7420dd5c82",
+        "run_id": 50453073681
+      },
+      "component_result": "Source correction reviewed; full focused state/render rerun and independent mission visual approval pending.",
+      "pending_live_note": "The complete candidate and public deployment gates are pending. This state refresh does not mark the ticket live, completed, or production green; the original design review identity, status and findings remain intact."
     }
   ]
 }

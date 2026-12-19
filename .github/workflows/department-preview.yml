@@ -1,0 +1,44 @@
+name: Department implementation preview
+on:
+  push:
+    branches: ['review/departments-v030']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: department-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    name: Review ${{ matrix.department }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        department: [spaceship, missions]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble exact preview
+        id: assemble
+        run: |
+          python assemble-game.py
+          node performance-verify.cjs
+      - name: Install Chromium
+        id: browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify department on assembled game
+        run: node department-acceptance.cjs ${{ matrix.department }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: department-${{ matrix.department }}-${{ github.run_id }}
+          path: |
+            _qa/art-001/
+            _qa/combat-finisher/
+            _qa/service-diagnostic/
+            _qa/progression/
+            _qa/departments/
+          if-no-files-found: ignore

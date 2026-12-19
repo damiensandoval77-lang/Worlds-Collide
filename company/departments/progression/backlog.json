@@ -5,7 +5,7 @@
       "id": "PROG-001",
       "title": "Show an honest Chapter 1 clear receipt and direct replay action",
       "priority": 1,
-      "state": "ready",
+      "state": "review",
       "scope": [
         "Present the actual capped delta of the existing 90 XP chapter-clear grant from captured hero/before/after snapshots, with earned points separate from total available points and next-level progress or max label.",
         "Add Replay chapter to Chapter 1 completion using canonical start(), one completion-instance navigation guard shared with Next/Station, and the existing truthful saving warning.",

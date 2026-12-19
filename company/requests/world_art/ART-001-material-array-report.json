@@ -1,0 +1,95 @@
+{
+  "baselineCommit": "51e7d91a432f5b7194c267fa528401491193b3a2",
+  "integratedMeshSourceSha256": "19f3adde67db1c8aa20a1d94dcd492121ca72ebd5777e04998935d9eca6e4883",
+  "materialModuleSha256": "977847f1e4fa3e3626bd2dec9193107433cdbb43c0fca1cb32b9b506b85ddfca",
+  "candidateColors": {
+    "head": 14069906,
+    "jaw": 13345156,
+    "ear": 13608330,
+    "nose": 14662302,
+    "neck-collar": 1514284,
+    "scarf-root": 11570906,
+    "scarf-middle": 10189252,
+    "scarf-tip": 13808880
+  },
+  "models": [
+    {
+      "hero": 0,
+      "name": "Faultline",
+      "vertices": 13781,
+      "triangles": 5718,
+      "heroFrameBytes": 551240,
+      "changedColorComponents": 0,
+      "baselineVertexSha256": "153bc07eeb32f5b8dcb08578945f7992f3e62723948ede4e266c4c2aca161843",
+      "candidateVertexSha256": "153bc07eeb32f5b8dcb08578945f7992f3e62723948ede4e266c4c2aca161843",
+      "indexSha256": "877cb0a7db97d674e75fd7687c4d3693ca15d85a32a2522c02397158fd67296a"
+    },
+    {
+      "hero": 1,
+      "name": "Daybreak",
+      "vertices": 12215,
+      "triangles": 5196,
+      "heroFrameBytes": 488600,
+      "changedColorComponents": 0,
+      "baselineVertexSha256": "670268e6da6f6fc5d8af600b40652da539ecdc2ddfb1681d2b55e49abde73668",
+      "candidateVertexSha256": "670268e6da6f6fc5d8af600b40652da539ecdc2ddfb1681d2b55e49abde73668",
+      "indexSha256": "54a396c38fb907be573af3a80f88d2fa9af479dd904d243ec41cb69d01e2feb8"
+    },
+    {
+      "hero": 2,
+      "name": "Stormwright",
+      "vertices": 13502,
+      "triangles": 5625,
+      "heroFrameBytes": 540080,
+      "changedColorComponents": 0,
+      "baselineVertexSha256": "358652ec984963ebd3424a566a19a3ede4b9639eeee7b18b557012d4e8fe90f6",
+      "candidateVertexSha256": "358652ec984963ebd3424a566a19a3ede4b9639eeee7b18b557012d4e8fe90f6",
+      "indexSha256": "9566c39d4bab49afe3b83cf5342e41dfe84699898345fadcc1603f7c3cca257a"
+    },
+    {
+      "hero": 3,
+      "name": "Nightglass",
+      "vertices": 13811,
+      "triangles": 5728,
+      "heroFrameBytes": 552440,
+      "changedColorComponents": 1240,
+      "baselineVertexSha256": "b896f0239877f8a9bffb38c4c74795af00a5c42f946734831a93e536459fd9cd",
+      "candidateVertexSha256": "14c60da0a02d8965cca30303526e766c0451af726d7984cc14f53e18fdee9a02",
+      "indexSha256": "abdbca3f4221d4b4236eb89c6437c25bbac5a209d77a58b9aab3fdc327349421"
+    },
+    {
+      "hero": 4,
+      "name": "Silkshift",
+      "vertices": 13485,
+      "triangles": 6414,
+      "heroFrameBytes": 539400,
+      "changedColorComponents": 0,
+      "baselineVertexSha256": "3616e87ac0ebaa86d86f6e6052d2152bf0977dd09fa39c67798c32bc0e85890a",
+      "candidateVertexSha256": "3616e87ac0ebaa86d86f6e6052d2152bf0977dd09fa39c67798c32bc0e85890a",
+      "indexSha256": "0990319d78fd56b12d9c80dd9f1c8f39f8a89ca354e0d3ac48b1bce954786a87"
+    },
+    {
+      "hero": 5,
+      "name": "Aegis",
+      "vertices": 13724,
+      "triangles": 5699,
+      "heroFrameBytes": 548960,
+      "changedColorComponents": 0,
+      "baselineVertexSha256": "b9c3b93e0ee0b604f868226286943a0ed3195a83677cad6e7772e538adac3dcb",
+      "candidateVertexSha256": "b9c3b93e0ee0b604f868226286943a0ed3195a83677cad6e7772e538adac3dcb",
+      "indexSha256": "1ad161a73ae2bddcfcace41584dadcaa7c3395e537b8df178bef43b275c0d9a9"
+    }
+  ],
+  "changedBySurface": {
+    "neck-collar": 144,
+    "scarf-root": 192,
+    "scarf-middle": 192,
+    "scarf-tip": 192,
+    "head": 187,
+    "jaw": 144,
+    "ear": 126,
+    "nose": 63
+  },
+  "geometryNormalsIndicesBonesWeightsClipsUnchanged": true,
+  "otherColorsUnchanged": true
+}

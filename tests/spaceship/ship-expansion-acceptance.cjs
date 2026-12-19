@@ -7,7 +7,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {assertInteriorCamera,readInteriorCamera}=require('../../camera-verify.cjs');
-const ROOT=path.resolve(__dirname,'../..'),VERSION='0.29-expanded-zenith';
+const ROOT=path.resolve(__dirname,'../..'),VERSION='0.30-living-worlds';
 const ROOM_IDS=['conservatory','stellar-lounge','research-lab','crew-ready-room','cargo-foundry','sensor-workshop'];
 const ANCHOR_IDS=['greenhouse-flow','greenhouse-light','greenhouse-nutrients','cargo-align','stellar-select','crew-ready'];
 const ANGLE=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));

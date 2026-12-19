@@ -1,0 +1,73 @@
+# PROG-001 independent implementation review
+
+## Decision and evidence boundary
+
+**PROG-001 implementation approved on the reviewed candidate. Source, focused Node checks, actual Chromium lifecycle/input checks and independent native-size visual review passed.** This is department acceptance, not publication or live-release approval.
+
+Reviewer: `/root/review_missions_progression_v030`, independent of the progression builder. This review covers the Chapter 1 clear receipt and direct Replay increment, not the remaining Progression & Replayability queue or a production release.
+
+The reviewed combined candidate is `83d5e09d55dcdb9d0b21d43822d39020e6292ddc`, tree `078b21a7ce8d721b726e4705a2052c30460249ba`, on `review/departments-v030`. Its focused Actions run is `50452430078`; Progression job is `155673380416`. The downloaded artifact metadata independently confirms that head SHA and run.
+
+Builder source is `645e2565e31a92a6789e4c4627a475e1a8597a06`, based on v0.29 integration `51e7d91a432f5b7194c267fa528401491193b3a2`. The reviewed receipt, adapter, CSS, verification fixture and browser driver are byte-identical to the progression worktree copies. The reviewer also read the actual shared `rpg-combat.js`, `rpg-ui.js` and `apply-rpg.py` integration.
+
+## Source findings
+
+No blocking runtime defect was found in the reviewed source.
+
+- The existing `cleared` guard and sole `WC.gainXP(90)` call remain in the canonical finish wrapper. The wrapper captures the active hero/stage and before/after progress synchronously around that grant, before original finish creates the completion modal. The receipt is presented only for Chapter 1 after original completion and saving operations.
+- Displayed XP is the actual `after.xp - before.xp`. Points earned are the change in total available-plus-spent point budget, not the current unspent balance. Frozen copies of rank/loadout/progress data prevent later spending or hero changes from changing this clear's receipt. Hero names are escaped before markup insertion.
+- Replay calls canonical `start(capturedStage)` and grants nothing. Existing Next and Station callbacks are preserved. All three actions share one transient completion token, consumed before entering its callback. Reentrant, repeated and detached old handlers cannot navigate a later run. Callback failure leaves the token consumed.
+- The existing modal wrapper invalidates the previous completion before replacement; successful close invalidates it after the rig-assets gate. `wcSetScreen('completion')` does not accidentally invalidate the newly created token. The adapter adds native buttons without a competing pointer or keyboard listener, preserving the menu's existing activation filter.
+- Mastery write, campaign write and checkpoint removal retain their separate canonical behavior. The adapter never retries the grant or promises atomic persistence. It reads the sticky `storageOK` flag after completion and retains the generic saving-failure warning. Receipt refresh cannot replace a warning with a success claim.
+- No persisted key, schema, rank budget, loadout, reward value, unlock or other hero record is changed by presentation. The receipt itself is transient and disappears on navigation/reload.
+
+## Independently observed local verification
+
+The reviewer ran the combined focused Node command recorded in `MIS-001-REVIEW.md`: **30 passed, 0 failed**. The **nine progression groups** use the actual mastery loader and grant functions, with spent points and custom loadouts, and verify immutable credited-hero data, escaped markup, token invalidation/consumption and invalid capture rejection.
+
+| XP before | Actual XP after | Clear XP shown | Mastery after | Points earned | Progress |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 90 | +90 | 1 | +0 | 90 / 120 XP |
+| 100 | 190 | +90 | 2 | +1 | 70 / 120 XP |
+| 1190 | 1200 | +10 | 11 | +1 | Max mastery |
+| 1200 | 1200 | +0 | 11 | +0 | Max mastery |
+
+All four rows passed independently. These focused tests do not establish that native menu actions, actual assembled campaign completion, storage-failure rendering or phone layouts work in a browser.
+
+The browser acceptance source was reviewed. It stages the real Chapter 1 phase chain and boss, checks actual 3 + 2 + 1 enemy counts and two rescue interactions, isolates the clear grant from earlier kill XP, verifies native Replay/Next/Station and keyboard repetition, tests detached handlers, and injects mastery/campaign/checkpoint failures separately. Its reload assertions distinguish the keys that actually persisted. Session-only seeding prevents a reload from hiding failed writes.
+
+## Rendered and native input acceptance
+
+The reviewer downloaded artifact **`17295412142`**, `department-progression-50452430078`, through the GitHub connector. The ZIP's independently computed SHA-256 matches GitHub's recorded digest: **`4aee3a740a77e3a75ccdf373e065fb51acc422dea60348e74464c3ce893eb0dc`**. Archive entries were checked for absolute/traversal paths and symlinks before extraction.
+
+Evidence is under `_qa/departments-v030/run-50452430078/department-progression-50452430078/`. The reviewer read both `departments/progression/report.json` and `progression/candidate-acceptance-report.json`. All **10 browser groups** passed, all case error arrays are empty, and all **13 screenshots** were opened and inspected as original images.
+
+| Observed browser evidence | Result |
+| --- | --- |
+| Four actual Chapter 1 clear boundaries | The browser reproduced all four XP/mastery/point rows above through the real two-rescue campaign chain. One clear grant was observed; repeats/refresh did not award or write again. |
+| Replay and navigation lifecycle | Native double click/taps, Enter repeat, Next and Station passed. A legitimate later replay clear awarded once. Old callbacks were rejected after navigation, dismissal, replacement and a new completion. |
+| Three independent saving failures | Mastery failure reloaded at 100 XP with campaign completion saved; campaign failure reloaded at 190 XP with the old campaign; checkpoint-removal failure reloaded at 190 XP with the old boss checkpoint. None created a receipt or grant on reload. |
+| Failure/retry/legacy lifecycle | Death, native checkpoint retry, abandon, reload and checkpoint continue preserved progression without a clear grant; existing normalization and legacy campaign handling passed. |
+| Native 844×390 and 667×375 | Clear, warning, rapid Replay and portrait-to-landscape recovery passed at both sizes. All three native actions measured 44 pixels tall, uncovered and fully within the viewport. |
+
+Visual inspection covered `candidate-boundary-{0,100,1190,1200}-clear.png`, `candidate-saving-{mastery,campaign,checkpoint}-warning.png`, and all three `candidate-touch-{844,667}-{clear,warning,orientation-recovered}.png` states. The credited hero and mastery level, large earned XP, earned point count and next-level progress are distinct and readable. The last-10-XP and already-capped states visibly show **+10 XP / +1 point** versus **+0 XP / +0 points**, with `Max mastery` in both. The generic saving warning remains readable in its contrasting color while the in-memory earned reward is still shown.
+
+At 667×375 the receipt and all three destinations fit without scrolling, overlap, clipped footer or horizontal truncation; the 844×390 version also has clear margins. The completion focus outline is visible on the initial Next action. Orientation recovery retains the same complete warning layout. No visual correction is required for this increment.
+
+No local Chromium was run because the environment lacks a working binary. The fixture's deterministic combat staging is not a human playtime measurement, and emulated touch is not physical iPhone/Safari acceptance. Full release and live checks remain Integration's responsibility.
+
+## Reviewed runtime fingerprints
+
+| File | SHA-256 |
+| --- | --- |
+| `features/progression/clear-receipt.js` | `7f35bb926b4fbf17a7888bbbe530cd07a5303ab7c77c2b6ba85e19c84b9c31ab` |
+| `features/progression/completion-adapter.js` | `302e6762b02d1fed030dda28e0192a0250a543e0aa9f214ade11183ff962466a` |
+| `features/progression/completion.css` | `5bbee23ad69069c76a9b7fb04b9c055d1408751f9c25f38995aab6e4e5d70e28` |
+
+## Authorized queue-state refresh
+
+Integration subsequently authorized a state-only update from `PROG-001: ready` to `PROG-001: review`. The reviewer independently verified the literal one-line backlog diff and a semantic comparison with that state reverted. All scope, acceptance, dependencies, priorities, titles, source paths and the other three queue states are unchanged. `BRIEF.md` and the original `REVIEW.md` are unchanged.
+
+Backlog SHA-256 changed from `6c50106a7380ab3167370ba5ce41b01579a18a0e564e491454b6ff31d5b8afe0` to `71b5012747f95d3fadc00d4f2d633efc2f659425fcb2785c4916c75c8c51697b`. `review.json` retains the original design identity, status and findings; it updates only that reviewed-file digest and appends a `state_review` record naming this reviewer, the prior/new hashes, unchanged criteria, component report, preview source and pending live gates. `python company/studio.py validate --department progression` passed after the refresh. This validates coordination metadata, not gameplay or publication.
+
+The queue remains in review despite this component approval because the complete candidate and publication gates are pending. This review does not close future tickets or authorize a claim that v0.30 is live.

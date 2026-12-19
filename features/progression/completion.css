@@ -1,0 +1,39 @@
+/* Chapter 1 completion: the real canonical story/save copy plus its clear receipt. */
+#panel.wc-completion-panel{width:min(720px,calc(100vw - 32px));max-height:calc(100dvh - 24px);padding:22px 26px;overflow-y:auto;text-align:left;box-sizing:border-box}
+#panel.wc-completion-panel>.kicker{font-size:12px;letter-spacing:.14em;margin:0 0 5px}
+#panel.wc-completion-panel>h1{font-size:clamp(23px,3.4vw,34px);line-height:1.12;margin:0 0 10px;max-width:none}
+#panel.wc-completion-panel>p{font-size:14px;line-height:1.35;margin:7px 0;color:#c6d8e5;max-width:none}
+#panel.wc-completion-panel>.wc-completion-feedback{font-size:12px;line-height:1.35;color:#b9d9d1}
+#panel.wc-completion-panel>.wc-save-unavailable{color:#ffcf9b}
+.wc-clear-receipt{margin:13px 0 14px;padding:13px 16px;border:1px solid #467286;border-radius:10px;background:linear-gradient(125deg,#173344,#101e2f);color:#eaf6ff}
+.wc-clear-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wc-clear-heading h2{font-size:18px;line-height:1.25;margin:0;font-weight:750;color:#eff9ff}
+.wc-clear-heading h2 span{color:#b9d6e8;font-size:15px;font-weight:550}
+.wc-clear-caption{color:#b4cfde;font-size:12px;line-height:1.3}
+.wc-clear-earned{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:9px 0}
+.wc-clear-earned strong{font-size:27px;line-height:1.1;color:#b2edff;font-variant-numeric:tabular-nums}
+.wc-clear-earned span{font-size:14px;line-height:1.3;color:#e8d6aa}
+.wc-clear-progress{display:flex;align-items:center;gap:12px}
+.wc-clear-progress progress{flex:1;min-width:0;width:100%;height:8px;appearance:none;border:0;border-radius:8px;overflow:hidden;background:#304a5b;accent-color:#86def7}
+.wc-clear-progress progress::-webkit-progress-bar{background:#304a5b;border-radius:8px}
+.wc-clear-progress progress::-webkit-progress-value{background:#86def7;border-radius:8px}
+.wc-clear-progress progress::-moz-progress-bar{background:#86def7;border-radius:8px}
+.wc-clear-progress span{flex:none;font-size:12px;line-height:1.3;color:#cce9f5;font-variant-numeric:tabular-nums}
+.wc-completion-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:3px}
+#panel .wc-completion-actions button{min-width:0;width:100%;min-height:46px;margin:0;padding:9px 10px;font-size:14px;line-height:1.2;white-space:normal;box-sizing:border-box;touch-action:manipulation}
+#panel .wc-completion-actions button:focus-visible{outline:3px solid #b5edff;outline-offset:3px}
+@media(max-height:430px) and (orientation:landscape){
+ #panel.wc-completion-panel{width:min(760px,calc(100vw - 30px));max-height:calc(100dvh - 16px);padding:12px 18px}
+ #panel.wc-completion-panel>.kicker{font-size:12px;margin-bottom:3px}
+ #panel.wc-completion-panel>h1{font-size:24px;line-height:1.08;margin-bottom:5px}
+ #panel.wc-completion-panel>p{font-size:13px;line-height:1.24;margin:5px 0}
+ #panel.wc-completion-panel>.wc-completion-feedback{font-size:12px;line-height:1.25}
+ .wc-clear-receipt{margin:8px 0;padding:9px 12px}
+ .wc-clear-heading h2{font-size:16px}.wc-clear-heading h2 span{font-size:14px}
+ .wc-clear-earned{margin:6px 0}.wc-clear-earned strong{font-size:24px}.wc-clear-earned span{font-size:13px}
+ .wc-completion-actions{gap:8px}#panel .wc-completion-actions button{min-height:44px;font-size:13px;padding:8px}
+}
+@media(max-width:480px) and (orientation:portrait){
+ #panel.wc-completion-panel{padding:16px;width:calc(100vw - 22px)}
+ .wc-completion-actions{grid-template-columns:1fr}.wc-clear-heading{gap:5px}.wc-clear-earned{flex-wrap:wrap}
+}

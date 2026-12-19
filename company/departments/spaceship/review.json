@@ -6,7 +6,7 @@
   "baseline_commit": "1cad1b651adb1bdbdae782dbddad8e006aa5b023",
   "reviewed_files": {
     "company/departments/spaceship/BRIEF.md": "113720160650662bb5f12e240de40262dfcad8e0d93a2896e685fa58be3ae6e3",
-    "company/departments/spaceship/backlog.json": "49debaeb0800fa43786b10e638e7b58364bb1097bb0b5bd167f884b877742364"
+    "company/departments/spaceship/backlog.json": "58842c878d2817140617cc20c66911a59c83070561e7c52bcaee96b3dd1e1176"
   },
   "findings": [
     {
@@ -39,5 +39,18 @@
       "finding": "Paused roster and same-world hero switching had no stated lifecycle.",
       "resolution": "Freeze while paused, retain state within the same hub instance, reset for training/rebuild, and test duplicate events."
     }
-  ]
+  ],
+  "state_review": {
+    "editor_agent": "/root/review_art_ship_v030",
+    "ticket": "SHIP-001",
+    "from_state": "ready",
+    "to_state": "review",
+    "prior_backlog_sha256": "49debaeb0800fa43786b10e638e7b58364bb1097bb0b5bd167f884b877742364",
+    "reviewed_backlog_sha256": "58842c878d2817140617cc20c66911a59c83070561e7c52bcaee96b3dd1e1176",
+    "scope_and_acceptance_unchanged": true,
+    "other_ticket_states_unchanged": true,
+    "component_review": "company/departments/spaceship/SHIP-001-REVIEW.md",
+    "preview_source_commit": "184598c89173ac3fb90d080718945d7420dd5c82",
+    "publication_status": "Corrected focused rendered/input acceptance, combined release-candidate and public/live acceptance remain pending."
+  }
 }
