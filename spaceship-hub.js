@@ -366,7 +366,9 @@ WC.spaceship=(()=>{
   if(e.window){
    box(x,0,z,...dims(42),'#344853');box(x,274,z,...dims(46),'#82918f');
    const count=Math.max(2,Math.ceil(length/130));
-   for(let n=0;n<=count;n++){const q=e.start+n*length/count;box(horizontal?q:x,42,horizontal?z:q,horizontal?10:16,232,horizontal?16:10,'#b9c2b7');}
+   for(let n=0;n<=count;n++){const q=e.start+n*length/count;WC.modularScifi.draw('Column_Astra',horizontal?q:x,42,horizontal?z:q,horizontal?10:16,232,horizontal?16:10);}
+   const angle=horizontal?(e.normal>0?0:Math.PI):e.normal*Math.PI/2;
+   for(let n=0;n<count;n++){const q=e.start+(n+.5)*length/count,m=(id,y,h)=>WC.modularScifi.draw(id,horizontal?q:x+e.normal*9.3,y,horizontal?z+e.normal*9.3:q,length/count-3,h,2,angle);m(n%2?'WallWindow_Cap_A':'WallWindow_Cap_B',7,30);m('TopWindow_Straight',276,39);}
    panel((e.start+e.end)/2,38,length,4,'#e0cf9d',.38);panel((e.start+e.end)/2,270,length,4,'#8fcad0',.32);
    return;
   }
@@ -374,14 +376,19 @@ WC.spaceship=(()=>{
   const inwardRoom=roomAt(x+(horizontal?0:e.normal*22),z+(horizontal?e.normal*22:0));
   const finish=WC.shipDistrictArt?.wallStyle(inwardRoom.id)||defaultFinish;
   box(x,0,z,...dims(CEILING),finish.base);
-  const count=Math.max(1,Math.ceil(length/110)),span=length/count;
+  const count=Math.max(1,Math.ceil(length/110)),span=length/count,palette=WC.modularScifi.palette(currentId);
   for(let n=0;n<count;n++){
    const q=e.start+(n+.5)*span;
    // Actual Quaternius cladding, fitted into the old decorative envelope.
    const angle=horizontal?(e.normal>0?0:Math.PI):e.normal*Math.PI/2;
    const mount=(id,y,w,h,depth,offset)=>WC.modularScifi.draw(id,horizontal?q:x+e.normal*offset,y,horizontal?z+e.normal*offset:q,w,h,depth,angle);
    if(span>18){
-    mount(currentId==='command'?(n%3===0?'wall_div':'wall'):currentId==='operations'?(n%2?'wall':'wall_flat'):(n%3===1?'wall_div':'wall_flat'),15,span-7,236,2.5,9.5);
+    const k=Math.abs(Math.round(e.line/17+e.start/23+n));
+    mount(palette.walls[k%palette.walls.length],90,span-7,161,2.5,9.5);
+    mount(palette.lower[k%palette.lower.length],15,span-7,69,2.5,9.5);
+    mount(currentId==='engineering'?'BottomMetal_Straight':'BottomSimple_Straight',1.6,span-3,4,2.2,9.3);
+    if(span>83&&k%11===0)mount(['Door_Metal','Door_DarkMetal','Door_Simple'][k%3],13,span*.62,238,.6,10.35);
+    if(span>48&&k%7===0)mount(['Prop_Vent_Small','Prop_Vent_Big','Prop_Vent_Wide'][k%3],38,span*.55,span*.12,.6,10.35);
    }else{
     panel(q,15,span-7,69,finish.lower);panel(q,96,span-9,155,finish.upper);
    }
@@ -389,8 +396,7 @@ WC.spaceship=(()=>{
    if(currentId==='engineering'&&span>48&&n%3===0)mount('vent',38,span*.66,span*.10,.8,10.1);
    if(currentId==='operations'&&n%2===0){panel(q,211,span*.52,3,'#80c4cf',.27,true);}
    if(currentId==='command'&&n%2===0){panel(q,64,span*.55,2,'#b1a68c',0,true);}
-   panel(q,224,span*.75,4,'#e0d3b2',.2,true);panel(q,260,span-5,20,'#344c57');
-   panel(q,284,span-4,16,finish.ceiling);
+   panel(q,224,span*.75,4,'#e0d3b2',.2,true);if(span>18)mount(palette.upper[(Math.abs(Math.round(e.line/17+e.start/23+n)))%palette.upper.length],257,span-4,44,2.5,9.5);else{panel(q,260,span-5,20,'#344c57');panel(q,284,span-4,16,finish.ceiling);}
    if(n%3===1){panel(q,131,Math.min(13,span*.3),10,spec().accent,.4,true);panel(q,122,Math.min(13,span*.3),3,'#293f4a',0,true);}
   }
   panel((e.start+e.end)/2,7,length,4,'#8b9690');panel((e.start+e.end)/2,87,length,3,spec().accent,.22);
@@ -400,7 +406,7 @@ WC.spaceship=(()=>{
   const across=d.axis==='x',t=across?[1,0]:[0,1];
   for(const side of[-1,1]){
    const x=d.x+t[0]*side*(d.width/2+7),z=d.y+t[1]*side*(d.width/2+7);
-   bevelBox(x,0,z,across?14:24,CEILING,across?24:14,'#a8b5ae',4);
+   const columns=WC.modularScifi.palette(currentId).columns;WC.modularScifi.draw(columns[side<0?0:1],x,0,z,across?14:24,CEILING,across?24:14);
    box(x+(across?-side*5:0),36,z+(across?0:-side*5),across?2:25,180,across?25:2,d.color,.22);
    box(x,0,z,across?14:24,22,across?24:14,'#364d58');
   }
@@ -414,17 +420,20 @@ WC.spaceship=(()=>{
    box(c.x+c.w/2,-6,c.y+c.d/2,c.w,6,c.d,'#192a35');
    // Non-overlapping canonical plan cells: actual floor meshes, not a flat color overlay.
    const nx=Math.max(1,Math.ceil(c.w/100)),nz=Math.max(1,Math.ceil(c.d/100)),w=c.w/nx,d=c.d/nz;
-   const floorId=currentId==='command'?'floor':currentId==='operations'?'floor_square':'floor_dark';
+   const floors=WC.modularScifi.palette(currentId).floors;
    for(let ix=0;ix<nx;ix++)for(let iz=0;iz<nz;iz++){
     const x=c.x+(ix+.5)*w,z=c.y+(iz+.5)*d;
-    WC.modularScifi.draw((ix+iz)%5===0?'floor_metal':floorId,x,.6,z,w-.25,1,d-.25);
+    const k=Math.abs(Math.round(c.x/37+c.y/53+ix+iz*3));WC.modularScifi.draw(floors[k%floors.length],x,.15,z,w-.25,.55,d-.25);
    }
    box(c.x+c.w/2,CEILING,c.y+c.d/2,c.w,12,c.d,'#34464f');
   }
-  let layer=0;
+  let layer=0;const palette=WC.modularScifi.palette(currentId);
   for(const z of spec().zones){
    const h=.7+(layer++)*.009,room=z.kind==='room',color=room?(z.id.includes('medical')?'#435a5c':z.id.includes('quarters')?'#47494d':z.id.includes('hangar')?'#29353b':currentId==='command'?'#3d4955':currentId==='operations'?'#314951':'#3b4144'):(currentId==='command'?'#303f4d':currentId==='operations'?'#253f49':'#30383d');
    const floorColor=WC.shipDistrictArt?.floorStyle(z.id)||color;
+   const mark=palette.decals[(layer-1)%palette.decals.length],w=Math.min(z.w*.2,mark.includes('Line')?68:25),d=Math.min(z.d*.2,mark.includes('Line')?68:36);
+   WC.modularScifi.draw(mark,z.cx-z.w*.22,2.2,z.cy-z.d*.21,w,.1,d);
+   WC.modularScifi.draw(palette.lights[(layer-1)%palette.lights.length],z.cx,315,z.cy,Math.min(65,z.w*.34),3,Math.min(27,z.d*.18));
    /* Source texture tiles supply the deck surface; preserve the original room-edge markers. */border(outline(z.cx,z.cy,z.w-23,z.d-23,12),h+.05,1.2,'#7f928f');
    if(!room){
     const vertical=z.d>=z.w,span=vertical?z.d:z.w;
@@ -445,7 +454,7 @@ WC.spaceship=(()=>{
     const inset=outline(z.cx,z.cy,z.w*.7,z.d*.64,18);border(inset,1.15,.7,z.accent,.06);
    }
   }
-  for(const r of plan.ribs){box(r.x+r.w/2,r.base,r.y+r.d/2,r.w,r.h,r.d,'#78918f');box(r.x+r.w/2,r.base-1,r.y+r.d/2,r.w-16,2,r.d-4,'#c7cbb7',.22);}
+  for(const [i,r] of plan.ribs.entries()){box(r.x+r.w/2,r.base,r.y+r.d/2,r.w,r.h,r.d,'#78918f');if(r.w>18&&r.d>6)WC.modularScifi.draw(i%3===0?'Column_MetalSupport_Curve':'Column_MetalSupport',r.x+r.w/2,r.base-1,r.y+r.d/2,r.w-16,2,r.d-4);}
  }
  function deckDigit(x,y,z,number,accent){
   const segments=[[0,19,16,3],[8,11,3,14],[8,-7,3,14],[0,-15,16,3],[-8,-7,3,14],[-8,11,3,14],[0,2,16,3]],digits=[[0,1,2,3,4,5],[1,2],[0,1,6,4,3],[0,1,6,2,3]];
@@ -499,7 +508,7 @@ WC.spaceship=(()=>{
  }
  function engineeringFurnishings(){
   reactorMesh(780,-20);
-  bevelBox(915,0,-7.5,30,146,185,'#657f88',5);for(const z of[-68,-9,50]){limb([895,15,z],[895,128,z],6,6,'#a1b8b6',0,8);box(888,58,z,3,29,16,'#d9a464');}
+  bevelBox(926,0,-7.5,8,146,185,'#657f88',5);for(const [i,z] of [-68,-9,50].entries())WC.modularScifi.draw(['Prop_Cable_1','Prop_Cable_3','Prop_Fan_Small'][i],914,12,z,24,130,46);
   screen(885,81,94,37,24,'#cf985e',Math.PI/2);crew(875,120,'#b7915c','#9c7554',Math.PI/2);
   bevelBox(-877,0,5,32,100,210,'#899d9a',6);for(const z of[-68,-8,52])box(-859,12,z,4,72,47,'#2e4d5e');
   bevelBox(-760,0,179,140,41,38,'#a28a60',5);box(-760,42,179,144,5,42,'#b1bdb1');for(const x of[-805,-758,-715])bevelBox(x,48,177,24,16,22,'#355666',3);
@@ -539,7 +548,7 @@ WC.spaceship=(()=>{
     hoop(x,56,z,24,1.2,c,.5);hoop(x,62,z,18,.9,'#b8e0de',.45);
     limb([x-28,37,z+16],[x,46,z-17],.8,.8,c,.6,5);limb([x,46,z-17],[x+30,40,z+9],.8,.8,c,.6,5);
    }else if(type==='console'){
-    WC.modularScifi.draw('computer',x,0,z,w,h,d);
+    WC.modularScifi.draw(currentId==='engineering'?'Prop_AccessPoint':'computer',x,0,z,w,h,d);
    }else if(type==='counter'||type==='table'){
     const top=type==='table'?28:43;bevelBox(x,0,z,w-8,top-3,d-8,'#526669',7);bevelBox(x,top-3,z,w,4,d,c,7);
     bevelBox(x-w*.2,top+1,z,14,3,18,'#406876',2);
@@ -553,7 +562,7 @@ WC.spaceship=(()=>{
     const levels=h>70?3:2,cw=w*.43,cd=d*.43,ch=(h-5)/levels;
     for(let layer=0;layer<levels;layer++)for(const side of[-1,1]){
      const px=x+side*w*.24,pz=z+(layer%2?1:-1)*d*.19;
-     WC.modularScifi.draw(layer===0&&side===-1?'barrel':'crate',px,layer*ch,pz,cw,ch-3,cd);
+     const id=layer===0?(side===-1?'barrel':'Prop_Chest'):side===-1?'crate':'crate_big';WC.modularScifi.draw(id,px,layer*ch,pz,cw,ch-3,cd);
     }
    }else if(type==='generator'){
     bevelBox(x,0,z,w,21,d,'#354e5b',8);
@@ -565,7 +574,7 @@ WC.spaceship=(()=>{
     bevelBox(x,90,z,w-6,12,d-10,'#93a6a1',6);screen(x,45,z+d/2-3,w*.34,22,'#d4a260');
    }else if(type==='workbench'){
     bevelBox(x,0,z,w,42,d,'#697d79',7);box(x,42,z,w+1,5,d+1,c);
-    for(const dz of[-33,0,33]){bevelBox(x,48,z+dz,w*.5,11,23,'#32505f',4);box(x,59,z+dz,w*.35,2,15,'#a6b8b1');}
+    for(const [i,dz] of [-33,0,33].entries())WC.modularScifi.draw(['Prop_Clamp','Prop_ItemHolder','Prop_PipeHolder'][i],x,47,z+dz,w*.5,13,23);
    }else if(type==='repairarm'){
     bevelBox(x,0,z,w,18,d,'#3b5664',8);disc(x,19,z,22,20,c,0,16);hoop(x,20,z,18,1.5,'#cfad70',.25);
    }
@@ -577,7 +586,7 @@ WC.spaceship=(()=>{
  }
  function commonsFloor(){
   const center=currentId==='engineering'?[0,40]:[0,0],c=spec().accent;
-  surface(outline(center[0],center[1],410,278,69),1.24,currentId==='command'?'#45515b':currentId==='operations'?'#35535d':'#4b4b45');
+  WC.modularScifi.draw('Platform_Round1',center[0],1.04,center[1],410,.22,278);
   border(outline(center[0],center[1],396,264,64),1.35,1.3,c,.1);
   for(const side of[-1,1]){
    strip([side*160,center[1]-55],[side*160,center[1]+55],2.2,c,1.5,.12);
@@ -608,9 +617,10 @@ WC.spaceship=(()=>{
  const districtHelpers={box,limb,ellipsoid,disc,hoop,bevelBox,screen,crew,surface,border,outline,strip,tint};
  const districtContext={time:0,player:null,activities:null};
  function shipMesh(){
-  spaceView();deckFloorAndCeiling();commonsFloor();for(const e of plan.edges)drawWall(e);for(const d of doors)drawDoor(d);for(const l of lifts())drawLift(l);
+  WC.modularScifi.beginDeck(currentId);spaceView();deckFloorAndCeiling();commonsFloor();for(const e of plan.edges)drawWall(e);for(const d of doors)drawDoor(d);for(const l of lifts())drawLift(l);
   for(const a of visibleStations())stationConsole(a);
   if(currentId==='command')commandFurnishings();else if(currentId==='operations')operationsFurnishings();else engineeringFurnishings();commonsFurniture();
+  WC.shipDistrictArt?.drawStaticAssets?.(currentId);
  }
  stationMesh=function(){if(active())shipMesh();else priorStationMesh();};
  const priorConsoles=wcDrawHubConsoles;

@@ -94,7 +94,7 @@ const tagged=(scene,tag)=>scene.kind===tag||scene.tags?.includes(tag);
        let changed=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>24)changed++;
        return {...state,changed,total:a.length/4,glError:gl.getError(),status:document.documentElement.dataset.modularTextures};
       });
-      assert.equal(proof.status,'ready');assert.equal(proof.readyCount,6);assert.equal(proof.modelCount,12);assert.equal(proof.glError,0);
+      assert.equal(proof.status,'ready');assert.equal(proof.readyCount,8);assert.equal(proof.modelCount,93);assert.equal(proof.catalogCount,190);assert(proof.used[scene.deck]?.length>=15,'Deck must actually draw diverse source meshes');assert.equal(proof.glError,0);
       assert(proof.changed>proof.total*.01,'Actual source texture sampling must visibly affect at least 1% of this deck view');
       report.materialChecks.push({deck:scene.deck,mode,...proof});testedTextures.add(scene.deck);
      }

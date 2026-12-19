@@ -47,7 +47,15 @@ compiler=module_from_spec(compiler_spec);compiler_spec.loader.exec_module(compil
 uv=compiler.compile_assets(compiler.archive())
 runtime=Path('features/world_art/modular-uv.js').read_text()
 assert runtime.count('@@MODULAR_UV_MESHES@@')==1
-runtime=runtime.replace('@@MODULAR_UV_MESHES@@',json.dumps(uv['models'],separators=(',',':')))
+placement=json.loads(Path('features/world_art/modular-placement.json').read_text())
+selected=placement['selected']
+assert len(selected)==len(set(selected)) and set(selected)<=set(uv['models'])
+assert set(uv['aliases'].values())<=set(selected)
+# Keep the complete converted asset library available without shipping every unused mesh into the startup script.
+catalog=Path('_site/assets/modular-scifi/catalog.json');catalog.parent.mkdir(parents=True,exist_ok=True)
+catalog.write_text(json.dumps({'sourceSHA256':uv['sourceSHA256'],'models':uv['models'],'aliases':uv['aliases']},separators=(',',':')))
+embedded={'models':{k:uv['models'][k] for k in selected},'aliases':uv['aliases'],'palettes':placement['palettes'],'catalogCount':len(uv['models'])}
+runtime=runtime.replace('@@MODULAR_UV_MESHES@@',json.dumps(embedded,separators=(',',':')))
 # Pass the original verified texture bytes to the subsequent art-direction assembly.
 Path('_site/.modular-textures.json').write_text(json.dumps(uv['textures'],separators=(',',':')))
 modules=['features/missions/ship-activities.js','features/spaceship/service-diagnostic.js','features/world_art/ship-districts.js','spaceship-hub.js','ship-activity-adapter.js']
@@ -58,6 +66,6 @@ path.write_text(source)
 build=json.loads(Path('_site/build.json').read_text())
 build['sha256']=hashlib.sha256(source.encode()).hexdigest()
 build['spaceship']={'decks':3,'deckIDs':['command','operations','engineering'],'enclosed':True,'inWorldLiftTravel':True,'stationActions':5,'chapterGates':8,'hullContainment':True,'groundRoutesForAllHeroes':True,'interiorCamera':True}
-build['modularScifi']={'license':'CC0-1.0','source':'Quaternius Modular SciFi MegaKit Standard','sourceSHA256':uv['sourceSHA256'],'materialMode':'authored-base-color-UV','textureCount':len(uv['textures']),'assets':{k:{'triangles':v['triangles'],'source':v['source']} for k,v in uv['models'].items()}}
+build['modularScifi']={'license':'CC0-1.0','source':'Quaternius Modular SciFi MegaKit Standard','sourceSHA256':uv['sourceSHA256'],'materialMode':'authored-base-color-UV','textureCount':len(uv['textures']),'catalogCount':len(uv['models']),'embeddedCount':len(selected),'embeddedAssets':selected,'catalogPath':'assets/modular-scifi/catalog.json','assets':{k:{'triangles':v['triangles'],'source':v['source']} for k,v in uv['models'].items()}}
 Path('_site/build.json').write_text(json.dumps(build))
 print('Integrated enclosed Zenith decks with connected hallways, in-world lifts and preserved stations')

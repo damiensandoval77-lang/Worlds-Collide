@@ -5,7 +5,7 @@ uniform vec3 uEye,uFog,uSun;
 uniform vec4 uHeroCutaway;
 uniform float uShipArt,uHeroArt,uHeroOpacity;
 uniform sampler2D uShipVista;
-uniform sampler2D uMod0,uMod1,uMod2,uMod3,uMod4,uMod5;
+uniform sampler2D uModAtlas0,uModAtlas1;
 uniform float uModEnabled;
 void main(){
   bool shipBulkhead=vGlow< -1.5;
@@ -14,13 +14,10 @@ void main(){
   if(uShipArt>.5&&uHeroArt<.5&&abs(vGlow-1.375)<.001){
     glow=0.;
     if(uModEnabled>.5){
-      vec4 sampleColor;
-      if(vColor.z<.5)sampleColor=texture2D(uMod0,vColor.xy);
-      else if(vColor.z<1.5)sampleColor=texture2D(uMod1,vColor.xy);
-      else if(vColor.z<2.5)sampleColor=texture2D(uMod2,vColor.xy);
-      else if(vColor.z<3.5)sampleColor=texture2D(uMod3,vColor.xy);
-      else if(vColor.z<4.5)sampleColor=texture2D(uMod4,vColor.xy);
-      else sampleColor=texture2D(uMod5,vColor.xy);
+      float index=floor(vColor.z+.5),slot=mod(index,4.);
+      vec2 tile=vec2(mod(slot,2.),floor(slot/2.));
+      vec2 uv=(tile*1024.+8.+fract(vColor.xy)*1008.)/2048.;
+      vec4 sampleColor=index<3.5?texture2D(uModAtlas0,uv):texture2D(uModAtlas1,uv);
       if(sampleColor.a<.45)discard;
       baseColor=sampleColor.rgb;
     }else baseColor=vec3(.35,.42,.46);
