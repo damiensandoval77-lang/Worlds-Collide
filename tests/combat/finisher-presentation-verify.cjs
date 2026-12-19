@@ -29,9 +29,10 @@ module.exports=async function verifyFinisher({browser,url,prefix='local',report=
     const read=()=>page.evaluate(()=>({game:__wcRPG.snapshot(),finisher:__wcRPG.finisher?.()||null,input:__wcRPG.input()}));
     const frame=seconds=>page.evaluate(seconds=>{__wcRPG.advance(seconds);__wcRPG.configure({running:true});__wcRPG.render();return {game:__wcRPG.snapshot(),finisher:__wcRPG.finisher?.()||null,input:__wcRPG.input()};},seconds);
     const saved=()=>page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).sort().map(key=>[key,localStorage.getItem(key)])));
-    async function send(type) {await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:[...contacts.values()]});}
-    async function down(id,x,y) {contacts.set(id,{id,x,y,radiusX:6,radiusY:6,force:1});await send('touchStart');}
-    async function up(id) {contacts.delete(id);await send('touchEnd');}
+    // Chromium consumes changed contacts; ending one finger must not release the other.
+    async function send(type,points) {await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});}
+    async function down(id,x,y) {const point={id,x,y,radiusX:6,radiusY:6,force:1};contacts.set(id,point);await send('touchStart',[point]);}
+    async function up(id) {const point=contacts.get(id);assert(point,'Tracked contact '+id);await send('touchEnd',[point]);contacts.delete(id);}
     async function center(selector) {const box=await page.locator(selector).boundingBox();assert(box,'Visible '+selector);return{x:box.x+box.width/2,y:box.y+box.height/2};}
     async function attack() {
       await page.evaluate(()=>__wcRPG.configure({running:true}));
@@ -44,7 +45,7 @@ module.exports=async function verifyFinisher({browser,url,prefix='local',report=
     }
     async function move(held) {
       if(layout.touch) {
-        if(held){const point=await center('#stick');await down(17,point.x,point.y);contacts.set(17,{...contacts.get(17),x:point.x+44});await send('touchMove');await page.waitForFunction(()=>__wcRPG.input().joyId!==null&&Math.hypot(__wcRPG.input().joy.x,__wcRPG.input().joy.y)>.2);}
+        if(held){const point=await center('#stick');await down(17,point.x,point.y);contacts.set(17,{...contacts.get(17),x:point.x+44});await send('touchMove',[contacts.get(17)]);await page.waitForFunction(()=>__wcRPG.input().joyId!==null&&Math.hypot(__wcRPG.input().joy.x,__wcRPG.input().joy.y)>.2);}
         else if(contacts.has(17)){await up(17);await page.waitForFunction(()=>__wcRPG.input().joyId===null);}
       } else if(held)await page.keyboard.down('d');else await page.keyboard.up('d');
     }

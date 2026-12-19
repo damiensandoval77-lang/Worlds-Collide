@@ -25,11 +25,12 @@ module.exports=async function verifyServiceDiagnostic({browser,url,prefix='local
   const saves=()=>page.evaluate(()=>({storage:Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])),campaign:__wcRPG.snapshot().campaign,progress:__wcRPG.snapshot().progress,hp:__wcRPG.snapshot().player.hp,energy:__wcRPG.snapshot().player.energy}));
   const center=async selector=>{const b=await page.locator(selector).boundingBox();assert(b,'Visible '+selector);return {x:b.x+b.width/2,y:b.y+b.height/2,width:b.width,height:b.height};};
   const finger=(id,p)=>({id,x:p.x,y:p.y,radiusX:7,radiusY:7,force:1});
-  const touch=type=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:[...contacts.values()]});
-  async function down(id,p){contacts.set(id,finger(id,p));await touch('touchStart');}
-  async function up(id){contacts.delete(id);await touch('touchEnd');}
+  // Chromium consumes changed contacts, matching the existing two-thumb acceptance helper.
+  const touch=(type,points=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
+  async function down(id,p){const point=finger(id,p);contacts.set(id,point);await touch('touchStart',[point]);}
+  async function up(id){const point=contacts.get(id);assert(point,'Tracked contact '+id);await touch('touchEnd',[point]);contacts.delete(id);}
   async function release(){
-   if(layout.touch){contacts.clear();await touch('touchCancel');}
+   if(layout.touch){if(contacts.size){await touch('touchCancel');contacts.clear();}}
    else{if(mouseHeld){await page.mouse.up();mouseHeld=false;}for(const key of keys)await page.keyboard.up(key);keys.clear();}
    useId=null;
   }
@@ -44,7 +45,7 @@ module.exports=async function verifyServiceDiagnostic({browser,url,prefix='local
   }
   async function useUp(outside=false){
    const seen=await page.evaluate(()=>window.__wcServiceEvents.length),pointerId=useId;
-   if(layout.touch){if(outside){contacts.set(11,finger(11,{x:layout.width/2,y:layout.height/2}));await touch('touchMove');}await up(11);}
+   if(layout.touch){if(outside){contacts.set(11,finger(11,{x:layout.width/2,y:layout.height/2}));await touch('touchMove',[contacts.get(11)]);}await up(11);}
    else{if(outside)await page.mouse.move(layout.width/2,layout.height/2);await page.mouse.up();mouseHeld=false;}
    await page.waitForFunction(({seen,pointerId})=>window.__wcServiceEvents.slice(seen).some(e=>e.type==='pointerup'&&e.pointerId===pointerId),{seen,pointerId});
    await page.waitForFunction(()=>__wcRPG.input().interactPointer===null);useId=null;return frame(0);
@@ -54,7 +55,7 @@ module.exports=async function verifyServiceDiagnostic({browser,url,prefix='local
    await run();const input=await page.evaluate(({x,y})=>__wcRPG.shipScreenInput(x,y),{x,y});
    if(layout.touch){
     if(!x&&!y){if(contacts.has(12))await up(12);}
-    else{const b=await center('#stick'),n=Math.hypot(input.x,input.y),p=finger(12,{x:b.x+input.x/n*b.width*.335,y:b.y+input.y/n*b.width*.335}),held=contacts.has(12);contacts.set(12,p);await touch(held?'touchMove':'touchStart');}
+    else{const b=await center('#stick'),n=Math.hypot(input.x,input.y),p=finger(12,{x:b.x+input.x/n*b.width*.335,y:b.y+input.y/n*b.width*.335}),held=contacts.has(12);contacts.set(12,p);await touch(held?'touchMove':'touchStart',[p]);}
     await page.waitForFunction(held=>(__wcRPG.input().joyId!==null)===held,!!(x||y));
    }else{
     const wanted=new Set([Math.round(input.x)>0?'d':Math.round(input.x)<0?'a':null,Math.round(input.y)>0?'s':Math.round(input.y)<0?'w':null].filter(Boolean));
@@ -79,7 +80,7 @@ module.exports=async function verifyServiceDiagnostic({browser,url,prefix='local
   }
   async function orbit(){
    const p=await page.evaluate(()=>{const canvas=document.querySelector('#world');for(const fy of [.45,.5,.35])for(const fx of [.55,.48,.62]){const x=innerWidth*fx,y=innerHeight*fy;if(document.elementFromPoint(x,y)===canvas)return {x,y};}throw Error('No unobstructed camera input point');});
-   if(layout.touch){await down(13,p);contacts.set(13,finger(13,{x:p.x+70,y:p.y-10}));await touch('touchMove');await up(13);}
+   if(layout.touch){await down(13,p);contacts.set(13,finger(13,{x:p.x+70,y:p.y-10}));await touch('touchMove',[contacts.get(13)]);await up(13);}
    else{await page.mouse.move(p.x,p.y);await page.mouse.down();await page.mouse.move(p.x+70,p.y-10,{steps:4});await page.mouse.up();}
    await page.waitForFunction(()=>__wcRPG.input().cameraPointer===null&&__wcRPG.cameraControl().manual===true);return frame(0);
   }
@@ -121,8 +122,8 @@ module.exports=async function verifyServiceDiagnostic({browser,url,prefix='local
    if(layout.touch)await page.locator('#resume').tap();else await page.locator('#resume').click();await page.waitForFunction(()=>__wcRPG.snapshot().paused===false);
    assert.equal((await read()).service.elapsed,beforePause.service.elapsed);await frame(2.5);assert.equal((await read()).service.phase,'complete');
    await setup();await tapUse();await frame(.5);const beforeRotate=await read();await page.setViewportSize({width:layout.height,height:layout.width});
-   await page.waitForFunction(()=>innerHeight>innerWidth);await page.evaluate(()=>__wcRPG.advance(1));assert.equal((await read()).service.elapsed,beforeRotate.service.elapsed);
-   await page.setViewportSize({width:layout.width,height:layout.height});await page.waitForFunction(()=>innerWidth>innerHeight);await run();await frame(0);assert.equal((await read()).service.elapsed,beforeRotate.service.elapsed);
+   await page.waitForFunction(()=>{const c=document.querySelector('#world');return innerHeight>innerWidth&&c.height>c.width;});await page.evaluate(()=>__wcRPG.advance(1));assert.equal((await read()).service.elapsed,beforeRotate.service.elapsed);
+   await page.setViewportSize({width:layout.width,height:layout.height});await page.waitForFunction(()=>{const c=document.querySelector('#world');return innerWidth>innerHeight&&c.width>c.height;});await run();await frame(0);assert.equal((await read()).service.elapsed,beforeRotate.service.elapsed);
    await frame(2.5);assert.equal((await read()).service.phase,'complete');
    mode.lifecycle.push({case:'real-pause-and-portrait',passed:true});
    await setup();await tapUse();await walkAxis(-140,'x');s=await read();assert.equal(s.service.phase,'idle');assert.equal(s.service.events.cancellations,1);await capture('cancel');
