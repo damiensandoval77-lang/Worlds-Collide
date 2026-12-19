@@ -32,7 +32,16 @@ const server=http.createServer((req,res)=>{let p;try{p=decodeURIComponent(new UR
     return {deck:s.deck.id,inside:s.insideHull,player:s.game.player,storage:s.storage,geometry:__wcRPG.shipCamera().geometry,perf:__wcPerf.snapshot().frame,pilot:window.__wcGraphicsPilot?.()??null,gl:gl.getError(),gameError:s.game.gameError};
    });
    assert(state.inside&&state.deck==='command');assert.equal(state.gl,0);assert.equal(state.gameError,null);
-   if(candidate){assert.equal(state.pilot.drawn,3);assert.equal(state.pilot.triangles,1272);}
+   if(candidate){
+    assert.equal(state.pilot.drawn,3);assert.equal(state.pilot.triangles,1272);
+    state.pixelComparison=await page.evaluate(()=>{
+      const gl=document.getElementById('world').getContext('webgl'),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+      const a=new Uint8Array(w*h*4),b=new Uint8Array(a.length);
+      try{__wcGraphicsToggle(true);__wcRPG.render();gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);__wcGraphicsToggle(false);__wcRPG.render();gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,b);let changed=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>12)changed++;return {changed,error:gl.getError()};}
+      finally{__wcGraphicsToggle(true);__wcRPG.render();}
+    });
+    assert(state.pixelComparison.changed>100,'Imported furniture changes actual framebuffer pixels');assert.equal(state.pixelComparison.error,0);
+   }
    await page.screenshot({path:path.join(out,width+(candidate?'-imported':'-baseline')+'.png')});layout.game.push(state);
   }
   assert.deepEqual(layout.game[0].geometry,layout.game[1].geometry,'Unchanged collision and camera geometry');

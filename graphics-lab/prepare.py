@@ -94,7 +94,10 @@ runtime=(root/'legacy-import.js').read_text().replace('@MESH@',json.dumps([round
 marker='// Available only in explicitly requested verification sessions.'
 once(marker,runtime+'\n'+marker)
 old="bevelBox(-819,0,100,28,84,110,'#a7b8b0',4);for(const z of[63,100,137]){box(-803.8,10,z,1.5,64,29,'#395463');box(-802.5,40,z,1,10,3,'#d8bc82');}"
-once(old,'if(!wcGraphicsPilot.lockers(-819,100)){'+old+'}')
+once(old,'if(!wcGraphicsPilot.enabled){'+old+'}')
+# The original station mesh is cached at rebuild. Put only the opt-in furniture
+# in the existing dynamic detail pass, so texture readiness cannot poison that cache.
+once('if(!active())return priorConsoles();\n  workingCrew();','if(!active())return priorConsoles();\n  if(currentId===\'command\'&&wcGraphicsPilot.enabled&&!wcGraphicsPilot.lockers(-819,100)){'+old+'}\n  workingCrew();')
 original.write_text(s)
 report['prototypeSha256']=hashlib.sha256(original.read_bytes()).hexdigest()
 (out/'asset-report.json').write_text(json.dumps(report,indent=2))

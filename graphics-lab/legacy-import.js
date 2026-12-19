@@ -2,7 +2,7 @@
 const wcGraphicsPilot=(()=>{
   const enabled=new URLSearchParams(location.search).get('graphics')==='imported';
   const data=new Float32Array(@MESH@);
-  let ready=false, drawn=0, status=enabled?'loading':'disabled';
+  let visible=true, ready=false, drawn=0, status=enabled?'loading':'disabled';
   const publish=()=>{document.documentElement.dataset.graphicsPilot=status;};
   publish();
   if(enabled){
@@ -31,7 +31,7 @@ const wcGraphicsPilot=(()=>{
     };
   }
   function lockers(x,z){
-    if(!enabled||!ready)return false;
+    if(!enabled||!ready||!visible)return false;
     for(const offset of [-110/3,0,110/3]){
       for(let i=0;i<data.length;i+=10){
         verts.push(x+data[i],data[i+1],z+offset+data[i+2],data[i+3],data[i+4],data[i+5],data[i+6],data[i+7],0,-8);
@@ -40,6 +40,9 @@ const wcGraphicsPilot=(()=>{
     }
     return true;
   }
-  if(new URLSearchParams(location.search).has('verify'))window.__wcGraphicsPilot=()=>({enabled,ready,status,drawn,triangles:data.length/30*drawn});
-  return {lockers};
+  if(new URLSearchParams(location.search).has('verify')){
+    window.__wcGraphicsPilot=()=>({enabled,ready,status,drawn,triangles:data.length/30*drawn});
+    window.__wcGraphicsToggle=value=>{visible=!!value;};
+  }
+  return {enabled,lockers};
 })();
