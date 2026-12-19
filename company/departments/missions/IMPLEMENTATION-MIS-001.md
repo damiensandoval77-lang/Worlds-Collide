@@ -39,3 +39,9 @@ The browser acceptance driver contains twelve actual ground-route runs: all six 
 The same driver checks native canceled/stale/changed-context/range/pause releases; real partial death/hub/reload behavior; explicit replay; Carry/Throw; blocked sight; checkpoint write failure; malformed and 2/2 reloads; and unchanged reward/control/discovery storage during rescue actions. It captures twelve 844×390 and 667×375 views of 0/2, 1/2, nearby prompts, both site rotations and reinforcements.
 
 Integration must execute this combined candidate, resolve any browser findings, and obtain independent native-size visual review. Existing six-hero, 48-route, input, manual-camera, ship-render, save and publication gates remain mandatory. Emulation is not physical iPhone/Safari acceptance. Deployment and live status remain solely with Integration.
+
+## Integrated preview corrections
+
+Preview 3 (`83d5e09d55dcdb9d0b21d43822d39020e6292ddc`, run 50452430078) passed all twelve actual keyboard/touch ground routes, then rejected the query fixture's transfer pose: the common south-side offset `(440,340)` lies inside an existing campaign building. The fixture now keeps that preferred offset only where player clearance and line of sight pass; otherwise it uses the final point from the same ground route planner already exercised by native input. This preserves the first crossing's south-side obstruction test and leaves the campaign geometry and acceptance assertions unchanged.
+
+The independent editor also identified that the native Use-release helper resumed simulation before releasing a paused contact. That helper no longer changes pause state. Explicit assertions require the game to stay paused before and after release, with only the native Resume button clearing the pause. These corrections need the full browser state/render rerun; the 21 pure/canonical-engine groups remain passing.
