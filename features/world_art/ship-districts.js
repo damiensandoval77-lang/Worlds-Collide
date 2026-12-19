@@ -82,8 +82,12 @@ WC.shipDistrictArt=(()=>{
    bevelBox(x,0,z,w,36,d,'#3b5962',6);bevelBox(x,36,z+8,w-6,26,20,'#91a8a3',4);screen(x,43,z-4,w-14,17,active?'#b5ecb2':accent,Math.PI);
    box(x,36,z-9,w-10,2,10,'#1e3946');for(const q of[-1,0,1])box(x+q*9,38,z-10,4,1.8,4,q===1&&active?'#d9eeb3':accent,.3);
    if(f.activity==='cargo'){
-    const cursor=clamp(Number(cargo.cursor)||0,0,1);box(x,48,z-6,29,3,.7,'#1a303c',.05);
-    box(x+(cursor-.5)*25,48,z-6.6,2.4,5,.5,cargo.completed?'#b8e7a2':cargo.phase==='running'?'#f6d79b':'#d7b06a',.55);
+    const cursor=clamp(Number(cargo.cursor)||0,0,1),lo=clamp(Number.isFinite(cargo.targetMin)?cargo.targetMin:.34,0,1),hi=clamp(Number.isFinite(cargo.targetMax)?cargo.targetMax:.66,0,1);
+    const targetMin=Math.min(lo,hi),targetMax=Math.max(lo,hi),running=cargo.phase==='running',inside=cursor>=targetMin&&cursor<=targetMax;
+    // All three layers sit in front of the north-facing screen and its status bars.
+    box(x,48,z-7.65,29,6,.6,'#1a303c',.05);
+    box(x+((targetMin+targetMax)/2-.5)*25,48.5,z-8.1,(targetMax-targetMin)*25,5,.4,'#58a66e',.38);
+    box(x+(cursor-.5)*25,47,z-8.6,2.4,8,.5,cargo.completed||running&&inside?'#b8e7a2':running?'#f6d79b':'#d7b06a',.55);
    }
   }else if(f.kind==='greenhouse'){
    bevelBox(x,0,z,w,27,d,'#657d5c',9);surface(outline(x,z,w-12,d-12,8),27.2,'#293d2b');

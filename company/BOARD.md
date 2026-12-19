@@ -2,6 +2,12 @@
 
 The company foundation is established. All six packages have a separate lead and independent editor. This board records the foundation implementation scope; it does not mark the queued features as built or live.
 
+## Active ship expansion
+
+The user's larger, more varied spaceship request is being implemented through the [Zenith expansion program](programs/ship-expansion.md), with separate Architecture, World Art and Missions worktrees. The integrated candidate adds six rooms, connecting loops, original room landmarks and optional activities. Independent geometry/art and interaction editors review the combined build. The candidate is in rendered/browser acceptance; it is not yet recorded as live.
+
+This program supersedes the initial small ship diagnostic scope for this release. It does not complete the separate combat, enemy, character-art, campaign-mission or progression tickets below.
+
 ## Foundation queue
 
 Six first increments are ready to build. Eighteen later tickets are queued.

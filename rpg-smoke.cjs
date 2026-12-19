@@ -19,6 +19,7 @@ const pass=(name,detail)=>{report.checks.push({name,detail});console.log('RPG PA
   await require('./ship-input-verify.cjs')({browser,url,prefix,report,pass});
   await require('./manual-camera-verify.cjs')({browser,url,prefix,report,pass});
   await require('./spaceship-verify.cjs')({browser,url,prefix,report,pass});
+  await require('./tests/spaceship/ship-expansion-acceptance.cjs')({browser,url,prefix,report,pass});
   await require('./controls-feel-verify.cjs')({browser,url,prefix,report,pass});
   await require('./hero-route-verify.cjs')({browser,url,prefix,report,pass});
   const context=await browser.newContext({viewport:{width:1100,height:650},serviceWorkers:'block'});
