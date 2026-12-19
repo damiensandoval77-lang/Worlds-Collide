@@ -1,0 +1,56 @@
+name: Preview expanded Zenith
+on:
+  push:
+    branches: [ship-expansion-preview]
+permissions:
+  contents: read
+concurrency:
+  group: ship-expansion-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and check isolated logic
+        run: |
+          python assemble-game.py
+          node performance-verify.cjs
+          node tests/missions/ship-activities.test.cjs
+          node tests/spaceship/expansion-plan.cjs
+          node tests/world_art/ship-districts.test.cjs
+      - name: Install browser
+        id: browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Play new room activities with real keyboard and touch input
+        run: node tests/spaceship/ship-expansion-acceptance.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expanded-zenith-activities-${{ github.run_id }}
+          path: _qa/ship-expansion/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Render actual deck views and camera motion
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node ship-visual-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expanded-zenith-views-${{ github.run_id }}
+          path: _qa/ship-visual-preview/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Check all six heroes across the expanded decks
+        if: ${{ !cancelled() && steps.browser.outcome == 'success' }}
+        run: node tests/spaceship/expansion-geometry.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expanded-zenith-geometry-${{ github.run_id }}
+          path: _qa/ship-expansion/
+          if-no-files-found: warn
+          retention-days: 7

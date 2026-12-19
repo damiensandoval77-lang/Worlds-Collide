@@ -22,6 +22,9 @@ jobs:
         run: |
           python assemble-game.py
           node performance-verify.cjs
+          node tests/missions/ship-activities.test.cjs
+          node tests/spaceship/expansion-plan.cjs
+          node tests/world_art/ship-districts.test.cjs
       - name: Install browser test
         id: browser
         run: |
@@ -62,6 +65,7 @@ jobs:
             *performance-report.json
             rpg-results.json
             _qa/ship-visual-preview/
+            _qa/ship-expansion/
           if-no-files-found: ignore
   deploy:
     name: Publish and verify live game
@@ -131,4 +135,5 @@ jobs:
             *camera-report.json
             *performance-report.json
             rpg-results.json
+            _qa/ship-expansion/
           if-no-files-found: ignore
