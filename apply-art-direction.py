@@ -14,6 +14,10 @@ fragment=Path('ship-atmosphere.frag').read_text().replace('/* WC_CAMERA_CUTAWAY 
 source,count=re.subn(r'const FSH=`[\s\S]*?`;',lambda _: 'const FSH=`'+fragment+'`;',source,count=1)
 assert count==1,'Expected shared world and hero shader'
 runtime=Path('ship-atmosphere.js').read_text().replace('@@SHIP_VISTA@@',base64.b64encode(Path('assets/environment/zenith-vista.webp').read_bytes()).decode())
+texture_file=Path('_site/.modular-textures.json')
+assert runtime.count('@@MODULAR_TEXTURE_IMAGES@@')==1
+runtime=runtime.replace('@@MODULAR_TEXTURE_IMAGES@@',texture_file.read_text())
+texture_file.unlink()
 marker='// Available only in explicitly requested verification sessions.'
 once(marker,runtime+'\n'+marker)
 once('</head>','<style>'+Path('art-direction.css').read_text()+'\n'+Path('control-settings.css').read_text()+'</style></head>')

@@ -1,0 +1,7 @@
+# Zenith textured modular asset increment
+
+The supplied Standard archive has SHA-256 6fae60cf5189e44dff0bd91097f094a765acc6d57d64a85a0cc0dd56e03035e3 (48,559,316 bytes). The compiler uses it locally via WC_SCIFI_ZIP, or retrieves the free Standard download from the public Godot Asset Store and rejects any different bytes. This candidate must fail rather than silently substitute another asset pack. If the store download is inaccessible from CI, vendor a verified copy of the exact supplied archive or selected source assets before promoting.
+
+Actual Quaternius CC0 glTF position, index, UV and normal accessors are retained for 12 models. Six original base-color atlases are embedded and sampled using the authored UVs (1024px upload cap for mobile memory). This is base-color texture integration, not full normal/metallic/roughness PBR. All three decks now use real floor tile meshes, three wall variants, engineering vent details, commons consoles, cargo/barrels, and larger hangar crates. Canonical hull, window, furniture bounds, stations, saves, input, hero rigs and mission logic remain unchanged.
+
+The existing release workflow still gates assembly, rendered ship/camera, six heroes, campaign, and department acceptance. The new test measures actual on-screen pixel differences when UV texture sampling is enabled versus disabled for each deck/layout; source inventory counts alone are not accepted as graphics proof. No claim of production readiness before candidate and live tests pass.

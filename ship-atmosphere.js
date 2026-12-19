@@ -183,6 +183,45 @@ const wcInteriorCamera=wcMakeInteriorCamera();
 function wcStationCamera(options){return wcInteriorCamera.solve(options);}
 function wcWorldCamera(options){return wcInteriorCamera.world(options);}
 WC.stationCamera=Object.freeze({snapshot:()=>wcInteriorCamera.snapshot(),mapInput:wcCameraControl.mapInput,steerInput:wcCameraControl.steerInput,screenInput:wcCameraControl.screenInput,clearInput:wcCameraControl.clearInput});
+// Six original base-color atlases, kept in the self-contained Pages build.
+const wcModularTextures=(()=>{
+ const images=@@MODULAR_TEXTURE_IMAGES@@;
+ const samplers=images.map((_,i)=>G.getUniformLocation(pr,'uMod'+i));
+ const enabled=G.getUniformLocation(pr,'uModEnabled');
+ if(samplers.some(s=>s===null)||enabled===null||G.getParameter(G.MAX_TEXTURE_IMAGE_UNITS)<images.length+1)throw Error('UV material shader unavailable');
+ const textures=images.map(()=>G.createTexture());
+ let readyCount=0,on=true;
+ document.documentElement.dataset.modularTextures='loading';
+ const ready=Promise.all(images.map((b64,i)=>new Promise((resolve,reject)=>{
+  const image=new Image();
+  image.onload=()=>{
+   try{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
+    canvas.getContext('2d').drawImage(image,0,0,1024,1024);
+    G.activeTexture(G.TEXTURE0+i+1);G.bindTexture(G.TEXTURE_2D,textures[i]);
+    G.pixelStorei(G.UNPACK_FLIP_Y_WEBGL,false);
+    G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,canvas);
+    G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_S,G.REPEAT);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_WRAP_T,G.REPEAT);
+    G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MIN_FILTER,G.LINEAR_MIPMAP_LINEAR);G.texParameteri(G.TEXTURE_2D,G.TEXTURE_MAG_FILTER,G.LINEAR);
+    G.generateMipmap(G.TEXTURE_2D);G.activeTexture(G.TEXTURE0);
+    if(G.getError()!==G.NO_ERROR)throw Error('WebGL rejected modular texture '+i);
+    readyCount++;resolve();
+   }catch(e){reject(e);}
+  };
+  image.onerror=()=>reject(Error('Could not decode source atlas '+i));
+  image.src='data:image/png;base64,'+b64;
+ }))).then(()=>{document.documentElement.dataset.modularTextures='ready';pausedRender=false;}).catch(e=>{document.documentElement.dataset.modularTextures='failed';throw e;});
+ function bind(){
+  for(let i=0;i<textures.length;i++){G.activeTexture(G.TEXTURE0+i+1);G.bindTexture(G.TEXTURE_2D,textures[i]);G.uniform1i(samplers[i],i+1);}
+  G.activeTexture(G.TEXTURE0);G.uniform1f(enabled,on?1:0);
+ }
+ if(new URLSearchParams(location.search).get('verify')==='1')window.__wcModularVisual=Object.freeze({
+  snapshot:()=>({readyCount,modelCount:WC.modularScifi.inventory().length,on}),
+  enabled:value=>{on=!!value;pausedRender=false;}
+ });
+ return {ready,bind};
+})();
+
 const wcArtDirection=(()=>{
   const ship=G.getUniformLocation(pr,'uShipArt'),heroLight=G.getUniformLocation(pr,'uHeroArt'),vista=G.getUniformLocation(pr,'uShipVista'),opacity=G.getUniformLocation(pr,'uHeroOpacity');
   if(ship===null||heroLight===null||vista===null||opacity===null)throw Error('Art-direction shader integration is incomplete');
@@ -207,7 +246,7 @@ const wcArtDirection=(()=>{
     img.src=wcShipSkyURL;
   });
   const priorInit=initRigs;
-  initRigs=async function(){await ready;return priorInit();};
+  initRigs=async function(){await Promise.all([ready,wcModularTextures.ready]);return priorInit();};
   const priorTheme=theme;
   theme=function(){const t=priorTheme();return wcShipInterior()?{...t,fog:'#080f1b',sun:[1.05,1.02,.98]}:t;};
   const priorDraw=draw;
@@ -216,7 +255,7 @@ const wcArtDirection=(()=>{
     const interior=wcShipInterior();
     if(!interior)wcInteriorCamera.reset();
     G.useProgram(pr);G.uniform1f(ship,interior?1:0);G.uniform1f(heroLight,0);G.uniform1f(opacity,1);
-    G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,texture);G.uniform1i(vista,0);
+    G.activeTexture(G.TEXTURE0);G.bindTexture(G.TEXTURE_2D,texture);G.uniform1i(vista,0);wcModularTextures.bind();
     if(interior!==lastInterior){document.documentElement.dataset.shipInterior=interior?'true':'false';lastInterior=interior;}
     return priorDraw();
   };

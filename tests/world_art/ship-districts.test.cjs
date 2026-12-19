@@ -69,3 +69,5 @@ for(const capsule of capsules){
 console.log(JSON.stringify({status:'passed',rooms:6,features:meta.featureCount,controls:6,maximumAddedTrianglesByDeck:budgets,maximumAddedVertexBytesByDeck:Object.fromEntries(Object.entries(budgets).map(([k,n])=>[k,n*3*10*4])),notes:'Counts use production geometry helpers. These are incremental streamed-geometry counts, not device FPS or draw-call measurements.'},null,2));
 
 require('./modular-scifi.test.cjs');
+
+require('./modular-uv.test.cjs');

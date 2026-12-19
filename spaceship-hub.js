@@ -378,10 +378,10 @@ WC.spaceship=(()=>{
   for(let n=0;n<count;n++){
    const q=e.start+(n+.5)*span;
    // Actual Quaternius cladding, fitted into the old decorative envelope.
-   const angle=horizontal?(e.normal<0?0:Math.PI):-e.normal*Math.PI/2;
+   const angle=horizontal?(e.normal>0?0:Math.PI):e.normal*Math.PI/2;
    const mount=(id,y,w,h,depth,offset)=>WC.modularScifi.draw(id,horizontal?q:x+e.normal*offset,y,horizontal?z+e.normal*offset:q,w,h,depth,angle);
    if(span>18){
-    mount('wall',15,span-7,236,1.6,9.2);
+    mount(currentId==='command'?(n%3===0?'wall_div':'wall'):currentId==='operations'?(n%2?'wall':'wall_flat'):(n%3===1?'wall_div':'wall_flat'),15,span-7,236,2.5,9.5);
    }else{
     panel(q,15,span-7,69,finish.lower);panel(q,96,span-9,155,finish.upper);
    }
@@ -412,13 +412,20 @@ WC.spaceship=(()=>{
  function deckFloorAndCeiling(){
   for(const c of plan.cells){
    box(c.x+c.w/2,-6,c.y+c.d/2,c.w,6,c.d,'#192a35');
+   // Non-overlapping canonical plan cells: actual floor meshes, not a flat color overlay.
+   const nx=Math.max(1,Math.ceil(c.w/100)),nz=Math.max(1,Math.ceil(c.d/100)),w=c.w/nx,d=c.d/nz;
+   const floorId=currentId==='command'?'floor':currentId==='operations'?'floor_square':'floor_dark';
+   for(let ix=0;ix<nx;ix++)for(let iz=0;iz<nz;iz++){
+    const x=c.x+(ix+.5)*w,z=c.y+(iz+.5)*d;
+    WC.modularScifi.draw((ix+iz)%5===0?'floor_metal':floorId,x,.6,z,w-.25,1,d-.25);
+   }
    box(c.x+c.w/2,CEILING,c.y+c.d/2,c.w,12,c.d,'#34464f');
   }
   let layer=0;
   for(const z of spec().zones){
    const h=.7+(layer++)*.009,room=z.kind==='room',color=room?(z.id.includes('medical')?'#435a5c':z.id.includes('quarters')?'#47494d':z.id.includes('hangar')?'#29353b':currentId==='command'?'#3d4955':currentId==='operations'?'#314951':'#3b4144'):(currentId==='command'?'#303f4d':currentId==='operations'?'#253f49':'#30383d');
    const floorColor=WC.shipDistrictArt?.floorStyle(z.id)||color;
-   surface(outline(z.cx,z.cy,z.w-16,z.d-16,room?20:8),h,floorColor);border(outline(z.cx,z.cy,z.w-23,z.d-23,12),h+.05,1.2,'#7f928f');
+   /* Source texture tiles supply the deck surface; preserve the original room-edge markers. */border(outline(z.cx,z.cy,z.w-23,z.d-23,12),h+.05,1.2,'#7f928f');
    if(!room){
     const vertical=z.d>=z.w,span=vertical?z.d:z.w;
     for(let q=-span/2+55;q<span/2-20;q+=105){
@@ -498,7 +505,7 @@ WC.spaceship=(()=>{
   bevelBox(-760,0,179,140,41,38,'#a28a60',5);box(-760,42,179,144,5,42,'#b1bdb1');for(const x of[-805,-758,-715])bevelBox(x,48,177,24,16,22,'#355666',3);
   crew(-815,105,'#c49c66','#8b6551',Math.PI);
   for(const x of[-400,400]){shipShuttle(x,-786);surface(outline(x,-786,135,165,18),1.3,'#203541');border(outline(x,-786,135,165,18),1.4,2,'#cbaa72',.2);}
-  for(const x of[-450,450])for(const z of[-575,-970]){WC.modularScifi.draw('crate',x,0,z,47,44,36);}
+  for(const x of[-450,450])for(const z of[-575,-970]){WC.modularScifi.draw('crate_big',x,0,z,47,44,36);}
   for(const g of portals){
    surface(outline(g.x,g.y,116,90,12),1.4,'#263f4b');border(outline(g.x,g.y,111,85,12),1.6,1.7,'#c1a275',.2);
    for(const side of[-1,1]){bevelBox(g.x+side*39,0,g.y,15,62,24,'#a1b4ab',5);box(g.x+side*39,12,g.y+13,11,12,2,'#456c7b');}
@@ -532,9 +539,7 @@ WC.spaceship=(()=>{
     hoop(x,56,z,24,1.2,c,.5);hoop(x,62,z,18,.9,'#b8e0de',.45);
     limb([x-28,37,z+16],[x,46,z-17],.8,.8,c,.6,5);limb([x,46,z-17],[x+30,40,z+9],.8,.8,c,.6,5);
    }else if(type==='console'){
-    bevelBox(x,0,z,w,40,d,'#526f79',9);bevelBox(x,40,z-d*.25,w-6,32,d*.34,'#9ea99f',6);
-    screen(x,46,z-d*.06,w-18,21,c);box(x,40,z+d*.28,w-16,2,d*.22,'#263d47');
-    for(let i=0;i<5;i++)box(x-w*.3+i*w*.15,42.2,z+d*.28,5,1.5,4,i===4?'#d7b174':'#8da5a5',.2);
+    WC.modularScifi.draw('computer',x,0,z,w,h,d);
    }else if(type==='counter'||type==='table'){
     const top=type==='table'?28:43;bevelBox(x,0,z,w-8,top-3,d-8,'#526669',7);bevelBox(x,top-3,z,w,4,d,c,7);
     bevelBox(x-w*.2,top+1,z,14,3,18,'#406876',2);
@@ -548,9 +553,7 @@ WC.spaceship=(()=>{
     const levels=h>70?3:2,cw=w*.43,cd=d*.43,ch=(h-5)/levels;
     for(let layer=0;layer<levels;layer++)for(const side of[-1,1]){
      const px=x+side*w*.24,pz=z+(layer%2?1:-1)*d*.19;
-     bevelBox(px,layer*ch,pz,cw,ch-3,cd,layer%2?'#526f79':c,5);
-     for(const band of[-1,1])box(px+band*cw*.27,layer*ch+1,pz,2,ch-1,cd+1,'#c4b28a');
-     box(px,layer*ch+ch*.42,pz+cd/2+.3,cw*.48,5,1,'#263f4a');
+     WC.modularScifi.draw(layer===0&&side===-1?'barrel':'crate',px,layer*ch,pz,cw,ch-3,cd);
     }
    }else if(type==='generator'){
     bevelBox(x,0,z,w,21,d,'#354e5b',8);
