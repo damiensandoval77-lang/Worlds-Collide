@@ -295,9 +295,17 @@ dash=function(){
   p.inv=Math.max(p.inv,.35);return true;
 };
 const wcOriginalReset=resetPlayer;
-resetPlayer=function(){wcOriginalReset();WC.reset();};
+resetPlayer=function(){WC.enemyTurns?.reset('player-reset');wcOriginalReset();WC.reset();};
 const wcOriginalFinish=finish;
-finish=function(){if(cleared)return;WC.clearInput();WC.gainXP(90);wcOriginalFinish();};
+finish=function(){
+  if(cleared)return;
+  WC.clearInput();
+  const credited={stage,hero:save.hero,heroName:WC.kits[save.hero].name,before:WC.getProgress(save.hero)};
+  WC.gainXP(90);
+  const after=WC.getProgress(credited.hero);
+  wcOriginalFinish();
+  if(credited.stage===0)WC.progression.present({...credited,after,storageOK});
+};
 const wcOriginalUpdate=update;
 update=function(dt){if(guarding)WC.clearInput();wcOriginalUpdate(dt);if(!paused&&!cleared&&p.hp>0)WC.tick(dt);else WC.clearInput();};
 const wcOriginalTraining=resetTraining;

@@ -39,6 +39,7 @@ const closeNumbers=(a,b,label)=>{
      await page.waitForFunction(()=>{const p=document.getElementById('heroPortrait');return p?.complete&&p.naturalWidth>0;},{},{timeout:10000});
      const pixels=await page.evaluate(()=>__wcVerifyPixels());
      assert.equal(state.profile,profile);assert.equal(state.gameError,null);assert.equal(pixels.glError,0);
+     assert.equal(state.message,'','Controlled art view has no stale scene notification');
      assert(pixels.pixels>(scene==='engineering'?1500:500),'Actual full-game hero remains visible');
      assert.equal(state.camera.view.heroOpacity,1,'Study uses opaque, unmodified hero rendering');
      const file=path.join(output,`${label}-${viewport.width}-${scene}-${view}.png`);

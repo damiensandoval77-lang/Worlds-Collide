@@ -35,10 +35,11 @@ for(let hero=0;hero<6;hero++){
  assert.equal(rigHash,expected.rigSha256,expected.name+' rig, weights inputs and clips remain intact');
  const ranges=JSON.parse(JSON.stringify(candidate.__ranges));
  if(hero===3){assert.deepEqual(ranges,golden.ranges,'Permitted ranges were recorded before material authoring');assert.equal(ranges.length,9);}
+ const aBits=new Uint32Array(a.buffer,a.byteOffset,a.length),bBits=new Uint32Array(b.buffer,b.byteOffset,b.length);
  let changed=0;
  for(let i=0;i<a.length;i++){
   assert(Number.isFinite(b[i]));
-  if(a[i]!==b[i]){
+  if(aBits[i]!==bBits[i]){
    assert.equal(hero,3,'Only Nightglass may change');assert.equal(i%16,6,'Only packed-color components may change');
    const vertex=Math.floor(i/16),range=ranges.find(r=>vertex>=r.first&&vertex<r.end);
    assert(range,'Changed vertex belongs to an approved semantic surface');
@@ -48,9 +49,12 @@ for(let hero=0;hero<6;hero++){
  }
  if(hero!==3)assert.equal(hash(a),hash(b),expected.name+' is byte-identical');
  else assert(changed>0,'Candidate must contain an actual permitted material change');
- models.push({hero,name:expected.name,vertices:b.length/16,triangles:bi.length/3,heroFrameBytes:expected.heroFrameBytes,changedColorComponents:changed});
+ models.push({hero,name:expected.name,vertices:b.length/16,triangles:bi.length/3,heroFrameBytes:expected.heroFrameBytes,changedColorComponents:changed,
+  baselineVertexSha256:hash(a),candidateVertexSha256:hash(b),indexSha256:hash(bi)});
 }
 for(const s of surfaces)assert(changedBySurface[s.id]>0,'The reviewed material candidate changes '+s.id);
-const report={baselineCommit:golden.baselineCommit,models,changedBySurface,geometryNormalsIndicesBonesWeightsClipsUnchanged:true,otherColorsUnchanged:true};
+const textHash=s=>crypto.createHash('sha256').update(s).digest('hex');
+const report={baselineCommit:golden.baselineCommit,integratedMeshSourceSha256:textHash(source),materialModuleSha256:textHash(moduleSource),
+ candidateColors:candidate.materials.colors,models,changedBySurface,geometryNormalsIndicesBonesWeightsClipsUnchanged:true,otherColorsUnchanged:true};
 fs.mkdirSync('_qa/art-001',{recursive:true});fs.writeFileSync('_qa/art-001/material-array-report.json',JSON.stringify(report,null,2)+'\n');
 console.log('ART-001 ARRAY PASS',JSON.stringify(report));

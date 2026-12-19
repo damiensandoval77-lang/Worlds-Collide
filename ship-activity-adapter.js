@@ -39,20 +39,27 @@
   const expansion=activities.context(view),diagnostic=service.context(view);
   return expansion||diagnostic;
  }
+ function matchesRelease(current){
+  if(!releaseIntent)return true;
+  // Keyed mission objectives and optional ship actions share this one capture.
+  if(releaseIntent.intentKey!==undefined||current.intentKey!==undefined)
+   return releaseIntent.intentKey!==undefined&&releaseIntent.intentKey===current.intentKey;
+  if(releaseIntent.kind==='ship-activity'||current.kind==='ship-activity')
+   return releaseIntent.kind==='ship-activity'&&current.kind==='ship-activity'&&releaseIntent.activityAnchorId===current.activityAnchorId&&releaseIntent.activityVisit===current.activityVisit;
+  return true;
+ }
  WC.contextInteraction=function(){
   const canonical=priorContext();
   const optional=optionalContext(state(canonical));
   const current=canonical.kind==='none'&&WC.spaceship.active()?(optional||canonical):canonical;
-  if(releaseIntent&&(releaseIntent.kind==='ship-activity'||current.kind==='ship-activity')){
-   const same=releaseIntent.kind==='ship-activity'&&current.kind==='ship-activity'&&releaseIntent.activityAnchorId===current.activityAnchorId&&releaseIntent.activityVisit===current.activityVisit;
-   if(!same)return {...current,available:false};
-  }
+  if(!matchesRelease(current))return {...current,available:false};
   return current;
  };
  interact=function(...args){
   const canonical=priorContext();
   const view=state(canonical),current=optionalContext(view);
-  if(releaseIntent?.kind==='ship-activity'&&(!current||current.activityAnchorId!==releaseIntent.activityAnchorId||current.activityVisit!==releaseIntent.activityVisit))return false;
+  const resolved=canonical.kind==='none'&&WC.spaceship.active()?(current||canonical):canonical;
+  if(!matchesRelease(resolved))return false;
   if(canonical.kind!=='none'||!WC.spaceship.active())return priorInteract(...args);
   const provider=current&&providers.get(current.activityAnchorId);
   if(!provider)return priorInteract(...args);

@@ -16,6 +16,7 @@ WC.contextInteraction=function(){
   const heavy=props.find(a=>a.hp>0&&a.type==='car'&&distance(p,a)<90);
   return heavy&&save.hero===0?{available:true,label:'LIFT',prompt:'LIFT · HEAVY CARGO',kind:'vehicle',targetName:'Heavy cargo'}:none;
  }
+ if(WC.missionRescue?.active())return WC.missionRescue.context();
  if(stage<0){
   const station=hubSites.find(a=>(!WC.spaceship?.active()||WC.spaceship.stationActive(a))&&distance(p,a)<85);
   if(station){const locked=station.requires&&!save.completed.includes(0);return {available:!locked,label:'USE',prompt:locked?'Complete the first chapter to unlock '+station.name:'USE · '+station.name,kind:'station',targetName:station.name};}
@@ -54,7 +55,7 @@ function wcDrawStatus(){
  let objective;
  if(WC.movement?.isTraining())objective=WC.movement.profile().signature;
  else if(stage<0)objective=districtAt(p.x,p.y)+' · '+hubClaims.length+'/'+hubSites.length+' stations discovered';
- else if(phase==='task'){const site=routeSite();objective=site.task+(site.kind==='destroy'?' · '+siteHp+'/3':siteHold>0?' · decoding…':'');}
+ else if(phase==='task'){const site=routeSite();objective=WC.missionRescue?.objectiveText()??(site.task+(site.kind==='destroy'?' · '+siteHp+'/3':siteHold>0?' · decoding…':''));}
  else if(phase==='fight2')objective='Defeat '+routeSite().second+' · '+enemies.filter(e=>e.hp>0).length+' left';
  else if(phase==='boss')objective='Defeat '+missions[stage].boss;
  else if(phase==='relay')objective='Reach the relay and press USE';

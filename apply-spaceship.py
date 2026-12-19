@@ -14,8 +14,8 @@ once('let a=hubSites.find(a=>distance(p,a)<85);',
      'let a=hubSites.find(a=>(!WC.spaceship?.active()||WC.spaceship.stationActive(a))&&distance(p,a)<85);')
 # Cargo uses the existing heavy-object mechanics, but should not be described
 # as a vehicle inside the ship. Preserve the original mission vehicle wording.
-once("say('Vehicle grabbed · USE to throw',3)",
-     "say(a.shipCargo?'Cargo grabbed · USE to throw':'Vehicle grabbed · USE to throw',3)")
+once("p.carry=a;say('Vehicle grabbed · USE to throw',3)",
+     "p.carry=a;say(a.shipCargo?'Cargo grabbed · USE to throw':'Vehicle grabbed · USE to throw',3)")
 once("say('Vehicle throw',1.2)",
      "say(a.shipCargo?'Cargo throw':'Vehicle throw',1.2)")
 once('p.throwFx={x:p.x+p.dx*35,y:p.y+p.dy*35,z:65,t:0,dx:p.dx,dy:p.dy};',

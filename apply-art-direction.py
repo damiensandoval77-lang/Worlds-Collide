@@ -19,13 +19,14 @@ once(marker,runtime+'\n'+marker)
 once('</head>','<style>'+Path('art-direction.css').read_text()+'\n'+Path('control-settings.css').read_text()+'</style></head>')
 once('eye=[cam.x+Math.sin(time*47)*wob,150*zoom,cam.y+194*zoom];let target=[cam.x,30,cam.y-49];vpMatrix=matmul(perspective(59*Math.PI/180,asp,2,1800),view(eye,target));',
      'const controlledCamera=wcShipInterior()?wcStationCamera({asp,zoom,wob}):wcWorldCamera({asp,zoom,wob});eye=controlledCamera?controlledCamera.eye:[cam.x+Math.sin(time*47)*wob,150*zoom,cam.y+194*zoom];let target=controlledCamera?controlledCamera.target:[cam.x,30,cam.y-49];vpMatrix=matmul(perspective((controlledCamera?controlledCamera.fov:59)*Math.PI/180,asp,controlledCamera?controlledCamera.near:2,controlledCamera?controlledCamera.far:1800),view(eye,target));')
-once("dataset.gameVersion='0.24-zenith-starship'","dataset.gameVersion='0.29-expanded-zenith'")
+once("dataset.gameVersion='0.24-zenith-starship'","dataset.gameVersion='0.30-living-worlds'")
 path.write_text(source)
 build=json.loads(Path('_site/build.json').read_text())
-build.update(version='0.29-expanded-zenith',sha256=hashlib.sha256(source.encode()).hexdigest())
+build.update(version='0.30-living-worlds',sha256=hashlib.sha256(source.encode()).hexdigest())
 build['artDirection']={'hull':'enclosed-three-deck-station','heroMaterials':'rear-readable-v25','vistaSHA256':hashlib.sha256(Path('assets/environment/zenith-vista.webp').read_bytes()).hexdigest(),'embeddedVistaBytes':Path('assets/environment/zenith-vista.webp').stat().st_size,'originalArtwork':True,'camera':'manual-orbit-and-interior-collision-follow','preservedGameplay':True}
 build['cameraControl']={'manualOrbit':True,'boundedPitch':True,'recenter':True,'heldMovementBasis':True,'shipAndMissions':True}
 build['touchControls']={'rightThumbJump':True,'customLayouts':True,'minimumTargetPixels':44,'joystickDeadzone':.07,'intentionalSteeringRebasesCamera':True,'separateLocalPreferences':True}
 build['movementResponse']={'speedBuffPercent':[25,15,18,10,12,22],'chargeWhileWalking':True,'responsiveStartStopTurn':True}
+build['departmentImprovements']={'combat':'confirmed-contact-finisher','enemyTurns':'chapter-1-ordinary-pilot','heroMaterial':'nightglass-face-collar-scarf','shipActivity':'technician-service-diagnostic','mission':'two-persistent-rescue-groups','progression':'actual-clear-receipt-and-replay'}
 Path('_site/build.json').write_text(json.dumps(build))
 print('Integrated reference-led ship art, original space vista and rear-readable hero materials')

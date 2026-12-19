@@ -18,6 +18,9 @@ if(new URLSearchParams(location.search).has('verify')) {
    WC.input.clear();WC.cameraControl.recenter();
    enemies=[];particles=[];rings=[];beams=[];
    time=2.25;shake=0;p.attack=p.dash=p.inv=0;p.flight=p.jumpHeight=p.vJump=0;
+   // Scene setup can leave an Engineering toast in a frozen mission view.
+   // Clear only this controlled fixture's transient message, for both profiles.
+   msgUntil=0;$('message').textContent='';
    p.moveX=p.moveY=0;p.rigAction=null;p.rigUntil=p.wcHurtUntil=0;
    p.wcAimUntil=0;attacking=guarding=false;keys={};joy.x=joy.y=0;
    paused=true;pausedRender=true;WC.updateHUD(true);draw();
@@ -33,7 +36,8 @@ if(new URLSearchParams(location.search).has('verify')) {
     clock:time,player:{x:p.x,y:p.y,dx:p.dx,dy:p.dy,jumpHeight:p.jumpHeight},
     pose:rigAnimation(),camera,model:{vertices:model.v.length/16,triangles:model.i.length/3,
      vertexBytes:model.v.byteLength,indexBytes:model.i.byteLength,frameBytes:model.frame.byteLength,bounds:bounds(model)},
-    performance:performance.frame,gameError:document.documentElement.dataset.rigGlError||null,
+    performance:performance.frame,message:$('message').textContent,
+    gameError:document.documentElement.dataset.rigGlError||null,
     version:document.documentElement.dataset.gameVersion};
   }
   return Object.freeze({setup});
