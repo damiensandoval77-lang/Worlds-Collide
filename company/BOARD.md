@@ -4,7 +4,7 @@ The company foundation is established. All six packages have a separate lead and
 
 ## Active ship expansion
 
-The user's larger, more varied spaceship request is being implemented through the [Zenith expansion program](programs/ship-expansion.md), with separate Architecture, World Art and Missions worktrees. The integrated candidate adds six rooms, connecting loops, original room landmarks and optional activities. Independent geometry/art and interaction editors review the combined build. The candidate is in rendered/browser acceptance; it is not yet recorded as live.
+The user's larger, more varied spaceship request is implemented through the [Zenith expansion program](programs/ship-expansion.md), with separate Architecture, World Art and Missions worktrees. The integrated build adds six rooms, twelve connections, original room landmarks and four kinds of optional activity. Independent geometry/art and interaction editors review the combined build. Publication requires the full candidate and main release gates; the [current integration board](https://github.com/damiensandoval77-lang/Worlds-Collide/blob/company/integration/company/BOARD.md) records the observed release outcome and evidence.
 
 This program supersedes the initial small ship diagnostic scope for this release. It does not complete the separate combat, enemy, character-art, campaign-mission or progression tickets below.
 
