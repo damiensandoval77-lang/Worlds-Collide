@@ -28,6 +28,7 @@ jobs:
           python assemble-game.py
           node tests/world_art/imported-heads.test.cjs
           node tests/world_art/imported-motion.test.cjs
+          node tests/world_art/downtown.test.cjs
           node performance-verify.cjs
           node tests/missions/ship-activities.test.cjs
           node tests/spaceship/expansion-plan.cjs
@@ -39,6 +40,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Verify imported character gait on desktop and touch
         run: node tests/world_art/imported-motion-acceptance.cjs
+      - name: Check all imported downtown models in rendered campaign maps
+        run: node tests/world_art/downtown-acceptance.cjs
       - name: Check rendered ship and camera
         run: node ship-visual-smoke.cjs
       - name: Check all six heroes and RPG systems
@@ -74,6 +77,7 @@ jobs:
             *performance-report.json
             rpg-results.json
             _qa/imported-motion/
+            _qa/downtown/
             _qa/ship-visual-preview/
             _qa/ship-expansion/
           if-no-files-found: ignore
@@ -165,6 +169,7 @@ jobs:
         env:
           GAME_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
+          node tests/world_art/downtown-acceptance.cjs
           node rpg-smoke.cjs
           node gameplay-smoke.cjs
       - uses: actions/upload-artifact@v4
@@ -188,6 +193,7 @@ jobs:
             *camera-report.json
             *performance-report.json
             rpg-results.json
+            _qa/downtown/
             _qa/ship-expansion/
           if-no-files-found: ignore
   live_departments:
