@@ -67,3 +67,5 @@ for(const capsule of capsules){
  assert(specimens.some(a=>within(a[0])&&a[0][1]>60&&a[0][1]<120&&a[1][0]>=8&&a[1][1]>=18),'visible central specimen remains');
 }
 console.log(JSON.stringify({status:'passed',rooms:6,features:meta.featureCount,controls:6,maximumAddedTrianglesByDeck:budgets,maximumAddedVertexBytesByDeck:Object.fromEntries(Object.entries(budgets).map(([k,n])=>[k,n*3*10*4])),notes:'Counts use production geometry helpers. These are incremental streamed-geometry counts, not device FPS or draw-call measurements.'},null,2));
+
+require('./modular-scifi.test.cjs');
