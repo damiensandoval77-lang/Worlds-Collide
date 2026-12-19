@@ -8,7 +8,7 @@ const wcPerformance = (() => {
   const staticBuffer = G.createBuffer();
   let cachedWorld = null, staticCount = 0, cacheEnabled = true, frameStats = null;
   let lastFrame = null, totals = {}, nextEntry = 0;
-  const motion = {hero:-1, world:null, time:-1, x:0, y:0, ratio:0, phase:0, running:false, yaw:0, yawTime:-1};
+  const motion = {hero:-1, world:null, time:-1, x:0, y:0, ratio:0, phase:0, running:false, yaw:0, yawTime:-1,airborne:false,landAt:-Infinity};
   const count = (key, n = 1) => { if (frameStats) frameStats[key] = (frameStats[key] || 0) + n; };
 
   function attributes() {
@@ -118,41 +118,76 @@ const wcPerformance = (() => {
     }
     return state;
   }
+  function inAir(){
+    return typeof WC!=='undefined'&&WC.movement?.grounded?(!WC.movement.grounded()&&!p.flight):(p.jumpHeight>1&&!p.flight);
+  }
   function resetMotion() {
     motion.hero=save.hero;motion.world=buildings;motion.time=time;motion.x=p.x;motion.y=p.y;
     motion.ratio=0;motion.phase=0;motion.running=false;motion.yaw=Math.atan2(p.dx,p.dy);motion.yawTime=time;
+    motion.airborne=inAir();motion.landAt=-Infinity;
     if(rigAssets){const state=poseStates.get(rigAssets.models[save.hero]);if(state)state.valid=false;}
   }
   function sampleMotion() {
     if(motion.hero!==save.hero||motion.world!==buildings||time<motion.time){resetMotion();return;}
     const dt=time-motion.time;if(dt<=0)return;
+    const airborne=inAir();if(motion.airborne&&!airborne&&!p.flight)motion.landAt=time;motion.airborne=airborne;
     const distance=Math.hypot(p.x-motion.x,p.y-motion.y),speed=Math.max(1,hero().speed);
     // Teleports and dashes have their own clips, so they must not spin the walking cycle.
-    const locomotion=dt<=.25&&!p.dash&&!p.flight&&!(p.jumpHeight>0)&&distance<=speed*dt*1.9;
+    const imported=rigAssets?.models[save.hero]?.motion;
+    const locomotion=dt<=.25&&!p.dash&&!p.flight&&!(imported?airborne:p.jumpHeight>0)&&distance<=speed*dt*1.9;
     const ratio=locomotion?Math.min(1.4,distance/(speed*dt)):0;
     motion.ratio+=(ratio-motion.ratio)*(1-Math.exp(-dt*18));
     if(ratio<.025)motion.ratio=0;
     if(motion.running){if(motion.ratio<.58)motion.running=false;}else if(motion.ratio>.72)motion.running=true;
-    if(locomotion&&distance>0){const strideSpeed=typeof WC!=='undefined'&&WC.movement?.profile?WC.movement.profile().strideSpeed||speed:speed,stride=strideSpeed*(motion.running?.62:.8*.55);motion.phase=(motion.phase+distance/stride)%1;}
+    if(locomotion&&distance>0){const strideSpeed=typeof WC!=='undefined'&&WC.movement?.profile?WC.movement.profile().strideSpeed||speed:speed,stride=strideSpeed*(motion.running?(imported?.52:.62):.8*.55);motion.phase=(motion.phase+distance/stride)%1;}
     motion.x=p.x;motion.y=p.y;motion.time=time;
   }
   rigAnimation=function(){
     const model=rigAssets.models[save.hero];
-    if(p.rigAction&&time<p.rigUntil){const clip=model.clips[p.rigAction]||model.clips.idle;return[p.rigAction,Math.max(0,time-p.rigStarted)*(clip.duration/(p.rigUntil-p.rigStarted||1))];}
+    if(p.rigAction&&time<p.rigUntil){
+      const name=p.rigAction,clip=model.clips[name]||model.clips.idle,age=Math.max(0,time-p.rigStarted),duration=p.rigUntil-p.rigStarted||1;
+      // Align the authored fist extension with actual confirmed gameplay contact.
+      const strike=model.motion?.[name]==='Punch_Jab'?.230769:model.motion?.[name]==='Punch_Cross'?.30:null;
+      const contact=p.wcAttackImpactAt-p.rigStarted;
+      if(strike!==null&&contact>.005&&contact<duration-.005){
+        const phase=age<=contact?strike*age/contact:strike+(1-strike)*(age-contact)/(duration-contact);
+        return[name,Math.min(1,phase)*clip.duration];
+      }
+      return[name,age*clip.duration/duration];
+    }
     if(p.flight)return['flight',time];
-    if(p.jumpHeight>0)return['jump',Math.max(0,time-(p.rigJumpStart??time))];
+    if(model.motion?inAir():p.jumpHeight>0){
+      const age=Math.max(0,time-(p.rigJumpStart??time));
+      if(model.motion&&model.clips.jump_start&&age<.18)return['jump_start',age/.18*model.clips.jump_start.duration];
+      return['jump',model.motion?Math.max(0,age-.18):age];
+    }
     if((p.wcHurtUntil||0)>time&&!p.dash)return['hurt',Math.max(0,.2-(p.wcHurtUntil-time))*(model.clips.hurt.duration/.2)];
-    if(motion.ratio>.025){const clip=motion.running?'run':'walk';return[clip,motion.phase*model.clips[clip].duration];}
-    return['idle',time];
+    if(model.motion&&!p.carry&&time-motion.landAt<.24&&time>=motion.landAt&&model.clips.jump_land)
+      return['jump_land',(time-motion.landAt)/.24*model.clips.jump_land.duration];
+    if(model.motion&&typeof guarding!=='undefined'&&guarding&&model.clips.guard_idle&&!p.carry){
+      const clip=motion.ratio>.025?'guard_walk':'guard_idle';return[clip,clip==='guard_walk'?motion.phase*model.clips[clip].duration:time];
+    }
+    if(motion.ratio>.025){const clip=(model.motion&&p.carry?'carry_':'')+(motion.running?'run':'walk');return[clip,motion.phase*model.clips[clip].duration];}
+    return[model.motion&&p.carry?'carry_idle':'idle',time];
   };
   rigPose=function(model,parents,clipName,elapsed){
     const state=poseState(model),clip=model.clips[clipName]||model.clips.idle;
-    const looping=clipName==='idle'||clipName==='walk'||clipName==='run'||clipName==='flight';
+    const looping=clipName==='idle'||clipName==='walk'||clipName==='run'||clipName==='flight'||clipName==='guard_idle'||clipName==='guard_walk'||clipName.startsWith('carry_');
     const duration=clip.duration||1,u=(looping?((elapsed%duration)+duration)%duration:Math.min(Math.max(elapsed,0),duration))/duration*(clip.frames-1);
     const a=Math.floor(u),b=Math.min(clip.frames-1,a+1),t=u-a;
     const action=p.rigAction===clipName&&time<p.rigUntil,key=action?clipName+':'+p.rigStarted:clipName;
     if(!state.valid)state.started=-Infinity;
-    if(state.valid&&key!==state.key){state.from.set(state.q);state.fromRoot.set(state.root);state.started=time;state.duration=action?[.105,.075,.105,.045,.055,.085][save.hero]:[.12,.10,.10,.055,.065,.09][save.hero];count('poseTransitions');}
+    if(state.valid&&key!==state.key){
+      state.from.set(state.q);state.fromRoot.set(state.root);state.started=time;
+      state.duration=action?[.105,.075,.105,.045,.055,.085][save.hero]:[.12,.10,.10,.055,.065,.09][save.hero];
+      if(model.motion){
+        if(!action)state.duration=clipName==='jump_start'||clipName==='jump_land'?.075:[.15,.13,.13,.085,.095,.13][save.hero];
+        else if(model.motion[clipName]==='Punch_Jab'||model.motion[clipName]==='Punch_Cross'){
+          const impact=p.wcAttackImpactAt-p.rigStarted;state.duration=Math.min(state.duration,Math.max(.025,Number.isFinite(impact)&&impact>0?impact*.65:.05));
+        }
+      }
+      count('poseTransitions');
+    }
     const blending=state.valid&&time-state.started<state.duration&&state.key!=='';
     const blend=blending?Math.max(0,Math.min(1,(time-state.started)/state.duration)):1;
     const eased=blend*blend*(3-2*blend),local=state.local,global=state.global,skin=state.skin;
@@ -245,6 +280,19 @@ const wcPerformance = (() => {
       frameStats=null;
     }
   };
+  // Verification reads the actual deformed body, not a parallel mock animation.
+  if(verify)window.__wcMotion=Object.freeze({
+    snapshot:()=>{
+      if(!rigAssets)return null;
+      const m=rigAssets.models[save.hero],state=poseState(m),a=rigAnimation(),samples=[],v=m.v,f=m.frame;
+      const c=Math.cos(motion.yaw),s=Math.sin(motion.yaw);
+      for(let k=0,j=0;k<v.length;k+=16,j+=10)if(v[k+13]>.02&&((k/16)%13===0)&&samples.length<240){
+        const x=f[j]-p.x,z=f[j+2]-p.y;
+        samples.push(c*x-s*z,f[j+1]-(p.jumpHeight||0),s*x+c*z);
+      }
+      return {hero:m.name,clip:a[0],source:m.motion?.[a[0]]||'original',elapsed:a[1],phase:motion.phase,ratio:motion.ratio,pose:Array.from(state.q),samples,root:Array.from(state.root),grounded:!inAir(),pack:document.documentElement.dataset.animationPack||null};
+    }
+  });
   if(verify)window.__wcPerf={
     snapshot:()=>({frame:lastFrame?{...lastFrame}:null,totals:{...totals},cachedObjects:uploadedEntries.length,cachedTriangles:staticCount/3,playerTriangles:rigAssets?rigAssets.models[save.hero].count/3:0}),
     reset:()=>{totals={};},

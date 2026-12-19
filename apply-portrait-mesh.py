@@ -26,7 +26,12 @@ es=spec_from_file_location('wc_source_library','features/world_art/export_charac
 ec=module_from_spec(es);es.loader.exec_module(ec)
 ec.export_library(archive,'_site')
 assert len(heads['heads'])==6 and heads['joint']==3
-code='const WC_IMPORTED_HEADS='+json.dumps(heads,separators=(',',':'))+';\nconst WC_IMPORTED_BODIES='+json.dumps(bodies,separators=(',',':'))+';\n'+Path('features/world_art/nightglass-materials.js').read_text()+'\n'+Path('portrait-mesh.js').read_text()
+us=spec_from_file_location('wc_animation_compiler','features/world_art/compile_universal_animations.py')
+uc=module_from_spec(us);us.loader.exec_module(uc)
+motion,motion_report=uc.compile_animations(uc.archive(),rig,'_site')
+assert len(motion['models'])==6 and sum(len(m) for m in motion['models'])==63
+print('UAL1 retargeted 63 hero clip assignments; archived all 43 source clips')
+code='const WC_IMPORTED_HEADS='+json.dumps(heads,separators=(',',':'))+';\nconst WC_IMPORTED_BODIES='+json.dumps(bodies,separators=(',',':'))+';\nconst WC_IMPORTED_MOTION='+json.dumps(motion,separators=(',',':'))+';\n'+Path('features/world_art/nightglass-materials.js').read_text()+'\n'+Path('portrait-mesh.js').read_text()
 def sub(a,b):
  global s
  assert s.count(a)==1,a
@@ -101,14 +106,21 @@ try{
  for(let h=0;h<data.models.length;h++){
    const m=data.models[h],[v,i]=wcMesh(null,null,h,m.pos);
    if(v.length%16||v.length/16>65535||!i.length||v.some(x=>!Number.isFinite(x))||i.some(x=>x>=v.length/16))throw Error('Invalid replacement geometry: '+WC_NAMES[h]);
-   const clips={};for(const [k,c] of Object.entries(m.anim))clips[k]={duration:c[0],frames:c[1],q:rigDecode(c[2],Float32Array),tr:rigDecode(c[3],Float32Array)};
+   const imported=WC_IMPORTED_MOTION.models[h],motion=WC_IMPORTED_MOTION.assignments[h];
+   if(!imported||!motion)throw Error('Missing imported animation bank '+WC_NAMES[h]);
+   const clips={};for(const [k,c] of Object.entries({...m.anim,...imported})){
+     const q=rigDecode(c[2],Float32Array),tr=rigDecode(c[3],Float32Array);
+     if(q.length!==c[1]*19*4||tr.length!==c[1]*3)throw Error('Invalid animation clip '+k);
+     clips[k]={duration:c[0],frames:c[1],q,tr};
+   }
+   for(const k of ['idle','walk','run']){const c=m.anim[k];clips['carry_'+k]={duration:c[0],frames:c[1],q:rigDecode(c[2],Float32Array),tr:rigDecode(c[3],Float32Array)};}
    const ib=G.createBuffer(),vb=G.createBuffer();G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,ib);G.bufferData(G.ELEMENT_ARRAY_BUFFER,i,G.STATIC_DRAW);G.bindBuffer(G.ELEMENT_ARRAY_BUFFER,null);
    const frame=new Float32Array(v.length/16*10);
    for(let n=0,j=0;n<v.length;n+=16,j+=10){const rgb=Math.round((-v[n+6]-1)*16777216);frame[j+6]=(rgb>>16&255)/255;frame[j+7]=(rgb>>8&255)/255;frame[j+8]=(rgb&255)/255;frame[j+9]=0;}
-   models.push({name:WC_NAMES[h],v,i,ib,vb,frame,count:i.length,local:m.local,pos:m.pos,clips});
+   models.push({name:WC_NAMES[h],v,i,ib,vb,frame,count:i.length,local:m.local,pos:m.pos,clips,motion});
  }
  if(models.length!==6)throw Error('Expected six replacement meshes');
- rigAssets={parents:data.parents,models};document.documentElement.dataset.meshCounts=models.map(m=>m.count).join(',');pausedRender=false;
+ rigAssets={parents:data.parents,models};document.documentElement.dataset.meshCounts=models.map(m=>m.count).join(',');document.documentElement.dataset.animationPack='ual1-standard-cc0';pausedRender=false;
  console.info('Original replacement meshes initialized',models.map(m=>m.name+':'+m.count).join(', '));
 }catch(e){rigError=String(e);console.error('Replacement mesh initialization failed',e);document.documentElement.dataset.heroError=String(e);}
 }
