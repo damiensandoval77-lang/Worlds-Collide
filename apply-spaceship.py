@@ -1,6 +1,6 @@
 """Integrate the traversable Zenith ship interior after the hero-identity module."""
 from pathlib import Path
-import hashlib,json
+import hashlib,json,base64,struct
 path=Path('_site/index.html')
 source=path.read_text()
 def once(old,new):
@@ -33,13 +33,25 @@ source=source.replace('for(let a of hubSites)',
     'for(let a of (WC.spaceship?.active()?WC.spaceship.visibleStations():hubSites))')
 marker='// Available only in explicitly requested verification sessions.'
 assert source.count(marker)==1, 'Expected one verification marker for ship integration'
+models=json.loads(Path('assets/environment/modular-scifi/models.json').read_text())
+assert set(models)=={'wall','crate','vent'}
+for name,m in models.items():
+    raw=base64.b64decode(m['data'],validate=True)
+    assert hashlib.sha256(raw).hexdigest()==m['sha256'], f'Modular asset integrity: {name}'
+    count,faces=struct.unpack_from('<BH',raw)
+    assert (count,faces)==(m['vertices'],m['triangles']) and len(raw)==3+3*count+5*faces
+    assert all(max(raw[i:i+3])<count for i in range(3+3*count,len(raw),5))
+runtime=Path('features/world_art/modular-scifi.js').read_text()
+assert runtime.count('@@MODULAR_SCIFI_MODELS@@')==1
+runtime=runtime.replace('@@MODULAR_SCIFI_MODELS@@',json.dumps(models,separators=(',',':')))
 modules=['features/missions/ship-activities.js','features/spaceship/service-diagnostic.js','features/world_art/ship-districts.js','spaceship-hub.js','ship-activity-adapter.js']
-source=source.replace(marker,'\n'.join(Path(module).read_text() for module in modules)+'\n'+marker)
+source=source.replace(marker,runtime+'\n'+'\n'.join(Path(module).read_text() for module in modules)+'\n'+marker)
 once("say('ZENITH STATION · Visit Command, train, or deploy from the launch deck',5)","say('ZENITH · '+WC.spaceship.deck().label+'. Follow the marked lifts between decks.',5)")
 once("""items+='<circle r="5" fill="white" stroke="#8de0ff" stroke-width="2"/>';""", """items+='<circle r="5" fill="white" stroke="#8de0ff" stroke-width="2"/>';if(WC.spaceship?.active()){const a=Math.atan2(p.dx,-p.dy)*180/Math.PI;items+='<text x="0" y="-79" text-anchor="middle" fill="#d5e2e7" font-size="12">N</text><path d="M0 -18L-5 -8H5Z" fill="#ffffff" transform="rotate('+a+')"/>';}""")
 path.write_text(source)
 build=json.loads(Path('_site/build.json').read_text())
 build['sha256']=hashlib.sha256(source.encode()).hexdigest()
 build['spaceship']={'decks':3,'deckIDs':['command','operations','engineering'],'enclosed':True,'inWorldLiftTravel':True,'stationActions':5,'chapterGates':8,'hullContainment':True,'groundRoutesForAllHeroes':True,'interiorCamera':True}
+build['modularScifi']={'license':'CC0-1.0','source':'Quaternius Modular SciFi MegaKit Standard','materialMode':'atlas-sampled-face-color','assets':{k:{'triangles':v['triangles'],'sha256':v['sha256'],'source':v['source']} for k,v in models.items()}}
 Path('_site/build.json').write_text(json.dumps(build))
 print('Integrated enclosed Zenith decks with connected hallways, in-world lifts and preserved stations')

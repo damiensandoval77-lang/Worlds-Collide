@@ -377,10 +377,16 @@ WC.spaceship=(()=>{
   const count=Math.max(1,Math.ceil(length/110)),span=length/count;
   for(let n=0;n<count;n++){
    const q=e.start+(n+.5)*span;
-   panel(q,15,span-7,69,finish.lower);panel(q,96,span-9,155,finish.upper);
-   panel(q,105,span*.68,6,finish.rail,0,true);panel(q,151,Math.min(35,span*.45),55,finish.inset,0,true);
+   // Actual Quaternius cladding, fitted into the old decorative envelope.
+   const angle=horizontal?(e.normal<0?0:Math.PI):-e.normal*Math.PI/2;
+   const mount=(id,y,w,h,depth,offset)=>WC.modularScifi.draw(id,horizontal?q:x+e.normal*offset,y,horizontal?z+e.normal*offset:q,w,h,depth,angle);
+   if(span>18){
+    mount('wall',15,span-7,236,1.6,9.2);
+   }else{
+    panel(q,15,span-7,69,finish.lower);panel(q,96,span-9,155,finish.upper);
+   }
    // Keep decorative geometry within existing cladding thickness; no new collision.
-   if(currentId==='engineering'&&span>48){for(let k=0;k<3;k++)panel(q,42+k*9,span*.45,2,finish.base,0,true);}
+   if(currentId==='engineering'&&span>48&&n%3===0)mount('vent',38,span*.66,span*.10,.8,10.1);
    if(currentId==='operations'&&n%2===0){panel(q,211,span*.52,3,'#80c4cf',.27,true);}
    if(currentId==='command'&&n%2===0){panel(q,64,span*.55,2,'#b1a68c',0,true);}
    panel(q,224,span*.75,4,'#e0d3b2',.2,true);panel(q,260,span-5,20,'#344c57');
@@ -492,7 +498,7 @@ WC.spaceship=(()=>{
   bevelBox(-760,0,179,140,41,38,'#a28a60',5);box(-760,42,179,144,5,42,'#b1bdb1');for(const x of[-805,-758,-715])bevelBox(x,48,177,24,16,22,'#355666',3);
   crew(-815,105,'#c49c66','#8b6551',Math.PI);
   for(const x of[-400,400]){shipShuttle(x,-786);surface(outline(x,-786,135,165,18),1.3,'#203541');border(outline(x,-786,135,165,18),1.4,2,'#cbaa72',.2);}
-  for(const x of[-450,450])for(const z of[-575,-970]){bevelBox(x,0,z,47,44,36,'#a48657',5);box(x,13,z+19,36,5,1,'#294a59');}
+  for(const x of[-450,450])for(const z of[-575,-970]){WC.modularScifi.draw('crate',x,0,z,47,44,36);}
   for(const g of portals){
    surface(outline(g.x,g.y,116,90,12),1.4,'#263f4b');border(outline(g.x,g.y,111,85,12),1.6,1.7,'#c1a275',.2);
    for(const side of[-1,1]){bevelBox(g.x+side*39,0,g.y,15,62,24,'#a1b4ab',5);box(g.x+side*39,12,g.y+13,11,12,2,'#456c7b');}
@@ -625,8 +631,7 @@ WC.spaceship=(()=>{
  const priorProp=propMesh;
  function cargoMesh(x,y,z,angle=0){
   const start=verts.length,cs=Math.cos(angle),sn=Math.sin(angle);
-  bevelBox(0,0,0,46,24,30,'#617b84',6);
-  for(const s of[-1,1])box(s*15,1,0,3,25,31,'#c6a775');
+  WC.modularScifi.draw('crate',0,0,0,46,26,31);
   // Use the same crate geometry on the floor, in Faultline's hands and in
   // flight; rotate both vertices and normals with the existing throw motion.
   for(let i=start;i<verts.length;i+=10){
