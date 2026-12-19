@@ -133,5 +133,3 @@ The GitHub run API independently confirms run number 71, the current head SHA an
 | Progression | 155679274246 | 17296017813 |
 
 The matched baseline/cycle execution must finish successfully; this source audit does not pre-approve its result. No new tests or runtime edits were made for this delta audit. Prior component visual approval is retained for unchanged runtime, and current Combat/Enemies rerun references are appended to their individual reports. Public-byte and live verification remain required after all candidate/editor gates pass.
-
-

@@ -124,4 +124,3 @@ On 2026-12-19, independent editor /root/review_combat_enemies_v030 confirmed the
 Complete remote-tree comparison against the prior integration review found only the mission touch-driver correction, service comparison staging and spaceship-only runner assertions. Enemy runtime, campaign fixture and verifier are unchanged. Existing assembled HTML still hashes to aa41c1ae5d25d4ce209ea1dfae756219d73ebe408cb3f5b60dfcbbfda21e6842. The detailed delta audit is recorded in company/programs/v030-integration-review.md.
 
 This update records the successful current job and published artifact metadata; the manual visual evidence remains the 27 directly inspected frames described above. The current archive was not downloaded again and no new image inspection is claimed. Component acceptance carries forward. Full candidate completion and subsequent public verification remain required before live status.
-
