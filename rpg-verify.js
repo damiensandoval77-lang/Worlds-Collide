@@ -95,6 +95,10 @@ if (new URLSearchParams(location.search).has('verify')) {
     freezeClock: value => WC.input.freezeSimulation(value),
     interaction: () => WC.contextInteraction(),
     shipSnapshot:wcShipSnapshot,shipSetup:wcShipSetup,shipPlace:wcShipPlace,shipReachability:wcShipReachability,
+    shipActivities:()=>WC.shipActivityVerification.snapshot(),
+    shipActivityAnchors:()=>WC.shipActivityVerification.anchors(),
+    shipActivityVisibility:()=>WC.shipActivityVerification.visible(),
+    shipCanonicalInteraction:()=>WC.shipActivityVerification.canonical(),
     shipContains:(x,y,r=17)=>WC.spaceship.contains(x,y,r),
     shipScreenInput:(x,y)=>WC.stationCamera.screenInput(x,y),
     shipCamera:()=>({camera:WC.stationCamera?.snapshot()||null,geometry:JSON.parse(JSON.stringify(WC.spaceship.cameraGeometry()))}),
@@ -242,6 +246,7 @@ if (new URLSearchParams(location.search).has('verify')) {
     equip(i,slot,id) {return WC.equip(i,slot,id);},
     resume() {close();},
     training() {WC.training();},
+    refreshHUD() {WC.updateHUD(true);return wcTestSnapshot();},
     render() {draw();return wcTestSnapshot();}
   };
 }
