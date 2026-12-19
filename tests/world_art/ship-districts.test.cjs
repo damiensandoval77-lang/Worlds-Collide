@@ -32,4 +32,25 @@ assert.notEqual(shots['command-false'],shots['command-true'],'greenhouse/stellar
 points.length=0;art.draw('command',helpers,{player:{x:10000,y:10000},time:1});assert.equal(points.length,0,'far rooms avoid unnecessary geometry');
 const anchor=art.controls()[0];anchor.approach.x=10000;assert.notEqual(art.controls()[0].approach.x,10000,'returned controls cannot mutate source anchors');
 const repeated=art.configure(rooms);assert.equal(repeated.featureCount,meta.featureCount,'reconfigure does not duplicate solids');
+// The timing target is visible before completion, with the same inclusive range as the activity.
+const cargoAnchor=art.controls().find(a=>a.id==='cargo-align'),boxCalls=[];
+const captureHelpers={...helpers,box:(...args)=>{boxCalls.push(args);return helpers.box(...args);}};
+function cargoDisplay(cursor,range={}){
+ boxCalls.length=0;art.draw('engineering',captureHelpers,{time:0,activities:{cargo:{phase:'running',cursor,...range}}});
+ const band=boxCalls.find(b=>b[2]===cargoAnchor.y-8.1&&b[1]===48.5);
+ const marker=boxCalls.find(b=>b[2]===cargoAnchor.y-8.6&&b[3]===2.4);
+ assert(band&&marker,'visible target band and foreground marker are emitted');
+ assert.equal(band[6],'#58a66e');
+ return {band,marker};
+}
+for(const [cursor,green]of [[.1,false],[.34,true],[.5,true],[.66,true],[.9,false]]){
+ const {band,marker}=cargoDisplay(cursor);
+ assert(Math.abs(band[0]-cargoAnchor.x)<1e-9);
+ assert(Math.abs(band[3]-(.66-.34)*25)<1e-9,'default target band matches .34–.66');
+ assert.equal(marker[6],green?'#b8e7a2':'#f6d79b','running marker matches target membership');
+}
+const custom=cargoDisplay(.3,{targetMin:.2,targetMax:.4});
+assert(Math.abs(custom.band[0]-(cargoAnchor.x-5))<1e-9,'target band follows supplied range centre');
+assert(Math.abs(custom.band[3]-5)<1e-9,'target band follows supplied range width');
+assert.equal(custom.marker[6],'#b8e7a2');
 console.log(JSON.stringify({status:'passed',rooms:6,features:meta.featureCount,controls:6,maximumAddedTrianglesByDeck:budgets,maximumAddedVertexBytesByDeck:Object.fromEntries(Object.entries(budgets).map(([k,n])=>[k,n*3*10*4])),notes:'Counts use production geometry helpers. These are incremental streamed-geometry counts, not device FPS or draw-call measurements.'},null,2));
