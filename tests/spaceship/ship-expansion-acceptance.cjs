@@ -55,7 +55,7 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
   async function useDown(){
    await run();const s=await read();assert(s.interaction.available,'Use is available before trusted press: '+JSON.stringify(s.interaction));
    const p=await center('#interact');
-   if(layout.touch){const f=finger(31,p);contacts.set('use',f);await touch('touchStart',f);}
+   if(layout.touch){const f=finger(11,p);contacts.set('use',f);await touch('touchStart',f);}
    else{await page.mouse.move(p.x,p.y);await page.mouse.down();mouseHeld=true;}
    await owner('use',true);usePointerId=await page.evaluate(()=>__wcRPG.input().interactPointer);return p;
   }
@@ -78,7 +78,7 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    if(layout.touch){
     const prior=contacts.get('stick');
     if(!x&&!y){if(prior){await touch('touchEnd',prior);contacts.delete('stick');await owner('stick',false);}}
-    else{const b=await center('#stick'),n=Math.hypot(a.x,a.y),p=finger(32,{x:b.x+a.x/n*b.width*.335,y:b.y+a.y/n*b.width*.335});await touch(prior?'touchMove':'touchStart',p);contacts.set('stick',p);await owner('stick',true);}
+    else{const b=await center('#stick'),n=Math.hypot(a.x,a.y),p=finger(12,{x:b.x+a.x/n*b.width*.335,y:b.y+a.y/n*b.width*.335});await touch(prior?'touchMove':'touchStart',p);contacts.set('stick',p);await owner('stick',true);}
    }else{
     const wanted=new Set([Math.round(a.x)>0?'d':Math.round(a.x)<0?'a':null,Math.round(a.y)>0?'s':Math.round(a.y)<0?'w':null].filter(Boolean));
     for(const k of ['w','a','s','d'])if(keys.has(k)&&!wanted.has(k)){await page.keyboard.up(k);keys.delete(k);}
@@ -125,11 +125,19 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    assert.equal(observed.version,VERSION);assert(observed.active&&observed.inside,'Render shows the real enclosed ship');assert.equal(observed.artwork,'ready');
    assert.equal(observed.gameError,null);assert.equal(observed.glError,0);assert.equal(observed.contextLost,false);assert.deepEqual(mode.errors,[]);
    const camera=assertInteriorCamera(await page.evaluate(readInteriorCamera),layout.id+' '+label);
-   const pixels=await page.evaluate(()=>__wcVerifyPixels());assert.equal(pixels.glError,0);
+   const pixels=await page.evaluate(()=>{
+    // The pixel probe draws its final HUD while temporarily paused. Refresh
+    // only after its finally block restores the actual running state.
+    try{return __wcVerifyPixels();}finally{WC.updateHUD(true);__wcRPG.render();}
+   });assert.equal(pixels.glError,0);
+   const ui=await page.evaluate(()=>({paused:__wcRPG.snapshot().paused,interaction:__wcRPG.interaction()}));
+   assert.equal(ui.paused,false,'Screenshot observes the restored running state');
+   if(ui.interaction.available)await page.locator('#interact').waitFor({state:'visible'});
+   ui.useVisible=await page.locator('#interact').isVisible();assert.equal(ui.useVisible,!!ui.interaction.available,'Visible Use agrees with the actual running interaction');
    if(ordinary){assert.equal(camera.heroOpacity,1,'Ordinary expanded room keeps the hero opaque');assert(pixels.pixels>1500,'Ordinary expanded room visibly renders the hero');assert(pixels.bounds[0]>1&&pixels.bounds[1]>1&&pixels.bounds[2]<observed.canvas.width-2&&pixels.bounds[3]<observed.canvas.height-2,'Expanded room does not clip the hero at the screen edge');}
    if(observed.perf){for(const k of ['streamBytes','drawCalls'])assert(Number.isFinite(observed.perf[k])&&observed.perf[k]>0,'Measured render counter '+k);}
    const file=path.join(out,tag+'-'+layout.id+'-'+label+'.png');await page.screenshot({path:file});
-   report.screens.push(file);evidence.screens.push(file);mode.screens.push({file,label,...observed,camera,heroPixels:pixels.pixels,heroBounds:pixels.bounds});return mode.screens.at(-1);
+   report.screens.push(file);evidence.screens.push(file);mode.screens.push({file,label,...observed,camera,ui,heroPixels:pixels.pixels,heroBounds:pixels.bounds});return mode.screens.at(-1);
   }
   async function approachRoute(anchor){
    // Existing geometry gates connect every room waypoint for six heroes. This
@@ -168,7 +176,7 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
     if(Math.abs(delta)<.04&&s.c.manual)return;
     const point=await page.evaluate(()=>{const c=document.querySelector('#world'),b=c.getBoundingClientRect(),panels=[...document.querySelectorAll('#status,#radar,#zone,#bossHUD,#prompt,#message')].filter(n=>{const s=getComputedStyle(n);return n.getClientRects().length&&s.visibility!=='hidden'&&Number(s.opacity)>.01&&(n.id==='radar'||n.textContent.trim());}).map(n=>n.getBoundingClientRect());for(const fy of [.43,.5,.34,.58])for(const fx of [.55,.62,.48,.7]){const x=b.left+b.width*fx,y=b.top+b.height*fy;if(document.elementFromPoint(x,y)===c&&!panels.some(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom))return {x,y};}throw Error('No real empty canvas for manual orbit');});
     const dx=Math.abs(delta)<.04?8:Math.max(-80,Math.min(80,-delta/.006));
-    if(layout.touch){const p=finger(33,point);contacts.set('look',p);await touch('touchStart',p);}
+    if(layout.touch){const p=finger(13,point);contacts.set('look',p);await touch('touchStart',p);}
     else{await page.mouse.move(point.x,point.y);await page.mouse.down();mouseHeld=true;}
     await page.waitForFunction(()=>__wcRPG.input().cameraPointer!==null);
     if(layout.touch){const p={...contacts.get('look'),x:point.x+dx};contacts.set('look',p);await touch('touchMove',p);await touch('touchEnd',p);contacts.delete('look');}
