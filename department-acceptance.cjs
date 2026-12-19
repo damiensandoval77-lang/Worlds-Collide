@@ -34,7 +34,32 @@ let browser,server,page;
    report.enemies=await require('./tests/enemies/attack-turns-verify.cjs')({page,outputDir:out,pass});
   }else{
    const verifier={combat:'./tests/combat/finisher-presentation-verify.cjs',spaceship:'./tests/spaceship/service-diagnostic-acceptance.cjs',missions:'./tests/missions/meridian-rescue-acceptance.cjs',progression:'./tests/progression/clear-receipt-acceptance.cjs'}[department];
+   if(department==='spaceship'){
+    const baselineReport={checks:[],screens:[]};report.serviceBaseline=baselineReport;
+    await require(verifier)({browser,url,prefix:prefix+'-baseline',report:baselineReport,baselineOnly:true});
+    assert.equal(baselineReport.serviceDiagnostic.passed,true,'The unchanged idle arm is visible in every matched layout');
+    report.screens.push(...baselineReport.screens);
+    pass('Captured unchanged idle-arm baseline with native camera input in all three layouts');
+   }
    await require(verifier)({browser,url,prefix,report,pass});
+   if(department==='spaceship'){
+    const baseline=report.serviceBaseline.serviceDiagnostic,candidate=report.serviceDiagnostic;
+    const pairs=[['idle','start'],['idle-075','mid-075'],['idle-150','mid-150'],['idle-225','mid-225'],['idle-300','complete']];
+    for(const mode of candidate.modes){
+     const prior=baseline.modes.find(item=>item.layout.id===mode.layout.id);assert(prior?.passed&&mode.passed);
+     for(const [beforeLabel,afterLabel] of pairs){
+      const before=prior.screens.find(item=>item.label===beforeLabel),after=mode.screens.find(item=>item.label===afterLabel);
+      assert(before?.arm&&after?.arm,'Both original arm frames exist');
+      assert.equal(before.service.phase,'idle');assert.equal(before.service.visual.override,false);assert.equal(before.service.events.starts,0,'Idle control never starts the diagnostic');
+      assert(Math.abs(before.arm.time-after.arm.time)<1e-8,'Matched baseline/candidate simulation clock');
+      assert.deepEqual(before.position,after.position,'Matched player position');
+      assert.deepEqual(before.pixels.bounds,after.pixels.bounds,'Matched hero bounds');
+      for(const key of ['eye','target','anchor','boomDistance','safeDistance','heroOpacity','fov'])assert.deepEqual(before.camera[key],after.camera[key],'Matched camera '+key);
+      for(const key of ['drawCalls','streamBytes','heroBytes','heroUploads']){assert(Number.isFinite(before.perf[key])&&Number.isFinite(after.perf[key]));assert.equal(before.perf[key],after.perf[key],'Matched render resource '+key);}
+     }
+    }
+    pass('Idle-arm control and activated cycle match clock, hero, camera and render resources in all three layouts');
+   }
   }
  }
  report.passed=true;

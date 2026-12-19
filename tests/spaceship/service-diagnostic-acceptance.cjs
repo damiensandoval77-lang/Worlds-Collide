@@ -1,5 +1,5 @@
 /* Actual service-bay input, lifecycle, arm rendering and save acceptance.
- * Optional SERVICE_BASELINE_ONLY=1 captures the unchanged v0.29 idle arm.
+ * Optional SERVICE_BASELINE_ONLY=1 captures the unchanged idle arm on this candidate.
  * Query fixtures stage scenes; asserted movement and Use use native browser input.
  */
 'use strict';
@@ -163,14 +163,9 @@ module.exports=async function verifyServiceDiagnostic({browser,url,prefix='local
   }
   try{
    await page.goto(target.href,{waitUntil:'load',timeout:60000});await page.waitForFunction(()=>window.__wcRPG?.shipSetup,{},{timeout:45000});
+   await page.evaluate(()=>__wcRPG.freezeClock(true));
    if(layout.touch)await page.locator('#play').tap();else await page.locator('#play').click();
-   await page.evaluate(()=>{__wcRPG.freezeClock(true);window.__wcServiceEvents=[];for(const type of ['pointerdown','pointermove','pointerup','pointercancel','gotpointercapture','lostpointercapture','keydown','keyup','click'])window.addEventListener(type,e=>window.__wcServiceEvents.push({type, trusted:e.isTrusted,pointerId:e.pointerId,target:e.target.id||'',key:e.key||''}));});
-   if(baselineOnly){
-    await setup();await capture('approach');await lookTowardArm();let previous=null,visibleIdleChanges=0;
-    for(const [label,seconds] of [['idle',0],['idle-075',.75],['idle-150',.75],['idle-225',.75],['idle-300',.75]]){await frame(seconds);const shot=await capture(label,{arm:true,compare:previous});if(shot.arm.motion?.changedPixels>=12&&shot.arm.motion.peakDelta>45)visibleIdleChanges++;previous=label;}
-    assert(visibleIdleChanges>0,'The unchanged baseline arm visibly idles in the matched view');
-    await lookTowardArm(-.8,.5);await capture('manual-orbit',{arm:true});mode.passed=true;continue;
-   }
+   await page.evaluate(()=>{window.__wcServiceEvents=[];for(const type of ['pointerdown','pointermove','pointerup','pointercancel','gotpointercapture','lostpointercapture','keydown','keyup','click'])window.addEventListener(type,e=>window.__wcServiceEvents.push({type, trusted:e.isTrusted,pointerId:e.pointerId,target:e.target.id||'',key:e.key||''}));});
    assert(await page.evaluate(()=>typeof __wcRPG.shipServiceDiagnostic==='function'&&typeof __wcRPG.shipServiceAnchor==='function'),'Integrated service query hooks exist');
    const integratedAnchor=await page.evaluate(()=>__wcRPG.shipServiceAnchor());assert.equal(integratedAnchor.id,ANCHOR.id);assert.equal(integratedAnchor.colliderId,ANCHOR.colliderId);
    await setup();
@@ -194,6 +189,12 @@ module.exports=async function verifyServiceDiagnostic({browser,url,prefix='local
     mode.approaches.push({hero:reached.game.name,position:{x:reached.game.player.x,y:reached.game.player.y},grounded:reached.game.movement.grounded});
    }
    record('All six heroes walk the service-bay approach with '+layout.id+' input');
+   if(baselineOnly){
+    await setup();await capture('approach');await lookTowardArm();let previous=null,visibleIdleChanges=0;
+    for(const [label,seconds] of [['idle',0],['idle-075',.75],['idle-150',.75],['idle-225',.75],['idle-300',.75]]){await frame(seconds);const shot=await capture(label,{arm:true,compare:previous});if(shot.arm.motion?.changedPixels>=12&&shot.arm.motion.peakDelta>45)visibleIdleChanges++;previous=label;}
+    assert(visibleIdleChanges>0,'The unchanged baseline arm visibly idles in the matched view');
+    await lookTowardArm(-.8,.5);await capture('manual-orbit',{arm:true});mode.passed=true;continue;
+   }
    await setup();await capture('approach');await lookTowardArm();const original=await saves(),idle=await capture('idle',{arm:true});let s=await tapUse(!layout.touch);
    assert.equal(s.service.phase,'running');assert.equal(s.service.elapsed,0);assert.equal(s.service.events.starts,1);await capture('start',{arm:true});let previous='start';
    for(const [label,seconds,phase] of [['mid-075',.75,'running'],['mid-150',.75,'running'],['mid-225',.75,'running'],['complete',.75,'complete']]){
