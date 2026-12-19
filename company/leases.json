@@ -1,4 +1,14 @@
 {
   "schema_version": 1,
-  "leases": []
+  "leases": [
+    {
+      "id": "ship-expansion-v029-layout",
+      "department": "spaceship",
+      "paths": [
+        "spaceship-hub.js"
+      ],
+      "base_sha": "971936749102cfac1c231db3eef66a8b18754912",
+      "status": "active"
+    }
+  ]
 }
