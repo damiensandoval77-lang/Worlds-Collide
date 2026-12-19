@@ -33,7 +33,8 @@ source=source.replace('for(let a of hubSites)',
     'for(let a of (WC.spaceship?.active()?WC.spaceship.visibleStations():hubSites))')
 marker='// Available only in explicitly requested verification sessions.'
 assert source.count(marker)==1, 'Expected one verification marker for ship integration'
-source=source.replace(marker,Path('spaceship-hub.js').read_text()+'\n'+marker)
+modules=['features/missions/ship-activities.js','features/world_art/ship-districts.js','spaceship-hub.js','ship-activity-adapter.js']
+source=source.replace(marker,'\n'.join(Path(module).read_text() for module in modules)+'\n'+marker)
 once("say('ZENITH STATION · Visit Command, train, or deploy from the launch deck',5)","say('ZENITH · '+WC.spaceship.deck().label+'. Follow the marked lifts between decks.',5)")
 once("""items+='<circle r="5" fill="white" stroke="#8de0ff" stroke-width="2"/>';""", """items+='<circle r="5" fill="white" stroke="#8de0ff" stroke-width="2"/>';if(WC.spaceship?.active()){const a=Math.atan2(p.dx,-p.dy)*180/Math.PI;items+='<text x="0" y="-79" text-anchor="middle" fill="#d5e2e7" font-size="12">N</text><path d="M0 -18L-5 -8H5Z" fill="#ffffff" transform="rotate('+a+')"/>';}""")
 path.write_text(source)
