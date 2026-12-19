@@ -37,7 +37,7 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
   const context=await browser.newContext({viewport:{width:layout.width,height:layout.height},deviceScaleFactor:1,isMobile:layout.touch,hasTouch:layout.touch,serviceWorkers:'block'});
   const page=await context.newPage(),cdp=layout.touch?await context.newCDPSession(page):null;
   const mode={layout,rooms:[],approaches:[],activities:[],rejections:[],screens:[],errors:[]};evidence.modes.push(mode);
-  const contacts=new Map(),keys=new Set();let mouseHeld=false,current='load';
+  const contacts=new Map(),keys=new Set();let mouseHeld=false,usePointerId=null,current='load';
   page.setDefaultTimeout(6000);
   page.on('pageerror',e=>mode.errors.push({kind:'pageerror',message:e.message}));
   page.on('console',m=>{if(m.type()==='error'&&/(?:WebGL|GL_INVALID|context lost)/i.test(m.text()))mode.errors.push({kind:'webgl-console',message:m.text()});});
@@ -57,12 +57,16 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    const p=await center('#interact');
    if(layout.touch){const f=finger(31,p);contacts.set('use',f);await touch('touchStart',f);}
    else{await page.mouse.move(p.x,p.y);await page.mouse.down();mouseHeld=true;}
-   await owner('use',true);return p;
+   await owner('use',true);usePointerId=await page.evaluate(()=>__wcRPG.input().interactPointer);return p;
   }
   async function useUp(outside=false){
+   const eventStart=await page.evaluate(()=>window.__wcExpansionEvents.length),pointerId=usePointerId;
    if(layout.touch){let p=contacts.get('use');assert(p,'A real Use touch is held');if(outside){p={...p,x:layout.width/2,y:layout.height/2};await touch('touchMove',p);}await touch('touchEnd',p);contacts.delete('use');}
    else{if(outside)await page.mouse.move(layout.width/2,layout.height/2);await page.mouse.up();mouseHeld=false;}
-   await owner('use',false);await page.evaluate(()=>__wcRPG.render());return read();
+   // A scene transition may already have cleared the game's owner. In that
+   // case owner===null alone does not prove that CDP delivered this release.
+   await page.waitForFunction(({eventStart,pointerId})=>window.__wcExpansionEvents.slice(eventStart).some(e=>e.type==='pointerup'&&e.pointerId===pointerId),{eventStart,pointerId});
+   await owner('use',false);usePointerId=null;await page.evaluate(()=>__wcRPG.render());return read();
   }
   async function tapUse(keyboard=false){
    if(keyboard&&!layout.touch){await run();await page.keyboard.press('e');await page.evaluate(()=>__wcRPG.render());return read();}
@@ -188,7 +192,7 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
   }
   try{
    await page.addInitScript(()=>{window.__wcExpansionEvents=[];window.__wcExpansionContextLost=false;
-    for(const kind of ['pointerdown','pointerup','pointercancel','keydown'])addEventListener(kind,e=>{if(window.__wcExpansionEvents.length<2500)window.__wcExpansionEvents.push({type:e.type,trusted:e.isTrusted,target:e.target.closest?.('button')?.id||e.target.id||e.target.tagName,key:e.key,pointerType:e.pointerType});},true);
+    for(const kind of ['pointerdown','pointerup','pointercancel','gotpointercapture','lostpointercapture','keydown'])addEventListener(kind,e=>{if(window.__wcExpansionEvents.length<2500)window.__wcExpansionEvents.push({type:e.type,trusted:e.isTrusted,target:e.target.closest?.('button')?.id||e.target.id||e.target.tagName,key:e.key,pointerType:e.pointerType,pointerId:e.pointerId});},true);
     addEventListener('webglcontextlost',()=>{window.__wcExpansionContextLost=true;},true);
    });
    await page.goto(target.href,{waitUntil:'load',timeout:60000});
@@ -215,10 +219,20 @@ module.exports=async function verifyShipExpansion({browser,url,prefix='local',re
    assert.equal(s.activities.greenhouse.progress,0);assert.equal(s.activities.greenhouse.feedback,'wrong-order');
    await place(flow);
    for(const kind of ['outside','cancel']){
-    const before=(await read()).activities;await useDown();
+    const before=(await read()).activities,eventStart=await page.evaluate(()=>window.__wcExpansionEvents.length),pressed=await useDown();
     if(kind==='outside')await useUp(true);
     else if(layout.touch){await touch('touchCancel');contacts.delete('use');await owner('use',false);}
-    else{await page.evaluate(()=>{const b=document.querySelector('#interact');b.releasePointerCapture(__wcRPG.input().interactPointer);});await owner('use',false);await page.mouse.up();mouseHeld=false;}
+    else{
+     // set/releasePointerCapture change a pending override. The browser applies
+     // it when processing the next real pointer event (Pointer Events 3, 4.1.3
+     // and 9.3). First establish native capture, then process its native loss.
+     await page.mouse.move(pressed.x+1,pressed.y);
+     await page.waitForFunction(start=>window.__wcExpansionEvents.slice(start).some(e=>e.type==='gotpointercapture'&&e.target==='interact'),eventStart);
+     await page.evaluate(()=>{const b=document.querySelector('#interact');b.releasePointerCapture(__wcRPG.input().interactPointer);});
+     await page.mouse.move(pressed.x+2,pressed.y);await owner('use',false);
+     assert(await page.evaluate(start=>window.__wcExpansionEvents.slice(start).some(e=>e.type==='lostpointercapture'&&e.target==='interact'),eventStart),'Actual native capture loss precedes release');
+     await useUp();
+    }
     s=await read();assert.equal(s.activities.revision,before.revision,kind+' release cannot activate');assert.deepEqual(s.activities.events,before.events);
     mode.rejections.push({kind:kind==='cancel'&&!layout.touch?'native-lost-capture':kind,anchor:flow.id,events:s.activities.events});await frame(.22);
    }

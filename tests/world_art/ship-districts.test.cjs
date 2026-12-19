@@ -53,4 +53,17 @@ const custom=cargoDisplay(.3,{targetMin:.2,targetMax:.4});
 assert(Math.abs(custom.band[0]-(cargoAnchor.x-5))<1e-9,'target band follows supplied range centre');
 assert(Math.abs(custom.band[3]-5)<1e-9,'target band follows supplied range width');
 assert.equal(custom.marker[6],'#b8e7a2');
+// Laboratory capsules must expose their specimen, not enclose it in an opaque barrel.
+const capsules=art.solids('operations').filter(s=>s.id==='district-research-lab-probe'||s.id==='district-research-lab-specimen');
+const probe=capsules.find(s=>s.id==='district-research-lab-probe');
+assert.equal(probe.x+probe.w/2,940);assert.equal(probe.y+probe.d/2,320);
+const limbs=[],specimens=[];
+art.draw('operations',{...helpers,limb:(...a)=>{limbs.push(a);return helpers.limb(...a);},ellipsoid:(...a)=>{specimens.push(a);return helpers.ellipsoid(...a);}},{time:0});
+for(const capsule of capsules){
+ const within=p=>p[0]>=capsule.x&&p[0]<=capsule.x+capsule.w&&p[2]>=capsule.y&&p[2]<=capsule.y+capsule.d;
+ const longSupports=limbs.filter(a=>within(a[0])&&within(a[1])&&Math.abs(a[1][1]-a[0][1])>80);
+ assert(longSupports.length>0,'capsule retains visible support frame');
+ assert(longSupports.every(a=>Math.max(a[2],a[3])<=2),'long supports cannot become opaque enclosing barrels');
+ assert(specimens.some(a=>within(a[0])&&a[0][1]>60&&a[0][1]<120&&a[1][0]>=8&&a[1][1]>=18),'visible central specimen remains');
+}
 console.log(JSON.stringify({status:'passed',rooms:6,features:meta.featureCount,controls:6,maximumAddedTrianglesByDeck:budgets,maximumAddedVertexBytesByDeck:Object.fromEntries(Object.entries(budgets).map(([k,n])=>[k,n*3*10*4])),notes:'Counts use production geometry helpers. These are incremental streamed-geometry counts, not device FPS or draw-call measurements.'},null,2));
