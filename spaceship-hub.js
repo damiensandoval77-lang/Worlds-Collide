@@ -1,4 +1,4 @@
-/* Zenith Station: three enclosed decks. Canonical hero/save/station/gate identities are unchanged. */
+/* Zenith Station: three enclosed, loop-connected decks. Canonical hero/save/station/gate identities are unchanged. */
 WC.spaceship=(()=>{
  'use strict';
  const CEILING=320,WALL=16,deckKey='wcZenithDeckV1';
@@ -46,6 +46,37 @@ WC.spaceship=(()=>{
    rectangle('engineering-lifts','ENGINEERING LIFT BANK',0,650,620,340)
   ]}
  ];
+ // Preserve the exact v0.28 footprint for measured expansion reporting.
+ const baselineAreas=Object.fromEntries(deckSpecs.map(d=>[d.id,buildPlan(d).floorArea]));
+ const additions={
+  command:[
+   rectangle('conservatory','HYDROPONIC CONSERVATORY',-760,560,600,480,'room','#82b69b'),
+   rectangle('stellar-lounge','STELLAR CARTOGRAPHY LOUNGE',790,330,560,480,'room','#a498d8'),
+   rectangle('garden-promenade','GARDEN PROMENADE',-680,230,260,340,'corridor','#82b69b'),
+   rectangle('garden-return','GARDEN RETURN GALLERY',-330,450,460,240,'corridor','#82b69b'),
+   rectangle('stellar-promenade','STELLAR PROMENADE',610,-20,260,360,'corridor','#a498d8'),
+   rectangle('stellar-return','STELLAR RETURN GALLERY',350,450,520,240,'corridor','#a498d8')
+  ],
+  operations:[
+   rectangle('research-lab','XENOSCIENCE LABORATORY',800,420,640,420,'room','#81cbd1'),
+   rectangle('crew-ready-room','CREW READY ROOM',-680,-450,520,380,'room','#d9a174'),
+   rectangle('research-gallery','RESEARCH GALLERY',900,100,260,460,'corridor','#81cbd1'),
+   rectangle('research-return','LABORATORY CROSSWALK',400,350,560,220,'corridor','#81cbd1'),
+   rectangle('ready-room-approach','READY ROOM APPROACH',-690,-220,260,200,'corridor','#d9a174'),
+   rectangle('briefing-gallery','TACTICAL BRIEFING GALLERY',-360,-610,440,220,'corridor','#d9a174')
+  ],
+  engineering:[
+   rectangle('cargo-foundry','CARGO FOUNDRY',-760,600,620,500,'room','#d8a15d'),
+   rectangle('sensor-workshop','SENSOR WORKSHOP',800,520,640,440,'room','#8dbccc'),
+   rectangle('foundry-approach','FOUNDRY TRANSFER HALL',-710,300,260,300,'corridor','#d8a15d'),
+   rectangle('foundry-return','FOUNDRY CROSSWALK',-330,450,460,240,'corridor','#d8a15d'),
+   rectangle('sensor-approach','SENSOR ACCESS',730,280,260,220,'corridor','#8dbccc'),
+   rectangle('sensor-return','SENSOR CROSSWALK',350,470,520,240,'corridor','#8dbccc')
+  ]
+ };
+ for(const d of deckSpecs)for(const z of additions[d.id]){z.expanded=true;d.zones.push(z);}
+ const expansionRooms=()=>deckSpecs.flatMap(d=>d.zones.filter(z=>z.expanded&&z.kind==='room').map(z=>({...z,deck:d.id,bounds:{...z.bounds},waypoints:z.waypoints.map(p=>p.slice())})));
+ WC.shipDistrictArt?.configure(expansionRooms());
  for(const d of deckSpecs)for(const z of d.zones){
   if(z.id.endsWith('-lifts'))z.waypoints=[[0,505]];
   if(z.id==='observation')z.waypoints=[[620,-235]];
@@ -64,9 +95,15 @@ WC.spaceship=(()=>{
  // Lift lobbies are open transfer spaces. Only room entries have portal frames;
  // a second frame directly outside the cabin creates a needless camera slot.
  const deckDoors={
-  command:[{id:'bridge',x:0,y:-540,width:244,axis:'x'},{id:'quarters',x:-515,y:0,width:214,axis:'y'},{id:'observation',x:475,y:-270,width:234,axis:'y'}],
-  operations:[{id:'tactical',x:0,y:-545,width:244,axis:'x'},{id:'armory',x:-545,y:0,width:214,axis:'y'},{id:'holodeck',x:705,y:-270,width:214,axis:'y'},{id:'medical',x:-365,y:320,width:214,axis:'y'}],
-  engineering:[{id:'maintenance',x:-515,y:40,width:214,axis:'y'},{id:'reactor',x:515,y:40,width:214,axis:'y'},{id:'hangar',x:0,y:-515,width:244,axis:'x'}]
+  command:[{id:'bridge',x:0,y:-540,width:244,axis:'x'},{id:'quarters',x:-515,y:0,width:214,axis:'y'},{id:'observation',x:475,y:-270,width:234,axis:'y'},
+   {id:'garden-entry',x:-680,y:350,width:244,axis:'x',color:'#82b69b'},{id:'garden-return',x:-470,y:450,width:214,axis:'y',color:'#82b69b'},
+   {id:'stellar-entry',x:610,y:110,width:244,axis:'x',color:'#a498d8'},{id:'stellar-return',x:530,y:450,width:214,axis:'y',color:'#a498d8'}],
+  operations:[{id:'tactical',x:0,y:-545,width:244,axis:'x'},{id:'armory',x:-545,y:0,width:214,axis:'y'},{id:'holodeck',x:705,y:-270,width:214,axis:'y'},{id:'medical',x:-365,y:320,width:214,axis:'y'},
+   {id:'research-entry',x:900,y:230,width:244,axis:'x',color:'#81cbd1'},{id:'research-return',x:500,y:350,width:194,axis:'y',color:'#81cbd1'},
+   {id:'ready-entry',x:-690,y:-280,width:244,axis:'x',color:'#d9a174'},{id:'ready-return',x:-440,y:-610,width:194,axis:'y',color:'#d9a174'}],
+  engineering:[{id:'maintenance',x:-515,y:40,width:214,axis:'y'},{id:'reactor',x:515,y:40,width:214,axis:'y'},{id:'hangar',x:0,y:-515,width:244,axis:'x'},
+   {id:'foundry-entry',x:-710,y:370,width:244,axis:'x',color:'#d8a15d'},{id:'foundry-return',x:-470,y:450,width:214,axis:'y',color:'#d8a15d'},
+   {id:'sensor-entry',x:730,y:330,width:244,axis:'x',color:'#8dbccc'},{id:'sensor-return',x:500,y:470,width:214,axis:'y',color:'#8dbccc'}]
  };
  // Furnished pockets leave the cross-deck travel lanes open. Every substantial
  // object uses the same conservative bounds for movement and camera collision.
@@ -139,11 +176,23 @@ WC.spaceship=(()=>{
    const last=edges.at(-1);if(last&&last.axis===edge.axis&&last.line===edge.line&&last.normal===edge.normal&&Math.abs(last.end-edge.start)<.001)last.end=edge.end;else edges.push({...edge});
   }
   const bridge=d.zones.find(z=>z.id==='bridge'),lounge=d.zones.find(z=>z.id==='observation');
-  edges.forEach((e,i)=>{e.id=d.id+'-wall-'+i;e.window=d.id==='command'&&((e.axis==='x'&&e.line===bridge.bounds.y)||(e.axis==='z'&&e.line===lounge.bounds.x+lounge.bounds.w));e.a=e.axis==='x'?[e.start,e.line]:[e.line,e.start];e.b=e.axis==='x'?[e.end,e.line]:[e.line,e.end];});
+  edges.forEach((e,i)=>{e.id=d.id+'-wall-'+i;e.window=d.id==='command'&&((e.axis==='x'&&e.line===bridge.bounds.y)||(e.axis==='z'&&e.line===lounge.bounds.x+lounge.bounds.w));e.window=e.window||d.id==='command'&&e.axis==='z'&&(e.line===-1060||e.line===1070);e.a=e.axis==='x'?[e.start,e.line]:[e.line,e.start];e.b=e.axis==='x'?[e.end,e.line]:[e.line,e.end];});
+  // Extract the exact non-convex boundary above, then coalesce coplanar
+  // floor/ceiling cells instead of rendering every coordinate intersection.
+  const rows=new Map(),runs=[];
+  for(const c of cells){if(!rows.has(c.j))rows.set(c.j,[]);rows.get(c.j).push(c);}
+  for(const row of [...rows.values()].sort((a,b)=>a[0].y-b[0].y)){
+   let run=null;for(const c of row.sort((a,b)=>a.x-b.x)){
+    if(run&&run.x+run.w===c.x)run.w+=c.w;else{run={...c};runs.push(run);}
+   }
+  }
+  const merged=[],lastBySpan=new Map();
+  for(const r of runs){const key=r.x+'|'+r.w,last=lastBySpan.get(key);if(last&&last.y+last.d===r.y)last.d+=r.d;else{const copy={...r};merged.push(copy);lastBySpan.set(key,copy);}}
+  const floorArea=cells.reduce((sum,c)=>sum+c.w*c.d,0);
   const bounds={x:xs[0]-WALL,y:zs[0]-WALL,w:xs.at(-1)-xs[0]+WALL*2,d:zs.at(-1)-zs[0]+WALL*2};
   const ribs=[];
   for(const z of d.zones.filter(z=>z.kind==='corridor')){const vertical=z.d>=z.w,span=vertical?z.d:z.w;for(let q=-span/2+80;q<span/2-20;q+=135)ribs.push({x:vertical?z.cx-z.w/2:z.cx+q-6,y:vertical?z.cy+q-6:z.cy-z.d/2,w:vertical?z.w:12,d:vertical?12:z.d,base:306,h:14});}
-  return {id:d.id,rects,cells,edges,ribs,bounds,hull:[[bounds.x,bounds.y],[bounds.x+bounds.w,bounds.y],[bounds.x+bounds.w,bounds.y+bounds.d],[bounds.x,bounds.y+bounds.d]]};
+  return {id:d.id,rects,cells:merged,rawCellCount:cells.length,floorArea,edges,ribs,bounds,hull:[[bounds.x,bounds.y],[bounds.x+bounds.w,bounds.y],[bounds.x+bounds.w,bounds.y+bounds.d],[bounds.x,bounds.y+bounds.d]]};
  }
  function contains(x,y,r=17){
   if(!plan||!Number.isFinite(x)||!Number.isFinite(y)||!plan.rects.some(a=>x>=a.x&&x<=a.x+a.w&&y>=a.y&&y<=a.y+a.d))return false;
@@ -180,7 +229,7 @@ WC.spaceship=(()=>{
  }
  const priorLayout=stationLayout,priorStationMesh=stationMesh,priorCollide=collide,priorMove=move,priorDistrict=districtAt;
  stationLayout=function(){
-  const d=spec();if(!plans.has(currentId))plans.set(currentId,buildPlan(d));plan=plans.get(currentId);rooms=d.zones.filter(z=>z.kind==='room');doors=deckDoors[currentId].map(a=>({...a,color:d.accent}));hull=plan.hull;
+  const d=spec();if(!plans.has(currentId))plans.set(currentId,buildPlan(d));plan=plans.get(currentId);rooms=d.zones.filter(z=>z.kind==='room');doors=deckDoors[currentId].map(a=>({...a,color:a.color||d.accent}));hull=plan.hull;
   area=Math.ceil(Math.max(...hull.flatMap(a=>a.map(Math.abs)))+40);buildings=[];shipWorld=buildings;props=[];collected=[];
   for(const a of hubSites)Object.assign(a,canonicalStations[a.id]);
   stationPlan.bounds=area;stationPlan.spawn={...d.spawn};stationPlan.gates=currentId==='engineering'?chapterGates.map(a=>a.slice()):[];
@@ -204,6 +253,7 @@ WC.spaceship=(()=>{
    for(const side of[-1,1])addSolid(l.id+'-door-pocket-'+side,l.x+side*90-8,530,16,12,286,'lift-wall');
   }
   addFurniture();
+  for(const a of WC.shipDistrictArt?.solids(currentId)||[])addSolid(a.id,a.x,a.y,a.w,a.d,a.h,'district-art',a.base||0,a.collidable!==false);
   for(const [id,type,x,z,w,d,h] of commonsFeatures[currentId])addSolid(id,x-w/2,z-d/2,w,d,h,'commons-'+type);
   for(const side of[-1,1])addSolid('lift-waiting-seat-'+side,side*276-13,475,26,84,36,'waiting-seat');
   // New working crew occupy side pockets, never the required centreline.
@@ -320,7 +370,9 @@ WC.spaceship=(()=>{
    panel((e.start+e.end)/2,38,length,4,'#e0cf9d',.38);panel((e.start+e.end)/2,270,length,4,'#8fcad0',.32);
    return;
   }
-  const finish={command:{base:'#273744',lower:'#354957',upper:'#c4c8bd',inset:'#728894',rail:'#a3a9a4',ceiling:'#5b707c'},operations:{base:'#1d303b',lower:'#294652',upper:'#a1b8b8',inset:'#416c79',rail:'#739699',ceiling:'#45656f'},engineering:{base:'#252d32',lower:'#3b4448',upper:'#858e8d',inset:'#4b545b',rail:'#857b68',ceiling:'#505960'}}[currentId];
+  const defaultFinish={command:{base:'#273744',lower:'#354957',upper:'#c4c8bd',inset:'#728894',rail:'#a3a9a4',ceiling:'#5b707c'},operations:{base:'#1d303b',lower:'#294652',upper:'#a1b8b8',inset:'#416c79',rail:'#739699',ceiling:'#45656f'},engineering:{base:'#252d32',lower:'#3b4448',upper:'#858e8d',inset:'#4b545b',rail:'#857b68',ceiling:'#505960'}}[currentId];
+  const inwardRoom=roomAt(x+(horizontal?0:e.normal*22),z+(horizontal?e.normal*22:0));
+  const finish=WC.shipDistrictArt?.wallStyle(inwardRoom.id)||defaultFinish;
   box(x,0,z,...dims(CEILING),finish.base);
   const count=Math.max(1,Math.ceil(length/110)),span=length/count;
   for(let n=0;n<count;n++){
@@ -359,7 +411,8 @@ WC.spaceship=(()=>{
   let layer=0;
   for(const z of spec().zones){
    const h=.7+(layer++)*.009,room=z.kind==='room',color=room?(z.id.includes('medical')?'#435a5c':z.id.includes('quarters')?'#47494d':z.id.includes('hangar')?'#29353b':currentId==='command'?'#3d4955':currentId==='operations'?'#314951':'#3b4144'):(currentId==='command'?'#303f4d':currentId==='operations'?'#253f49':'#30383d');
-   surface(outline(z.cx,z.cy,z.w-16,z.d-16,room?20:8),h,color);border(outline(z.cx,z.cy,z.w-23,z.d-23,12),h+.05,1.2,'#7f928f');
+   const floorColor=WC.shipDistrictArt?.floorStyle(z.id)||color;
+   surface(outline(z.cx,z.cy,z.w-16,z.d-16,room?20:8),h,floorColor);border(outline(z.cx,z.cy,z.w-23,z.d-23,12),h+.05,1.2,'#7f928f');
    if(!room){
     const vertical=z.d>=z.w,span=vertical?z.d:z.w;
     for(let q=-span/2+55;q<span/2-20;q+=105){
@@ -541,10 +594,14 @@ WC.spaceship=(()=>{
   }
  }
  function spaceView(){if(typeof wcDrawShipSky==='function')wcDrawShipSky();}
+ const districtHelpers={box,limb,ellipsoid,disc,hoop,bevelBox,screen,crew,surface,border,outline,strip,tint};
+ const districtContext={time:0,player:null,activities:null};
  function shipMesh(){
   spaceView();deckFloorAndCeiling();commonsFloor();for(const e of plan.edges)drawWall(e);for(const d of doors)drawDoor(d);for(const l of lifts())drawLift(l);
   for(const a of visibleStations())stationConsole(a);
   if(currentId==='command')commandFurnishings();else if(currentId==='operations')operationsFurnishings();else engineeringFurnishings();commonsFurniture();
+  districtContext.time=time;districtContext.player=p;districtContext.activities=WC.shipActivities?.visualState?.()||null;
+  WC.shipDistrictArt?.draw(currentId,districtHelpers,districtContext);
  }
  stationMesh=function(){if(active())shipMesh();else priorStationMesh();};
  const priorConsoles=wcDrawHubConsoles;
@@ -627,6 +684,8 @@ WC.spaceship=(()=>{
   for(const l of lifts())if(distance(p,l)<230)labelAt(index++,'LIFT '+l.direction+' · '+l.destination,l.x,147,l.y-95,spec().accent);
   const directions=currentId==='command'?[['BRIDGE',0,-210],['CREW QUARTERS',-310,0],['OBSERVATION',350,-150]]:currentId==='operations'?[['ARMORY',-340,0],['HOLODECK',410,-205],['MEDICAL',-225,320],['LIFTS · COMMAND / ENGINEERING',0,400]]:[['REACTOR',345,40],['MAINTENANCE',-340,40],['DEPLOYMENT HANGAR',0,-260]];
   for(const [text,x,y]of directions)if(Math.hypot(p.x-x,p.y-y)<150)labelAt(index++,text,x,122,y,spec().accent);
+  const newDirections=currentId==='command'?[['CONSERVATORY',-680,230],['STELLAR LOUNGE',610,-20]]:currentId==='operations'?[['RESEARCH LAB',900,100],['READY ROOM',-690,-220]]:[['CARGO FOUNDRY',-710,300],['SENSOR WORKSHOP',730,280]];
+  for(const [text,x,y]of newDirections)if(Math.hypot(p.x-x,p.y-y)<150)labelAt(index++,text,x,122,y,spec().accent);
   return index;
  }
  function visualCases(){return [
@@ -655,15 +714,31 @@ WC.spaceship=(()=>{
   {id:'engineering-lift-bank',deck:'engineering',x:0,y:500,kind:'lift',room:'engineering-lifts'},
   {id:'engineering-service-hall',deck:'engineering',x:0,y:-310,kind:'corridor',tags:['corridor']},
   {id:'engineering-lateral-reactor-hall',deck:'engineering',x:350,y:40,dx:1,dy:0,kind:'corridor',tags:['corridor','lateral']}
+  ,{id:'command-conservatory',deck:'command',x:-760,y:560,kind:'room',room:'conservatory',tags:['room','expansion']}
+  ,{id:'command-stellar-lounge',deck:'command',x:790,y:330,kind:'room',room:'stellar-lounge',tags:['room','expansion']}
+  ,{id:'command-garden-return',deck:'command',x:-330,y:450,dx:-1,dy:0,kind:'corridor',tags:['corridor','expansion','loop']}
+  ,{id:'command-garden-doorway',deck:'command',x:-680,y:375,kind:'doorway',room:'conservatory',tags:['doorway','expansion']}
+  ,{id:'command-garden-boundary',deck:'command',x:-1025,y:600,dx:-1,dy:0,kind:'boundary',room:'conservatory',tags:['boundary','expansion']}
+  ,{id:'operations-research-lab',deck:'operations',x:800,y:420,kind:'room',room:'research-lab',tags:['room','expansion']}
+  ,{id:'operations-ready-room',deck:'operations',x:-680,y:-450,kind:'room',room:'crew-ready-room',tags:['room','expansion']}
+  ,{id:'operations-research-gallery',deck:'operations',x:900,y:100,kind:'corridor',tags:['corridor','expansion','loop']}
+  ,{id:'operations-research-doorway',deck:'operations',x:535,y:350,dx:1,dy:0,kind:'doorway',room:'research-lab',tags:['doorway','expansion']}
+  ,{id:'operations-research-boundary',deck:'operations',x:1085,y:420,dx:1,dy:0,kind:'boundary',room:'research-lab',tags:['boundary','expansion']}
+  ,{id:'engineering-cargo-foundry',deck:'engineering',x:-760,y:600,kind:'room',room:'cargo-foundry',tags:['room','expansion']}
+  ,{id:'engineering-sensor-workshop',deck:'engineering',x:800,y:520,kind:'room',room:'sensor-workshop',tags:['room','expansion']}
+  ,{id:'engineering-foundry-return',deck:'engineering',x:-330,y:450,dx:-1,dy:0,kind:'corridor',tags:['corridor','expansion','loop']}
+  ,{id:'engineering-foundry-doorway',deck:'engineering',x:-710,y:395,kind:'doorway',room:'cargo-foundry',tags:['doorway','expansion']}
+  ,{id:'engineering-sensor-boundary',deck:'engineering',x:1085,y:520,dx:1,dy:0,kind:'boundary',room:'sensor-workshop',tags:['boundary','expansion']}
  ].map(c=>({dx:0,dy:-1,...c}));}
  function snapshot(){
   return {active:active(),deck:deck(),decks:decks(),hull:hull.map(a=>a.slice()),bounds:area,spawn:{...stationPlan.spawn},
    rooms:rooms.map(a=>({...a,bounds:{...a.bounds},waypoints:a.waypoints.map(p=>p.slice())})),corridors:spec().zones.filter(a=>a.kind==='corridor').map(a=>({...a,bounds:{...a.bounds}})),
    doors:doors.map(a=>({...a})),lifts:lifts(),stations:visibleStations().map(a=>({...a})),allStations:hubSites.map(a=>({...a})),portals:portals.map(a=>({...a})),
    routeWaypoints:[...spec().zones.flatMap(a=>a.waypoints.map(p=>p.slice())),...lifts().flatMap(l=>[[l.approach.x,l.approach.y],[l.x,l.y]])],
+   floorArea:plan.floorArea,baselineFloorArea:baselineAreas[currentId],floorCells:plan.cells.length,rawFloorCells:plan.rawCellCount,expandedRooms:expansionRooms(),
    transit:transit?{...transit}:null,playerFootCeiling:210,ceilingBodyClearance:110,ceilingY:CEILING,saveKey:deckKey};
  }
- const api={active,contains,roomAt,deck,decks,lifts,liftPrompt,useLift,stationActive,visibleStations,drawLabels,cargoMesh,foregroundCutaway,cameraGeometry:()=>cameraData,cameraPoints:()=>JSON.parse(JSON.stringify(cameraViews)),visualCases,snapshot};
+ const api={active,contains,roomAt,deck,decks,expansionRooms,lifts,liftPrompt,useLift,stationActive,visibleStations,drawLabels,cargoMesh,foregroundCutaway,cameraGeometry:()=>cameraData,cameraPoints:()=>JSON.parse(JSON.stringify(cameraViews)),visualCases,snapshot};
  if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('verify'))api.setDeckForVerification=function(id){
   if(!deckSpecs.some(d=>d.id===id))throw Error('Unknown station deck '+id);currentId=id;transit=null;stationLayout();WC.input?.clear();WC.movement.clearHeld();p.x=stationPlan.spawn.x;p.y=stationPlan.spawn.y;p.jumpHeight=p.vJump=p.flight=p.attack=p.dash=p.moveX=p.moveY=0;cam.x=p.x;cam.y=p.y;pausedRender=false;return snapshot();
  };
