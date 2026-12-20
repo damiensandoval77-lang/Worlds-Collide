@@ -68,6 +68,23 @@ const wcDowntown=(()=>{
    textureStatus='failed';document.documentElement.dataset.cityTextures='failed';console.error(error);pausedRender=false;
   });
  }
+ // Enlarge the actual playable map, not just the background. Keep all
+ // scripted mission coordinates, spawn, pickups and checkpoint schema.
+ const oldMakeMap=makeMap;
+ makeMap=function(hubMode){
+  oldMakeMap(hubMode);
+  if(hubMode||!active())return;
+  const layout=wcCityLayout(stage);area=layout.area;buildings=layout.buildings;
+  // Existing props are retained unless new buildings occupy their footprint.
+  props=props.filter(a=>!collide(a.x,a.y,22));
+  // Street furniture and combat props populate the extended city without
+  // obstructing the scripted rescue groups, spawn or relay.
+  for(const s of [-1,1])for(const x of [500,940,1380])for(const z of [-1100,-670,670,1100]){
+   const xx=s*x+28,yy=z;
+   if(!collide(xx,yy,25)&&!props.some(a=>Math.hypot(a.x-xx,a.y-yy)<46))
+    props.push({x:xx,y:yy,hp:2,type:((x+Math.abs(z))%3===0?'car':'crate'),color:((x+Math.abs(z))%13)/13});
+  }
+ };
  const oldRebuild=rebuild;
  rebuild=function(){
   if(!active()||buildings.filter(b=>!b.landmark&&b.w>=50&&b.d>=50&&b.h>=35).length<6){
@@ -78,6 +95,7 @@ const wcDowntown=(()=>{
   // Retain actual mission objects and collision; static city is a visual batch.
   box(0,-5,0,area*2+120,4,area*2+120,pal.ground);
   box(0,.86,0,530,.18,530,'#747473');
+  for(const road of candidate.roadBeds)box(road.x,-.065,road.z,road.length,.092,road.width,'#343b40',0,road.angle);
   for(const b of candidate.shells)box(b.x,b.y,b.z,b.w,b.h,b.d,b.color);
   actualTriangles=0;const placed=new Set();
   for(const q of candidate.placements){const count=render(q);if(count!==source.models[q.id].triangles)throw Error('Incomplete source placement '+q.id);actualTriangles+=count;placed.add(q.id);}
@@ -110,7 +128,7 @@ const wcDowntown=(()=>{
   return oldDraw();
  };
  if(verify)window.__wcCity=Object.freeze({
-  snapshot:()=>({active:!!plan&&active(),stage,sourceCount:Object.keys(source.models).length,used:[...used],required:plan?[...plan.required]:[],placementCount:plan?.placements.length||0,sourceTriangles:actualTriangles,expectedTriangles:plan?.triangles||0,staticTriangles:renderStats.staticTriangles,textureStatus,builds,materials:on,collision:JSON.stringify(buildings),roles:plan?[...new Set(plan.placements.map(p=>p.kind))]:[]}),
+  snapshot:()=>({active:!!plan&&active(),stage,sourceCount:Object.keys(source.models).length,used:[...used],required:plan?[...plan.required]:[],placementCount:plan?.placements.length||0,sourceTriangles:actualTriangles,expectedTriangles:plan?.triangles||0,staticTriangles:renderStats.staticTriangles,textureStatus,builds,materials:on,collision:JSON.stringify(buildings),roles:plan?[...new Set(plan.placements.map(p=>p.kind))]:[],area,roadGraph:plan?.graph||null,roadBeds:plan?.roadBeds||[],blocks:buildings.filter(b=>b.cityBlock).map(b=>({...b})),roadAudit:plan?(()=>{let blocked=0,samples=0;for(const e of plan.graph.edges){const c=Math.cos(e.angle),s=Math.sin(e.angle);for(let k=-e.length/2;k<=e.length/2;k+=20){samples++;if(collide(e.x+k*c,e.z-k*s,17))blocked++;}}return {samples,blocked};})():null}),
   materials(value){on=value!==false;pausedRender=false;},
   preview(){if(!active()||!plan)throw Error('No city loaded');const b=buildings.find(x=>x.landmark)||buildings[0];p.x=b.x+b.w/2;p.y=b.y+b.d+65;p.jumpHeight=0;p.vJump=0;p.flight=0;cam.x=p.x;cam.y=p.y;shake=0;paused=true;pausedRender=false;draw();return {x:p.x,y:p.y,walkable:!collide(p.x,p.y,17)};}
  });

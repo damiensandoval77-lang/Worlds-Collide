@@ -18,17 +18,29 @@ for(const [id,m] of Object.entries(data.models)){
  }
  assert.equal(count,m.triangles);
 }
-// The exact original city grid, with low, medium and tall collision fixtures.
+// Exercise the expanded collision map and its native-origin road network.
 const union=new Set(),rows=[];
-for(const h of [48,100,148])for(const stage of [0,1,3]){
- const b=[];
- for(const x of [-427.5,-142.5,142.5,427.5])for(const z of [-427.5,-142.5,142.5,427.5])if(Math.abs(x)>=300||Math.abs(z)>=300)b.push({x:x-60,y:z-55,w:120,d:110,h,c:.4,lit:.2});
- b.push({x:-72,y:-398,w:144,d:78,h:72,landmark:true});
- const before=JSON.stringify(b),p=plan(catalog.models,stage,b,730);
- assert.equal(JSON.stringify(b),before);assert(p.triangles<=170000);assert.equal(p.placements.filter(x=>x.kind==='landmark').length,1);
+for(const stage of [0,1,3]){
+ const layout=plan.layout(stage),b=layout.buildings,before=JSON.stringify(b),p=plan(catalog.models,stage,b,layout.area);
+ assert.equal(layout.area,1600);assert(b.length>=30);assert(b.every(x=>x.h>=174&&x.w>=180&&x.d>=180||x.landmark));
+ assert.equal(JSON.stringify(b),before);assert(p.triangles<=330000);assert.equal(p.placements.filter(x=>x.kind==='landmark').length,1);
  assert(p.required.every(x=>p.used.includes(x)));for(const id of p.used)union.add(id);
- assert.deepEqual(plan(catalog.models,stage,b,730),p);
- rows.push({stage,height:h,placements:p.placements.length,unique:p.used.length,triangles:p.triangles});
+ assert.deepEqual(plan(catalog.models,stage,b,layout.area),p);
+ const g=p.graph,seen=new Set([g.nodes[0].id]),queue=[g.nodes[0].id];
+ for(let i=0;i<queue.length;i++)for(const e of g.edges){const next=e.a===queue[i]?e.b:e.b===queue[i]?e.a:null;if(next&&!seen.has(next)){seen.add(next);queue.push(next);}}
+ assert.equal(seen.size,g.nodes.length,'Every arterial intersection is connected');
+ function roadCovered(x,z){return p.roadBeds.some(r=>{const dx=x-r.x,dz=z-r.z,c=Math.cos(r.angle),s=Math.sin(r.angle);return Math.abs(dx*c-dz*s)<=r.length/2+.01&&Math.abs(dx*s+dz*c)<=r.width/2+.01;});}
+ let samples=0;
+ for(const e of g.edges){
+  const c=Math.cos(e.angle),s=Math.sin(e.angle);
+  for(let k=-e.length/2;k<=e.length/2;k+=10)for(const offset of [-50,0,50]){
+   const x=e.x+k*c+offset*s,z=e.z-k*s+offset*c;samples++;
+   assert(roadCovered(x,z),'No road bed gap');
+   assert(!b.some(b=>x>b.x-8&&x<b.x+b.w+8&&z>b.y-8&&z<b.y+b.d+8),'Road clear of collision footprints');
+  }
+ }
+ for(const a of [{x:0,z:60},{x:0,z:-180},{x:0,z:-230},{x:440,z:0},{x:440,z:285},{x:-440,z:0}])assert(!b.some(b=>a.x>b.x-17&&a.x<b.x+b.w+17&&a.z>b.y-17&&a.z<b.y+b.d+17),'Scripted mission point remains walkable');
+ rows.push({stage,area:layout.area,blocks:b.length,roadNodes:g.nodes.length,roadEdges:g.edges.length,samples,placements:p.placements.length,unique:p.used.length,triangles:p.triangles});
 }
 assert.equal(union.size,153);assert.equal(plan(catalog.models,2,[],730),null);
 assert.equal(build.cityRelease.allModelsRequiredInPlacements,true);

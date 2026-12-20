@@ -105,7 +105,7 @@ def compile_model(file):
             data.extend(struct.pack('<3H3h2f',*pos,*no,*u))
         result.append({'vertices':len(ps),'indices':len(idx),'data':b64(data),'indexData':b64(struct.pack('<'+'H'*len(idx),*idx)),'texture':tex,'color':col,'material':material})
         triangles+=len(idx)//3
-    return {'extent':[max(.001,v) for v in ext],'triangles':triangles,'parts':result}
+    return {'extent':[max(.001,v) for v in ext],'center':[(lo[0]+hi[0])/2,(lo[2]+hi[2])/2],'triangles':triangles,'parts':result}
 def compile_city(site):
     path,license=source_directory()
     models={p.stem:compile_model(p) for p in sorted(path.glob('*.gltf'))}
@@ -116,7 +116,7 @@ def compile_city(site):
     shutil.copyfile(license,target/'License_Standard.txt')
     catalog={'sourceArchiveSHA256':SOURCE_SHA,'sourceGLTFSHA256':GLTF_SHA,'sourceGitTree':GLTF_TREE,'mirrorCommit':COMMIT,'license':'CC0-1.0',
     'meshCount':153,'sourceTriangles':111098,'sourceTextures':29,'runtimeColorTextures':13,'packedAtlases':2,'cityChapters':[0,1,3],
-    'models':{k:{'extent':v['extent'],'triangles':v['triangles'],'materials':sorted(set(p['material'] for p in v['parts']))} for k,v in models.items()}}
+    'models':{k:{'extent':v['extent'],'center':v['center'],'triangles':v['triangles'],'materials':sorted(set(p['material'] for p in v['parts']))} for k,v in models.items()}}
     (target/'catalog.json').write_text(json.dumps(catalog,separators=(',',':')))
     for i,data in enumerate(atlases):(target/f'city-atlas-{i}.webp').write_bytes(data)
     return {'models':models,'images':[b64(a) for a in atlases]},catalog
