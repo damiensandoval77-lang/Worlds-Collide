@@ -30,6 +30,6 @@ path.write_text(source)
 build_path=Path('_site/build.json');build=json.loads(build_path.read_text())
 build.update(sha256=hashlib.sha256(source.encode()).hexdigest())
 build['cityRelease']={k:v for k,v in catalog.items() if k!='models'}
-build['cityRelease'].update({'catalog':'assets/city/catalog.json','sourceLibrary':'assets/city/source/','layout':'mission-preserving-three-districts','allModelsRequiredInPlacements':True,'shader':'source-base-color-uv-alpha-cutout','physicsChanged':False})
+build['cityRelease'].update({'catalog':'assets/city/catalog.json','sourceLibrary':'assets/city/source/','layout':'expanded-connected-arterial-grid-v2','cityHalfExtent':1600,'oldCityHalfExtent':730,'mainAsphaltWidth':120,'nativeRoadOrigins':True,'urbanCollisionExpanded':True,'allModelsRequiredInPlacements':True,'shader':'source-base-color-uv-alpha-cutout','physicsChanged':False})
 build_path.write_text(json.dumps(build))
 print('Integrated full Downtown City MegaKit: 153 meshes, 111098 source triangles, 13 base-color maps; city chapters 1, 2, 4')
